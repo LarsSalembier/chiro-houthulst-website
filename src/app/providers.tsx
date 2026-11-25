@@ -1,7 +1,7 @@
 "use client";
 
 import { ClerkProvider } from "@clerk/nextjs";
-import { HeroUIProvider, ToastProvider } from "@heroui/react";
+import { Toast } from "@heroui/react";
 import { nlNL } from "@clerk/localizations";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -14,10 +14,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       signUpFallbackRedirectUrl="/beheer"
       afterSignOutUrl="/"
     >
-      <HeroUIProvider>
-        <ToastProvider placement="top-center" />
-        {children}
-      </HeroUIProvider>
+      <Toast.Provider placement="top" />
+      {children}
     </ClerkProvider>
   );
 }

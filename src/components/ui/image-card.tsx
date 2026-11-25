@@ -1,14 +1,8 @@
 "use client";
-import { useCallback, useContext } from "react";
+
+import { useContext } from "react";
 import Image from "next/image";
-import { Card, CardHeader, CardFooter } from "@heroui/card";
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  useDisclosure,
-} from "@heroui/modal";
+import { Modal, useOverlayState } from "@heroui/react";
 import { CarouselContext } from "./carousel";
 
 interface ImageCardProps {
@@ -29,56 +23,28 @@ export function ImageCard({
   className = "",
   imageClassName = "",
 }: ImageCardProps) {
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const { onCardClose } = useContext(CarouselContext);
-
-  const handleClose = useCallback(() => {
-    onClose();
-    onCardClose(index);
-  }, [index, onCardClose, onClose]);
+  const state = useOverlayState({
+    onOpenChange: (isOpen) => {
+      if (!isOpen) onCardClose(index);
+    },
+  });
 
   return (
-    <>
-      <Modal
-        isOpen={isOpen}
-        onClose={handleClose}
-        size="2xl"
-        scrollBehavior="outside"
-        backdrop="blur"
-        classNames={{
-          wrapper: "duration-300 cubic-bezier",
-          header: "border-b-0",
-          body: "p-0",
-        }}
-      >
-        <ModalContent>
-          <ModalHeader>{title}</ModalHeader>
-          <ModalBody>
-            <Image
-              src={imageSrc}
-              alt={title}
-              height={300}
-              width={700}
-              className="max-h-96 rounded-b-xl object-cover"
-            />
-          </ModalBody>
-        </ModalContent>
-      </Modal>
-      <Card
-        isPressable
-        onPress={onOpen}
-        className={`relative flex h-80 w-56 flex-col justify-between rounded-3xl p-6 md:h-[30rem] md:w-80 ${className}`}
+    <Modal state={state}>
+      <button
+        type="button"
+        onClick={state.open}
+        className={`relative flex h-80 w-56 flex-col justify-between overflow-hidden rounded-3xl p-6 text-left md:h-[30rem] md:w-80 ${className}`}
       >
         <div className="absolute inset-x-0 top-0 z-10 h-1/2 bg-gradient-to-b from-black/70 via-black/30 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
 
-        <CardHeader className="prose z-20 rounded-none p-0 text-start md:prose-xl">
+        <div className="prose z-20 rounded-none p-0 text-start md:prose-xl">
           <h3 className="text-white">{title}</h3>
-        </CardHeader>
+        </div>
 
-        <CardFooter className="z-20 rounded-none p-0">
-          {footerContent}
-        </CardFooter>
+        <div className="z-20 rounded-none p-0">{footerContent}</div>
 
         <Image
           src={imageSrc}
@@ -86,7 +52,27 @@ export function ImageCard({
           fill
           className={`absolute inset-0 object-cover ${imageClassName}`}
         />
-      </Card>
-    </>
+      </button>
+
+      <Modal.Backdrop variant="blur">
+        <Modal.Container size="lg" scroll="outside">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>{title}</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body className="p-0">
+              <Image
+                src={imageSrc}
+                alt={title}
+                height={300}
+                width={700}
+                className="max-h-96 rounded-b-xl object-cover"
+              />
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
   );
 }

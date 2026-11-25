@@ -4,8 +4,7 @@ import SplitSection from "~/components/ui/split-section";
 import HeroSection from "~/features/home/hero-section";
 import Aside from "~/components/ui/aside";
 import GoogleMapsMap from "~/features/home/google-maps-map";
-import { Button } from "@heroui/button";
-import { Link } from "@heroui/link";
+import LinkButton from "~/components/buttons/link-button";
 import { getUpcomingEvents } from "./actions";
 import { MEMBERSHIP_FEE_EUR } from "~/lib/site";
 // Define the database event type for the homepage
@@ -127,14 +126,14 @@ export default async function Home() {
           <h2 id="uniform">Uniform</h2>
           <p>
             Het Chiro-uniform is te koop via{" "}
-            <Link
-              className="text-base lg:text-xl"
+            <a
+              className="link text-base lg:text-xl"
               href="https://www.debanier.be/"
-              isExternal
-              showAnchorIcon
+              target="_blank"
+              rel="noopener noreferrer"
             >
               de Banier
-            </Link>
+            </a>
             (dichtste winkel: Roeselare). Vanaf de Rakwi&apos;s is een uniform
             verplicht. Naast het officiële uniform verkopen wij ook onze eigen
             t-shirts. Deze zijn elke zondag te koop bij de leiding voor €20.
@@ -166,16 +165,14 @@ export default async function Home() {
             Chiro-activiteiten. Ook als je op weg bent naar de Chiro of naar
             huis, ben je verzekerd.
           </p>
-          <Button
-            as={Link}
+          <LinkButton
             href="/verzekeringen"
-            variant="solid"
-            showAnchorIcon
+            variant="primary"
             className="not-prose"
             size="lg"
           >
             Lees meer over de Chiroverzekering
-          </Button>
+          </LinkButton>
         </BlogText>
       </SplitSection>
       <SplitSection>
@@ -186,16 +183,14 @@ export default async function Home() {
             uw evenementen, kampen of andere activiteiten. Onze tenten zijn van
             goede kwaliteit en worden regelmatig onderhouden.
           </p>
-          <Button
-            as={Link}
+          <LinkButton
             href="/tentverhuur"
-            variant="solid"
-            showAnchorIcon
+            variant="primary"
             className="not-prose"
             size="lg"
           >
             Bekijk ons tentenaanbod
-          </Button>
+          </LinkButton>
         </BlogText>
         <AsideImage
           src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxzEbvPhIKqudxXCTB8HOpYL3ZlvE0fDAn24be"

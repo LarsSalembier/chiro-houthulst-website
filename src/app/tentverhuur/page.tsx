@@ -7,7 +7,7 @@ import {
   getAllTentRentalTerms,
 } from "./actions";
 import PhoneNumber from "~/components/ui/phone-number";
-import { Image } from "@heroui/image";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Tentenverhuur",
@@ -59,7 +59,7 @@ export default async function Tentverhuur() {
             <BlogText maxWidth={false}>
               <h2>{tent.name}</h2>
               {tent.description && <p>{tent.description}</p>}
-              <p className="text-lg font-bold text-primary">
+              <p className="text-lg font-bold text-accent">
                 €{tent.price.toFixed(2)}
               </p>
             </BlogText>

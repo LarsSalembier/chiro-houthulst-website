@@ -1,8 +1,8 @@
-import { Button } from "@heroui/button";
-import { Link } from "@heroui/link";
+import { Button } from "@heroui/react";
 import EditIcon from "../icons/edit-icon";
+import LinkButton from "./link-button";
 
-interface CreateButtonProps {
+interface EditButtonProps {
   onPress?: () => void;
   content: string;
   size?: "sm" | "md" | "lg";
@@ -10,25 +10,41 @@ interface CreateButtonProps {
   href?: string;
 }
 
-export default function CreateButton({
+export default function EditButton({
   onPress,
   content,
   size = "md",
   isIconOnly,
   href,
-}: CreateButtonProps) {
+}: EditButtonProps) {
+  const children = (
+    <>
+      <EditIcon />
+      {!isIconOnly ? content : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <LinkButton
+        href={href}
+        size={size}
+        isIconOnly={isIconOnly}
+        aria-label={isIconOnly ? content : undefined}
+      >
+        {children}
+      </LinkButton>
+    );
+  }
+
   return (
     <Button
-      as={href ? Link : "button"}
-      endContent={isIconOnly ? <EditIcon /> : undefined}
       onPress={onPress}
       size={size}
       isIconOnly={isIconOnly}
       aria-label={isIconOnly ? content : undefined}
-      href={href}
     >
-      {!isIconOnly && <EditIcon />}
-      {content}
+      {children}
     </Button>
   );
 }

@@ -1,6 +1,6 @@
-import { Button } from "@heroui/button";
+import { Button } from "@heroui/react";
 import PlusIcon from "../icons/plus-icon";
-import { Link } from "@heroui/link";
+import LinkButton from "./link-button";
 
 interface CreateButtonProps {
   onPress?: () => void;
@@ -17,19 +17,36 @@ export default function CreateButton({
   isIconOnly,
   href,
 }: CreateButtonProps) {
+  const children = (
+    <>
+      <PlusIcon />
+      {!isIconOnly ? content : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <LinkButton
+        href={href}
+        variant="primary"
+        size={size}
+        isIconOnly={isIconOnly}
+        aria-label={isIconOnly ? content : undefined}
+      >
+        {children}
+      </LinkButton>
+    );
+  }
+
   return (
     <Button
-      as={href ? Link : "button"}
-      color="primary"
-      endContent={isIconOnly ? <PlusIcon /> : undefined}
+      variant="primary"
       onPress={onPress}
       size={size}
       isIconOnly={isIconOnly}
       aria-label={isIconOnly ? content : undefined}
-      href={href}
     >
-      {!isIconOnly && <PlusIcon />}
-      {content}
+      {children}
     </Button>
   );
 }

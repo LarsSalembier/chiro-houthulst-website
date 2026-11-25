@@ -1,20 +1,11 @@
 "use client";
 
-import {
-  Navbar as NextUiNavbar,
-  NavbarBrand,
-  NavbarContent,
-  NavbarMenuToggle,
-  NavbarMenu,
-  NavbarMenuItem,
-  NavbarItem,
-} from "@heroui/navbar";
-import { Link } from "@heroui/link";
-import { Button } from "@heroui/button";
 import { useState } from "react";
+import { Link } from "@heroui/react";
 import FacebookIcon from "~/components/icons/facebook-icon";
 import InstagramIcon from "~/components/icons/instagram-icon";
 import ChiroHouthulstIcon from "~/components/icons/chiro-houthulst-icon";
+import LinkButton from "~/components/buttons/link-button";
 import NextLink from "next/link";
 import { Show, UserButton } from "@clerk/nextjs";
 
@@ -37,21 +28,40 @@ export default function Navbar() {
   ];
 
   return (
-    <NextUiNavbar
-      isMenuOpen={isMenuOpen}
-      onMenuOpenChange={setIsMenuOpen}
-      classNames={{
-        base: "container mx-auto px-4 sm:px-8 md:px-16 xl:px-32",
-        wrapper: "px-0 max-w-none",
-      }}
-    >
-      <NavbarContent className="flex gap-6">
-        <NavbarMenuToggle
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          className="lg:hidden"
-        />
-        <NextLink href="/">
-          <NavbarBrand className="flex gap-2">
+    <nav className="sticky top-0 z-40 w-full border-b border-separator bg-background/70 backdrop-blur-lg">
+      <header className="container mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-8 md:px-16 xl:px-32">
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            className="lg:hidden"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              {isMenuOpen ? (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              ) : (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              )}
+            </svg>
+          </button>
+          <NextLink href="/" className="flex items-center gap-2">
             <ChiroHouthulstIcon
               aria-hidden="true"
               focusable="false"
@@ -61,76 +71,69 @@ export default function Navbar() {
             <p className="hidden font-semibold text-inherit sm:flex">
               Sint-Jan Houthulst
             </p>
-          </NavbarBrand>
-        </NextLink>
-        <NavbarItem className="hidden lg:flex">
-          <Link href="/#kalender" color="foreground">
-            Kalender
-          </Link>
-        </NavbarItem>
-        <NavbarItem className="hidden lg:flex">
-          <Link href="/tentverhuur" color="foreground">
-            Tentenverhuur
-          </Link>
-        </NavbarItem>
-        <NavbarItem className="hidden lg:flex">
-          <Link href="/verzekeringen" color="foreground">
-            Verzekering
-          </Link>
-        </NavbarItem>
-        <NavbarItem className="hidden xl:flex">
-          <Link href="/#chirozondagen" color="foreground">
-            Zondag
-          </Link>
-        </NavbarItem>
-        <NavbarItem className="hidden xl:flex">
-          <Link href="/#kamp" color="foreground">
-            Kamp
-          </Link>
-        </NavbarItem>
-      </NavbarContent>
+          </NextLink>
+          <ul className="hidden items-center gap-6 lg:flex">
+            <li>
+              <Link href="/#kalender">Kalender</Link>
+            </li>
+            <li>
+              <Link href="/tentverhuur">Tentenverhuur</Link>
+            </li>
+            <li>
+              <Link href="/verzekeringen">Verzekering</Link>
+            </li>
+            <li className="hidden xl:list-item">
+              <Link href="/#chirozondagen">Zondag</Link>
+            </li>
+            <li className="hidden xl:list-item">
+              <Link href="/#kamp">Kamp</Link>
+            </li>
+          </ul>
+        </div>
 
-      <NavbarContent as="div" justify="end" className="flex gap-2">
-        <Button
-          as={Link}
-          isIconOnly
-          className="hidden sm:flex"
-          aria-label="Ga naar onze Facebook-pagina"
-          href="https://www.facebook.com/chirohouthulst"
-          isExternal
-          variant="light"
-        >
-          <FacebookIcon size={24} />
-        </Button>
-        <Button
-          as={Link}
-          isIconOnly
-          className="hidden sm:flex"
-          aria-label="Ga naar onze Instagram-pagina"
-          href="https://www.instagram.com/chirohouthulst"
-          isExternal
-          variant="light"
-        >
-          <InstagramIcon size={24} />
-        </Button>
-        <Show when="signed-in">
-          <UserButton />
-        </Show>
-      </NavbarContent>
-      <NavbarMenu>
-        {menuItems.map((item) => (
-          <NavbarMenuItem key={item.href}>
-            <Link
-              className="w-full"
-              href={item.href}
-              size="lg"
-              onPress={() => setIsMenuOpen(false)}
-            >
-              {item.name}
-            </Link>
-          </NavbarMenuItem>
-        ))}
-      </NavbarMenu>
-    </NextUiNavbar>
+        <div className="flex items-center gap-2">
+          <LinkButton
+            isIconOnly
+            className="hidden sm:flex"
+            aria-label="Ga naar onze Facebook-pagina"
+            href="https://www.facebook.com/chirohouthulst"
+            target="_blank"
+            variant="ghost"
+          >
+            <FacebookIcon size={24} />
+          </LinkButton>
+          <LinkButton
+            isIconOnly
+            className="hidden sm:flex"
+            aria-label="Ga naar onze Instagram-pagina"
+            href="https://www.instagram.com/chirohouthulst"
+            target="_blank"
+            variant="ghost"
+          >
+            <InstagramIcon size={24} />
+          </LinkButton>
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
+        </div>
+      </header>
+      {isMenuOpen ? (
+        <div className="border-t border-separator lg:hidden">
+          <ul className="container mx-auto flex flex-col gap-1 px-4 py-3 sm:px-8 md:px-16 xl:px-32">
+            {menuItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  className="block py-2 text-lg"
+                  href={item.href}
+                  onPress={() => setIsMenuOpen(false)}
+                >
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </nav>
   );
 }

@@ -1,13 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Button } from "@heroui/button";
-
+import { Button, Card, toast } from "@heroui/react";
 import { User, Mail, Shield, UserCheck } from "lucide-react";
 import type { UserWithRole } from "./actions";
 import { updateUserRole } from "./actions";
-import { addToast } from "@heroui/react";
 
 interface AdminUserManagementProps {
   users: UserWithRole[];
@@ -30,18 +27,14 @@ export default function AdminUserManagement({
 
     try {
       await updateUserRole(userId, newRole);
-      addToast({
-        title: "Succes",
-        description: "Rol succesvol bijgewerkt",
-        color: "success",
-      });
+      toast.success("Succes", {
+          description: "Rol succesvol bijgewerkt",
+        });
     } catch (error) {
       console.error("Error updating role:", error);
-      addToast({
-        title: "Fout",
-        description: "Fout bij het bijwerken van de rol",
-        color: "danger",
-      });
+      toast.danger("Fout", {
+          description: "Fout bij het bijwerken van de rol",
+        });
     } finally {
       setUpdatingUsers((prev) => {
         const newSet = new Set(prev);
@@ -85,7 +78,7 @@ export default function AdminUserManagement({
     <div className="space-y-6">
       {/* Admins Section */}
       <Card>
-        <CardHeader className="pb-4">
+        <Card.Header className="pb-4">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-red-100 p-3">
               <Shield className="h-8 w-8 text-red-600" />
@@ -98,8 +91,8 @@ export default function AdminUserManagement({
               </p>
             </div>
           </div>
-        </CardHeader>
-        <CardBody className="pt-0">
+        </Card.Header>
+        <Card.Content className="pt-0">
           <div className="space-y-2">
             {adminUsers.map((user) => (
               <div
@@ -127,18 +120,14 @@ export default function AdminUserManagement({
 
                 <div className="flex items-center gap-3">
                   <Button
-                    color="danger"
-                    variant="bordered"
+                    variant="danger"
                     size="sm"
                     isDisabled={updatingUsers.has(user.id)}
                     onPress={() => {
                       if (isLastAdmin) {
-                        addToast({
-                          title: "Je bent de laatste beheerder",
-                          description:
-                            "Je kunt de laatste beheerder niet verwijderen omdat er altijd minimaal één beheerder moet zijn.",
-                          color: "danger",
-                        });
+                        toast.danger("Je bent de laatste beheerder", {
+          description: "Je kunt de laatste beheerder niet verwijderen omdat er altijd minimaal één beheerder moet zijn.",
+        });
                         return;
                       }
                       void handleRoleChange(user.id, null);
@@ -155,12 +144,12 @@ export default function AdminUserManagement({
               </div>
             )}
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Leiding Section */}
       <Card>
-        <CardHeader className="pb-4">
+        <Card.Header className="pb-4">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-blue-100 p-3">
               <UserCheck className="h-8 w-8 text-blue-600" />
@@ -173,8 +162,8 @@ export default function AdminUserManagement({
               </p>
             </div>
           </div>
-        </CardHeader>
-        <CardBody className="pt-0">
+        </Card.Header>
+        <Card.Content className="pt-0">
           <div className="space-y-2">
             {leidingUsers.map((user) => (
               <div
@@ -202,8 +191,7 @@ export default function AdminUserManagement({
 
                 <div className="flex items-center gap-3">
                   <Button
-                    color="danger"
-                    variant="bordered"
+                    variant="danger"
                     size="sm"
                     isDisabled={updatingUsers.has(user.id)}
                     onPress={() => void handleRoleChange(user.id, null)}
@@ -211,8 +199,7 @@ export default function AdminUserManagement({
                     Verwijder als leiding
                   </Button>
                   <Button
-                    color="secondary"
-                    variant="bordered"
+                    variant="secondary"
                     size="sm"
                     isDisabled={updatingUsers.has(user.id)}
                     onPress={() => void handleRoleChange(user.id, "admin")}
@@ -228,12 +215,12 @@ export default function AdminUserManagement({
               </div>
             )}
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Other Users Section */}
       <Card>
-        <CardHeader className="pb-4">
+        <Card.Header className="pb-4">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-gray-100 p-3">
               <User className="h-8 w-8 text-gray-600" />
@@ -245,8 +232,8 @@ export default function AdminUserManagement({
               </p>
             </div>
           </div>
-        </CardHeader>
-        <CardBody className="pt-0">
+        </Card.Header>
+        <Card.Content className="pt-0">
           <div className="space-y-2">
             {otherUsers.map((user) => (
               <div
@@ -274,8 +261,7 @@ export default function AdminUserManagement({
 
                 <div className="flex items-center gap-3">
                   <Button
-                    color="primary"
-                    variant="bordered"
+                    variant="secondary"
                     size="sm"
                     isDisabled={updatingUsers.has(user.id)}
                     onPress={() => void handleRoleChange(user.id, "leiding")}
@@ -283,8 +269,7 @@ export default function AdminUserManagement({
                     Maak leiding
                   </Button>
                   <Button
-                    color="secondary"
-                    variant="bordered"
+                    variant="secondary"
                     size="sm"
                     isDisabled={updatingUsers.has(user.id)}
                     onPress={() => void handleRoleChange(user.id, "admin")}
@@ -300,7 +285,7 @@ export default function AdminUserManagement({
               </div>
             )}
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );

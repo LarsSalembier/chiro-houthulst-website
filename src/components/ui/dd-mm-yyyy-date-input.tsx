@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Input } from "@heroui/input";
+import {
+  Description,
+  FieldError,
+  Input,
+  Label,
+  TextField,
+} from "@heroui/react";
 
 interface DDMMYYYYDateInputProps {
   label: string;
@@ -31,10 +37,6 @@ export default function DDMMYYYYDateInput({
 }: DDMMYYYYDateInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const inputValue = draft ?? (value ? formatDate(value) : "");
-
-  const handleInputChange = (newValue: string) => {
-    setDraft(newValue);
-  };
 
   const handleBlur = () => {
     if (inputValue.trim() === "") {
@@ -77,16 +79,17 @@ export default function DDMMYYYYDateInput({
   };
 
   return (
-    <Input
-      label={label}
-      value={inputValue}
-      onValueChange={handleInputChange}
-      onBlur={handleBlur}
-      placeholder={placeholder}
+    <TextField
       isInvalid={isInvalid}
-      errorMessage={errorMessage}
       isRequired={isRequired}
-      description="Format: dd-mm-yyyy (bijvoorbeeld: 15-03-2024)"
-    />
+      value={inputValue}
+      onChange={setDraft}
+      onBlur={handleBlur}
+    >
+      <Label>{label}</Label>
+      <Input placeholder={placeholder} />
+      <Description>Format: dd-mm-yyyy (bijvoorbeeld: 15-03-2024)</Description>
+      {errorMessage ? <FieldError>{errorMessage}</FieldError> : null}
+    </TextField>
   );
 }
