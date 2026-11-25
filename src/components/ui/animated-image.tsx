@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 
 interface AnimatedImageProps {
   src: string;
@@ -21,7 +21,6 @@ export default function AnimatedImage({
   initialTransform = "",
 }: AnimatedImageProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [style, setStyle] = useState({});
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -29,28 +28,20 @@ export default function AnimatedImage({
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    const rotateMatch = /rotate\([^)]+\)/.exec(initialTransform);
-    const baseRotation = rotateMatch ? rotateMatch[0] : "";
-    const translatePart = initialTransform.replace(baseRotation, "").trim();
+  const rotateMatch = /rotate\([^)]+\)/.exec(initialTransform);
+  const baseRotation = rotateMatch ? rotateMatch[0] : "";
+  const translatePart = initialTransform.replace(baseRotation, "").trim();
 
-    const baseStyle = {
-      aspectRatio: `${width} / ${height}`,
-      transition:
-        "opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)",
-      opacity: isVisible ? 1 : 0,
-      transform: `${translatePart} ${baseRotation} scale(${isVisible ? 1 : 0.8})`,
-    };
-
-    const hoverStyle = isHovered
-      ? {
-          transform: `${translatePart} rotate(0deg) scale(1.05)`,
-          transition: "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
-        }
-      : {};
-
-    setStyle({ ...baseStyle, ...hoverStyle });
-  }, [isHovered, isVisible, width, height, className, initialTransform]);
+  const style: CSSProperties = {
+    aspectRatio: `${width} / ${height}`,
+    opacity: isVisible ? 1 : 0,
+    transform: isHovered
+      ? `${translatePart} rotate(0deg) scale(1.05)`
+      : `${translatePart} ${baseRotation} scale(${isVisible ? 1 : 0.8})`,
+    transition: isHovered
+      ? "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)"
+      : "opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)",
+  };
 
   return (
     <div

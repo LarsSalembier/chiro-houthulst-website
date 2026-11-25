@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Input } from "@heroui/input";
 
 interface DDMMYYYYDateInputProps {
@@ -13,6 +13,13 @@ interface DDMMYYYYDateInputProps {
   placeholder?: string;
 }
 
+function formatDate(value: Date): string {
+  const day = value.getDate().toString().padStart(2, "0");
+  const month = (value.getMonth() + 1).toString().padStart(2, "0");
+  const year = value.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
 export default function DDMMYYYYDateInput({
   label,
   value,
@@ -20,59 +27,53 @@ export default function DDMMYYYYDateInput({
   isInvalid = false,
   errorMessage,
   isRequired = false,
-  placeholder = "dd-mm-yyyy"
+  placeholder = "dd-mm-yyyy",
 }: DDMMYYYYDateInputProps) {
-  const [inputValue, setInputValue] = useState("");
-
-  // Convert Date to DD-MM-YYYY string
-  useEffect(() => {
-    if (value) {
-      const day = value.getDate().toString().padStart(2, '0');
-      const month = (value.getMonth() + 1).toString().padStart(2, '0');
-      const year = value.getFullYear();
-      setInputValue(`${day}-${month}-${year}`);
-    } else {
-      setInputValue("");
-    }
-  }, [value]);
+  const [draft, setDraft] = useState<string | null>(null);
+  const inputValue = draft ?? (value ? formatDate(value) : "");
 
   const handleInputChange = (newValue: string) => {
-    setInputValue(newValue);
-    // Don't validate or call onChange while typing - only store the input value
+    setDraft(newValue);
   };
 
   const handleBlur = () => {
-    // Only validate and update the date when the user finishes editing (on blur)
     if (inputValue.trim() === "") {
+      setDraft(null);
       onChange(undefined);
       return;
     }
 
-    // Parse DD-MM-YYYY format
     const dateRegex = /^(\d{1,2})-(\d{1,2})-(\d{4})$/;
     const match = dateRegex.exec(inputValue);
-    
+
     if (match) {
       const [, dayStr, monthStr, yearStr] = match;
       if (dayStr && monthStr && yearStr) {
         const day = parseInt(dayStr, 10);
-        const month = parseInt(monthStr, 10) - 1; // Convert to 0-indexed
+        const month = parseInt(monthStr, 10) - 1;
         const year = parseInt(yearStr, 10);
-        
-        // Validate date
-        if (day >= 1 && day <= 31 && month >= 0 && month <= 11 && year >= 1900 && year <= 2100) {
+
+        if (
+          day >= 1 &&
+          day <= 31 &&
+          month >= 0 &&
+          month <= 11 &&
+          year >= 1900 &&
+          year <= 2100
+        ) {
           const date = new Date(year, month, day);
-          // Check if the date is valid (handles edge cases like February 30th)
-          if (date.getDate() === day && date.getMonth() === month && date.getFullYear() === year) {
+          if (
+            date.getDate() === day &&
+            date.getMonth() === month &&
+            date.getFullYear() === year
+          ) {
+            setDraft(null);
             onChange(date);
             return;
           }
         }
       }
     }
-    
-    // If not a valid date, keep the input value but don't update the date
-    // This allows users to continue editing without losing their input
   };
 
   return (
@@ -88,4 +89,4 @@ export default function DDMMYYYYDateInput({
       description="Format: dd-mm-yyyy (bijvoorbeeld: 15-03-2024)"
     />
   );
-} 
+}
