@@ -28,7 +28,6 @@ import EditButton from "~/components/buttons/edit-button";
 import RemoveButton from "~/components/buttons/remove-button";
 import { Image } from "@heroui/image";
 import { UploadButton } from "~/lib/uploadthing";
-import { Edit, Trash } from "lucide-react";
 import { addToast } from "@heroui/react";
 
 type TentRental = {

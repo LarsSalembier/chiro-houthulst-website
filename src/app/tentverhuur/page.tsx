@@ -34,7 +34,7 @@ export default async function Tentverhuur() {
       </BlogText>
 
       {tentRentals.length > 0 ? (
-        tentRentals.map((tent, index) => (
+        tentRentals.map((tent) => (
           <SplitSection key={tent.id}>
             <div className="flex w-[400px] items-center justify-center xl:w-[500px]">
               {tent.imageUrl ? (

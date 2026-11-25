@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@heroui/button";
 import { Card, CardHeader, CardBody } from "@heroui/card";
 import { Input } from "@heroui/input";
-import { Textarea } from "@heroui/input";
 import {
   Modal,
   ModalContent,
