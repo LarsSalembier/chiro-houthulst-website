@@ -70,14 +70,14 @@ export default async function Home() {
           side="left"
         />
         <BlogText>
-          <h2>Chirozondagen</h2>
+          <h2 id="chirozondagen">Chirozondagen</h2>
           <p>
             Elke zondag van 14u tot 17u komen we samen in de Chiro voor een
             middag vol spel, creativiteit en plezier. Onze enthousiaste leiding
             staat altijd klaar om de leukste activiteiten te organiseren,
             aangepast aan de verschillende leeftijden.
           </p>
-          <p id="kamp">
+          <p>
             Ben je nieuwsgierig en wil je eens proeven van de Chiro? Kom gerust
             een kijkje nemen op zondag. Iedereen is welkom, of je nu voor de
             eerste keer komt of al jaren meedraait!
@@ -86,8 +86,8 @@ export default async function Home() {
       </SplitSection>
       <SplitSection>
         <BlogText>
-          <h2>Kamp</h2>
-          <p id="inschrijven">
+          <h2 id="kamp">Kamp</h2>
+          <p>
             Elk jaar gaan we op kamp van 20 t.e.m. 30 juli. Als je mee wil op
             kamp, vragen we je om tijdens het jaar minstens vijf keer naar de
             Chiro te komen (en liefst zo vaak mogelijk). Zo kunnen de leiding en
@@ -113,8 +113,8 @@ export default async function Home() {
           side="left"
         />
         <BlogText>
-          <h2>Inschrijven</h2>
-          <p id="uniform">
+          <h2 id="inschrijven">Inschrijven</h2>
+          <p>
             Inschrijven in de Chiro kost €{membershipFee} en kan elke zondag bij
             de leiding. Zo zijn jullie ook verzekerd. Je kan altijd eens de
             Chiro komen uittesten, inschrijven is niet verplicht vanaf de eerste
@@ -124,7 +124,7 @@ export default async function Home() {
       </SplitSection>
       <SplitSection>
         <BlogText>
-          <h2>Uniform</h2>
+          <h2 id="uniform">Uniform</h2>
           <p>
             Het Chiro-uniform is te koop via{" "}
             <Link
@@ -168,6 +168,7 @@ export default async function Home() {
           </p>
           <Button
             as={Link}
+            href="/verzekeringen"
             variant="solid"
             showAnchorIcon
             className="not-prose"

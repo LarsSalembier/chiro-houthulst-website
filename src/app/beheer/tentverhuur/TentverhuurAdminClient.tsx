@@ -27,8 +27,8 @@ import CreateButton from "~/components/buttons/create-button";
 import EditButton from "~/components/buttons/edit-button";
 import RemoveButton from "~/components/buttons/remove-button";
 import { Image } from "@heroui/image";
-import { UploadButton } from "~/utilities/uploadthing";
-import { Edit, Trash } from "lucide-react";
+import { UploadButton } from "~/lib/uploadthing";
+import { addToast } from "@heroui/react";
 
 type TentRental = {
   id: number;
@@ -93,6 +93,7 @@ export default function TentverhuurAdminClient({
           imageUrl: uploadedImageUrl || value.imageUrl,
         };
 
+        const wasEditing = editingTentRental !== null;
         if (editingTentRental) {
           const updatedTentRental = await updateTentRental(
             editingTentRental.id,
@@ -117,8 +118,17 @@ export default function TentverhuurAdminClient({
         setEditingTentRental(null);
         setUploadedImageUrl("");
         form.reset();
-      } catch (error) {
-        console.error("Error saving tent rental:", error);
+        addToast({
+          title: "Succes",
+          description: wasEditing ? "Tent bijgewerkt" : "Tent aangemaakt",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Opslaan van tent mislukt",
+          color: "danger",
+        });
       }
     },
   });
@@ -131,6 +141,7 @@ export default function TentverhuurAdminClient({
     },
     onSubmit: async ({ value }) => {
       try {
+        const wasEditing = editingTerm !== null;
         if (editingTerm) {
           const updatedTerm = await updateTentRentalTerm(editingTerm.id, value);
           setTentRentalTerms((prev) =>
@@ -149,8 +160,19 @@ export default function TentverhuurAdminClient({
         onTermsOpenChange();
         setEditingTerm(null);
         termsForm.reset();
-      } catch (error) {
-        console.error("Error saving term:", error);
+        addToast({
+          title: "Succes",
+          description: wasEditing
+            ? "Voorwaarde bijgewerkt"
+            : "Voorwaarde aangemaakt",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Opslaan van voorwaarde mislukt",
+          color: "danger",
+        });
       }
     },
   });
@@ -171,8 +193,17 @@ export default function TentverhuurAdminClient({
       try {
         await deleteTentRental(id);
         setTentRentals((prev) => prev.filter((tent) => tent.id !== id));
-      } catch (error) {
-        console.error("Error deleting tent rental:", error);
+        addToast({
+          title: "Succes",
+          description: "Tent verwijderd",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Verwijderen van tent mislukt",
+          color: "danger",
+        });
       }
     }
   };
@@ -197,8 +228,17 @@ export default function TentverhuurAdminClient({
       try {
         await deleteTentRentalTerm(id);
         setTentRentalTerms((prev) => prev.filter((term) => term.id !== id));
-      } catch (error) {
-        console.error("Error deleting term:", error);
+        addToast({
+          title: "Succes",
+          description: "Voorwaarde verwijderd",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Verwijderen van voorwaarde mislukt",
+          color: "danger",
+        });
       }
     }
   };
@@ -417,8 +457,11 @@ export default function TentverhuurAdminClient({
                           }
                         }}
                         onUploadError={(error: Error) => {
-                          console.error("Upload error:", error);
-                          alert(`Upload fout: ${error.message}`);
+                          addToast({
+                            title: "Upload mislukt",
+                            description: error.message,
+                            color: "danger",
+                          });
                         }}
                         appearance={{
                           button:
