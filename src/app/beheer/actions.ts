@@ -1,7 +1,6 @@
 "use server";
 
 import { clerkClient } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdminAuth } from "~/lib/auth";
 
@@ -69,60 +68,3 @@ export async function updateUserRole(
   }
 }
 
-export async function canRemoveSelfAsAdmin(): Promise<boolean> {
-  await requireAdminAuth();
-
-  try {
-    const client = await clerkClient();
-    const users = await client.users.getUserList({
-      limit: 100,
-    });
-
-    const adminUsers = users.data.filter(
-      (u) => (u.publicMetadata as { role?: string })?.role === "admin",
-    );
-
-    return adminUsers.length > 1;
-  } catch (error) {
-    console.error("Error checking admin count:", error);
-    return false;
-  }
-}
-
-export async function removeSelfAsAdmin() {
-  const { user } = await requireAdminAuth();
-
-  const canRemove = await canRemoveSelfAsAdmin();
-  if (!canRemove) {
-    throw new Error(
-      "Cannot remove yourself as admin - you are the last admin user",
-    );
-  }
-
-  try {
-    const client = await clerkClient();
-    await client.users.updateUser(user.id, {
-      publicMetadata: {
-        role: null,
-      },
-    });
-
-    revalidatePath("/beheer/users");
-    return { success: true };
-  } catch (error) {
-    console.error("Error removing self as admin:", error);
-    throw new Error("Failed to remove yourself as admin");
-  }
-}
-
-export async function removeSelfAsAdminAction() {
-  "use server";
-
-  try {
-    await removeSelfAsAdmin();
-    redirect("/beheer");
-  } catch (error) {
-    console.error("Error in removeSelfAsAdminAction:", error);
-    throw error;
-  }
-}

@@ -66,7 +66,7 @@ Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Pr
 | Auth | Clerk (Development locally / Preview; Production on live site) |
 | Data | PostgreSQL + Drizzle ORM |
 | Forms / validation | TanStack Form + Zod |
-| API | Server Actions + tRPC |
+| API | Server Actions |
 | Uploads | UploadThing |
 | Package manager | pnpm `8.9.2` (see `package.json` → `packageManager`) |
 | Tool versions | [mise](https://mise.jdx.dev/) (`mise.toml`) |
@@ -130,9 +130,12 @@ Copy [`.env.example`](./.env.example) → `.env`. Never commit `.env`.
 | `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | yes | Sign-up path (`/sign-up`) |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | yes | After sign-in when no return URL (`/beheer`) |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | yes | After sign-up when no return URL (`/beheer`) |
-| `UPLOADTHING_TOKEN` | for uploads | UploadThing API token |
+| `UPLOADTHING_TOKEN` | yes | UploadThing app token (`/api/uploadthing` must stay publicly reachable; auth is in the file-route middleware) |
+| `GOOGLE_SITE_VERIFICATION` | no | Google Search Console HTML-tag content |
 
 Validation lives in [`src/env.js`](./src/env.js) (`@t3-oss/env-nextjs`). Skip it with `SKIP_ENV_VALIDATION=1` (CI / Docker builds).
+
+Domains: `chirohouthulst.be` → 308 redirect to `www.chirohouthulst.be` (Vercel project domain).
 
 ### Clerk: Development vs Production
 

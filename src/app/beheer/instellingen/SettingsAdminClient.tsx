@@ -22,6 +22,7 @@ import {
   updateVB,
   deleteVB,
 } from "~/app/contacts/actions";
+import { addToast } from "@heroui/react";
 
 type MainLeader = {
   id: number;
@@ -99,6 +100,11 @@ export default function SettingsAdminClient({
           }
           onOpenChange();
           form.reset();
+          addToast({
+            title: "Succes",
+            description: "Hoofdleiding opgeslagen",
+            color: "success",
+          });
         } else if (editingItem?.type === "vb") {
           if (editingItem.item && "id" in editingItem.item) {
             // Update existing
@@ -125,9 +131,18 @@ export default function SettingsAdminClient({
           }
           onOpenChange();
           form.reset();
+          addToast({
+            title: "Succes",
+            description: "VB opgeslagen",
+            color: "success",
+          });
         }
-      } catch (error) {
-        console.error("Error saving:", error);
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Opslaan mislukt",
+          color: "danger",
+        });
       } finally {
         setIsSubmitting(false);
       }
@@ -161,8 +176,17 @@ export default function SettingsAdminClient({
           await deleteVB(id);
           setVBs((prev) => prev.filter((v) => v.id !== id));
         }
-      } catch (error) {
-        console.error("Error deleting:", error);
+        addToast({
+          title: "Succes",
+          description: "Item verwijderd",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Verwijderen mislukt",
+          color: "danger",
+        });
       }
     }
   };

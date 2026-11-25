@@ -40,7 +40,6 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "server-only": "^0.0.1",
-    "sonner": "^2.0.5",
     "tailwind-merge": "^2.6.0",
     "uploadthing": "^7.7.4",
     "zod": "^3.25.67"

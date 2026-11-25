@@ -31,8 +31,9 @@ type AdminEvent = {
 };
 import { createEvent, updateEvent, deleteEvent } from "./actions";
 import DDMMYYYYDateInput from "~/components/ui/dd-mm-yyyy-date-input";
-import { UploadButton } from "~/utilities/uploadthing";
+import { UploadButton } from "~/lib/uploadthing";
 import { Image } from "@heroui/image";
+import { addToast } from "@heroui/react";
 
 interface CalendarAdminClientProps {
   initialEvents: AdminEvent[];
@@ -76,6 +77,7 @@ export default function CalendarAdminClient({
           coverImageUrl: uploadedImageUrl || value.coverImageUrl || undefined,
         };
 
+        const wasEditing = editingEvent !== null;
         if (editingEvent) {
           const updatedEvent = await updateEvent(editingEvent.id, eventData);
           setEvents(
@@ -92,9 +94,19 @@ export default function CalendarAdminClient({
         setEditingEvent(null);
         setUploadedImageUrl("");
         onOpenChange();
-      } catch (error) {
-        console.error("Error saving event:", error);
-        // TODO: Add proper error handling
+        addToast({
+          title: "Succes",
+          description: wasEditing
+            ? "Evenement bijgewerkt"
+            : "Evenement aangemaakt",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Opslaan van evenement mislukt",
+          color: "danger",
+        });
       } finally {
         setIsSubmitting(false);
       }
@@ -121,9 +133,17 @@ export default function CalendarAdminClient({
       try {
         await deleteEvent(id);
         setEvents(events.filter((e) => e.id !== id));
-      } catch (error) {
-        console.error("Error deleting event:", error);
-        // TODO: Add proper error handling
+        addToast({
+          title: "Succes",
+          description: "Evenement verwijderd",
+          color: "success",
+        });
+      } catch {
+        addToast({
+          title: "Fout",
+          description: "Verwijderen van evenement mislukt",
+          color: "danger",
+        });
       }
     }
   };
@@ -346,8 +366,11 @@ export default function CalendarAdminClient({
                         }
                       }}
                       onUploadError={(error: Error) => {
-                        console.error("Upload error:", error);
-                        alert(`Upload fout: ${error.message}`);
+                        addToast({
+                          title: "Upload mislukt",
+                          description: error.message,
+                          color: "danger",
+                        });
                       }}
                       appearance={{
                         button:

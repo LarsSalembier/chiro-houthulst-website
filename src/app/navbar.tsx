@@ -11,9 +11,7 @@ import {
 } from "@heroui/navbar";
 import { Link } from "@heroui/link";
 import { Button } from "@heroui/button";
-import { Input } from "@heroui/input";
 import { useState } from "react";
-import SearchIcon from "~/components/icons/search-icon";
 import FacebookIcon from "~/components/icons/facebook-icon";
 import InstagramIcon from "~/components/icons/instagram-icon";
 import ChiroHouthulstIcon from "~/components/icons/chiro-houthulst-icon";
@@ -28,10 +26,11 @@ export default function Navbar() {
     { name: "Kalender", href: "/#kalender" },
     { name: "Chirozondagen", href: "/#chirozondagen" },
     { name: "Kamp", href: "/#kamp" },
+    { name: "Inschrijven", href: "/#inschrijven" },
     { name: "Tentenverhuur", href: "/tentverhuur" },
     { name: "Uniform", href: "/#uniform" },
     { name: "Verzekering", href: "/verzekeringen" },
-    { name: "Contact", href: "#contact" },
+    { name: "Contact", href: "/#contact" },
     { name: "Privacyverklaring", href: "/privacyverklaring" },
     { name: "Cookie Policy", href: "/cookie-policy" },
     { name: "Beheer", href: "/beheer" },
@@ -91,59 +90,32 @@ export default function Navbar() {
         </NavbarItem>
       </NavbarContent>
 
-      <NavbarContent as="div" justify="end" className="flex w-full gap-4">
-        <Input
-          className="hidden max-w-64 sm:flex"
-          placeholder="Zoek op de website..."
-          startContent={
-            <SearchIcon
-              aria-hidden="true"
-              focusable="false"
-              role="presentation"
-              size={18}
-            />
-          }
-          type="search"
-        />
-        <Input
-          className="flex sm:hidden"
-          placeholder="Zoeken..."
-          size="sm"
-          startContent={
-            <SearchIcon
-              aria-hidden="true"
-              focusable="false"
-              role="presentation"
-              size={18}
-            />
-          }
-          type="search"
-        />
-        <div className="hidden gap-2 sm:flex">
-          <Button
-            as={Link}
-            isIconOnly
-            aria-label="Go to our Facebook page"
-            href="https://www.facebook.com/chirohouthulst"
-            isExternal
-            variant="light"
-          >
-            <FacebookIcon size={24} />
-          </Button>
-          <Button
-            as={Link}
-            isIconOnly
-            aria-label="Go to our Instagram page"
-            href="https://www.instagram.com/chirohouthulst"
-            isExternal
-            variant="light"
-          >
-            <InstagramIcon size={24} />
-          </Button>
-          <SignedIn>
-            <UserButton afterSignOutUrl="/" />
-          </SignedIn>
-        </div>
+      <NavbarContent as="div" justify="end" className="flex gap-2">
+        <Button
+          as={Link}
+          isIconOnly
+          className="hidden sm:flex"
+          aria-label="Ga naar onze Facebook-pagina"
+          href="https://www.facebook.com/chirohouthulst"
+          isExternal
+          variant="light"
+        >
+          <FacebookIcon size={24} />
+        </Button>
+        <Button
+          as={Link}
+          isIconOnly
+          className="hidden sm:flex"
+          aria-label="Ga naar onze Instagram-pagina"
+          href="https://www.instagram.com/chirohouthulst"
+          isExternal
+          variant="light"
+        >
+          <InstagramIcon size={24} />
+        </Button>
+        <SignedIn>
+          <UserButton afterSignOutUrl="/" />
+        </SignedIn>
       </NavbarContent>
       <NavbarMenu>
         {menuItems.map((item) => (

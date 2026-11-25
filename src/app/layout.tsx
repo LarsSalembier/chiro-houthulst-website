@@ -4,9 +4,11 @@ import DotPattern from "~/components/ui/dot-pattern";
 import { Providers } from "./providers";
 import { type Metadata } from "next";
 import { FooterWrapper } from "./footer-wrapper";
+import { env } from "~/env";
+import { SITE_URL } from "~/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://chirohouthulst.be"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Chiro Sint-Jan Houthulst",
     template: "%s | Chiro Houthulst",
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
     "activiteiten",
   ],
   authors: [
-    { name: "Chiro Houthulst", url: "https://chirohouthulst.be" },
+    { name: "Chiro Houthulst", url: SITE_URL },
     { name: "Lars Salembier", url: "https://github.com/larssalembier" },
   ],
   creator: "Chiro Houthulst",
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "nl_BE",
-    url: "https://chirohouthulst.be",
+    url: SITE_URL,
     siteName: "Chiro Houthulst",
     title: "Chiro Houthulst",
     description:
@@ -70,10 +72,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  // TODO: get Google verification
-  // verification: {
-  //   google: "your-google-site-verification", // You'll need to replace this with your actual Google verification code
-  // },
+  ...(env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({
@@ -82,7 +83,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="light">
+    <html lang="nl" className="light">
       <body>
         <Providers>
           <div className="min-h-screen w-full">
