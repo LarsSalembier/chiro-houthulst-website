@@ -433,12 +433,14 @@ export default function TentverhuurAdminClient({
                       <UploadButton
                         endpoint="imageUploader"
                         onClientUploadComplete={(res) => {
-                          if (res?.[0]) {
-                            setUploadedImageUrl(res[0].url);
-                            form.setFieldValue("imageUrl", res[0].url);
+                          const file = res?.[0];
+                          if (file) {
+                            const url = file.ufsUrl;
+                            setUploadedImageUrl(url);
+                            form.setFieldValue("imageUrl", url);
                           }
                         }}
-                        onUploadError={(error: Error) => {
+                        onUploadError={(error) => {
                           toast.danger("Upload mislukt", {
                             description: error.message,
                           });
