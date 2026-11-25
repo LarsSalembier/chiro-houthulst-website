@@ -1,8 +1,8 @@
-import { Button } from "@heroui/button";
-import { Link } from "@heroui/link";
+import { Button } from "@heroui/react";
 import TrashIcon from "../icons/trash-icon";
+import LinkButton from "./link-button";
 
-interface CreateButtonProps {
+interface RemoveButtonProps {
   onPress?: () => void;
   content: string;
   size?: "sm" | "md" | "lg";
@@ -10,26 +10,43 @@ interface CreateButtonProps {
   href?: string;
 }
 
-export default function CreateButton({
+export default function RemoveButton({
   onPress,
   content,
   size = "md",
   isIconOnly,
   href,
-}: CreateButtonProps) {
+}: RemoveButtonProps) {
+  const children = (
+    <>
+      <TrashIcon />
+      {!isIconOnly ? content : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <LinkButton
+        href={href}
+        variant="danger"
+        size={size}
+        isIconOnly={isIconOnly}
+        aria-label={isIconOnly ? content : undefined}
+      >
+        {children}
+      </LinkButton>
+    );
+  }
+
   return (
     <Button
-      color="danger"
-      as={href ? Link : "button"}
-      endContent={isIconOnly ? <TrashIcon /> : undefined}
+      variant="danger"
       onPress={onPress}
       size={size}
       isIconOnly={isIconOnly}
       aria-label={isIconOnly ? content : undefined}
-      href={href}
     >
-      {!isIconOnly && <TrashIcon />}
-      {content}
+      {children}
     </Button>
   );
 }

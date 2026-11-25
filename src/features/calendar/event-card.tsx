@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ImageCard } from "~/components/ui/image-card";
 import { formatDate } from "~/lib/date-utils";
-import { Button } from "@heroui/button";
+import LinkButton from "~/components/buttons/link-button";
 import type { Event } from "./event";
 
 interface EventCardProps {
@@ -53,16 +53,14 @@ export function EventCard({ event, index, layout = false }: EventCardProps) {
               layoutId={layout ? `fb-button-${event.title}` : undefined}
               className="mt-2"
             >
-              <Button
-                as="a"
+              <LinkButton
                 href={event.facebookEventUrl}
                 target="_blank"
-                rel="noopener noreferrer"
                 size="sm"
                 className="text-xs md:text-sm"
               >
                 Meer informatie
-              </Button>
+              </LinkButton>
             </motion.div>
           )}
         </div>

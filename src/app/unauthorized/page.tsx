@@ -1,8 +1,10 @@
+"use client";
+
 import { Show, SignOutButton } from "@clerk/nextjs";
-import { Button } from "@heroui/button";
-import { Link } from "@heroui/link";
+import { Button } from "@heroui/react";
 import { Home } from "lucide-react";
 import BlogText from "~/components/ui/blog-text";
+import LinkButton from "~/components/buttons/link-button";
 
 export default function UnauthorizedPage() {
   return (
@@ -15,39 +17,27 @@ export default function UnauthorizedPage() {
       </p>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button
-          as={Link}
-          href="/"
-          color="primary"
-          variant="flat"
-          startContent={<Home className="h-4 w-4" />}
-          className="w-full sm:w-auto"
-        >
+        <LinkButton href="/" variant="tertiary" className="w-full sm:w-auto">
+          <Home className="h-4 w-4" />
           Naar homepage
-        </Button>
+        </LinkButton>
 
         <Show when="signed-in">
           <SignOutButton redirectUrl="/">
-            <Button
-              color="default"
-              variant="bordered"
-              className="w-full sm:w-auto"
-            >
+            <Button variant="secondary" className="w-full sm:w-auto">
               Uitloggen
             </Button>
           </SignOutButton>
         </Show>
 
         <Show when="signed-out">
-          <Button
-            as={Link}
+          <LinkButton
             href="/sign-in"
-            color="default"
-            variant="bordered"
+            variant="secondary"
             className="w-full sm:w-auto"
           >
             Inloggen
-          </Button>
+          </LinkButton>
         </Show>
       </div>
     </BlogText>

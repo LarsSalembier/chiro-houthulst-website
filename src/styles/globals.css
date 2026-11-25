@@ -1,3 +1,6 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
+@plugin "@tailwindcss/typography";
+
+/* UploadThing button styles (TW4: no withUt helper) */
+@source "../../node_modules/@uploadthing/react/dist";

@@ -1,25 +1,22 @@
-import { Link } from "@heroui/link";
-import PhoneIcon from "../icons/phone-icon";
 import { cn } from "~/lib/cn";
+import PhoneIcon from "../icons/phone-icon";
 
 interface PhoneNumberProps {
   number: string;
   className?: string;
 }
 
-export default function PhoneNumber({
-  number,
-  className,
-  ...props
-}: PhoneNumberProps) {
+export default function PhoneNumber({ number, className }: PhoneNumberProps) {
   return (
-    <Link
+    <a
       href={`tel:${number}`}
-      {...props}
-      className={cn("flex items-center gap-1 text-base md:text-lg", className)}
+      className={cn(
+        "link flex items-center gap-1 text-base md:text-lg",
+        className,
+      )}
     >
       <PhoneIcon size={18} />
       {number}
-    </Link>
+    </a>
   );
 }

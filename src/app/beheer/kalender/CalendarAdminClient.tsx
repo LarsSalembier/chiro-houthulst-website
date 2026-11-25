@@ -1,20 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@heroui/button";
-import { Card, CardHeader } from "@heroui/card";
-import { Input } from "@heroui/input";
-import { Checkbox } from "@heroui/checkbox";
+import Image from "next/image";
 import {
+  Button,
+  Card,
+  Checkbox,
+  Input,
+  Label,
   Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  useDisclosure,
-} from "@heroui/modal";
+  TextField,
+  toast,
+  useOverlayState,
+} from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
-// Define a simplified event type for the admin interface
+import { createEvent, updateEvent, deleteEvent } from "./actions";
+import DDMMYYYYDateInput from "~/components/ui/dd-mm-yyyy-date-input";
+import { UploadButton } from "~/lib/uploadthing";
+
 type AdminEvent = {
   id: number;
   title: string;
@@ -29,11 +32,6 @@ type AdminEvent = {
   createdAt: Date;
   updatedAt: Date | null;
 };
-import { createEvent, updateEvent, deleteEvent } from "./actions";
-import DDMMYYYYDateInput from "~/components/ui/dd-mm-yyyy-date-input";
-import { UploadButton } from "~/lib/uploadthing";
-import { Image } from "@heroui/image";
-import { addToast } from "@heroui/react";
 
 interface CalendarAdminClientProps {
   initialEvents: AdminEvent[];
@@ -48,7 +46,7 @@ export default function CalendarAdminClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingEvent, setEditingEvent] = useState<AdminEvent | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>("");
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const modal = useOverlayState();
 
   const form = useForm({
     defaultValues: {
@@ -93,19 +91,15 @@ export default function CalendarAdminClient({
         form.reset();
         setEditingEvent(null);
         setUploadedImageUrl("");
-        onOpenChange();
-        addToast({
-          title: "Succes",
+        modal.close();
+        toast.success("Succes", {
           description: wasEditing
             ? "Evenement bijgewerkt"
             : "Evenement aangemaakt",
-          color: "success",
         });
       } catch {
-        addToast({
-          title: "Fout",
+        toast.danger("Fout", {
           description: "Opslaan van evenement mislukt",
-          color: "danger",
         });
       } finally {
         setIsSubmitting(false);
@@ -125,7 +119,7 @@ export default function CalendarAdminClient({
     form.setFieldValue("price", event.price ?? undefined);
     form.setFieldValue("canSignUp", event.canSignUp);
     form.setFieldValue("signUpDeadline", event.signUpDeadline ?? undefined);
-    onOpen();
+    modal.open();
   };
 
   const handleDelete = async (id: number) => {
@@ -133,16 +127,12 @@ export default function CalendarAdminClient({
       try {
         await deleteEvent(id);
         setEvents(events.filter((e) => e.id !== id));
-        addToast({
-          title: "Succes",
+        toast.success("Succes", {
           description: "Evenement verwijderd",
-          color: "success",
         });
       } catch {
-        addToast({
-          title: "Fout",
+        toast.danger("Fout", {
           description: "Verwijderen van evenement mislukt",
-          color: "danger",
         });
       }
     }
@@ -152,7 +142,7 @@ export default function CalendarAdminClient({
     setEditingEvent(null);
     setUploadedImageUrl("");
     form.reset();
-    onOpen();
+    modal.open();
   };
 
   const formatDate = (date: Date | null) => {
@@ -169,7 +159,7 @@ export default function CalendarAdminClient({
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-semibold">Evenementen</h2>
         {canEdit && (
-          <Button color="primary" onPress={handleNewEvent}>
+          <Button variant="primary" onPress={handleNewEvent}>
             Nieuw Evenement
           </Button>
         )}
@@ -178,7 +168,7 @@ export default function CalendarAdminClient({
       <div className="grid gap-4">
         {events.map((event) => (
           <Card key={event.id}>
-            <CardHeader className="flex items-start justify-between">
+            <Card.Header className="flex items-start justify-between">
               <div>
                 <h3 className="text-lg font-semibold">{event.title}</h3>
                 <p className="text-sm text-gray-600">
@@ -204,208 +194,205 @@ export default function CalendarAdminClient({
                 <div className="flex gap-2">
                   <Button
                     size="sm"
-                    variant="light"
+                    variant="ghost"
                     onPress={() => handleEdit(event)}
                   >
                     Bewerken
                   </Button>
                   <Button
                     size="sm"
-                    color="danger"
-                    variant="light"
-                    onPress={() => handleDelete(event.id)}
+                    variant="danger-soft"
+                    onPress={() => void handleDelete(event.id)}
                   >
                     Verwijderen
                   </Button>
                 </div>
               )}
-            </CardHeader>
+            </Card.Header>
           </Card>
         ))}
       </div>
 
-      <Modal
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        size="4xl"
-        scrollBehavior="inside"
-      >
-        <ModalContent>
-          {(onClose) => (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                void form.handleSubmit();
-              }}
-            >
-              <ModalHeader>
-                {editingEvent ? "Evenement Bewerken" : "Nieuw Evenement"}
-              </ModalHeader>
-              <ModalBody className="max-h-[70vh] space-y-4 overflow-y-auto">
-                <form.Field name="title">
-                  {(field) => (
-                    <Input
-                      label="Titel"
-                      placeholder="Naam van het evenement"
-                      value={field.state.value}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      isRequired
-                    />
-                  )}
-                </form.Field>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <form.Field name="startDate">
-                    {(field) => (
-                      <DDMMYYYYDateInput
-                        label="Startdatum"
-                        value={field.state.value}
-                        onChange={(date: Date | undefined) => {
-                          field.handleChange(date);
-                        }}
-                        isRequired
-                      />
-                    )}
-                  </form.Field>
-
-                  <form.Field name="endDate">
-                    {(field) => (
-                      <DDMMYYYYDateInput
-                        label="Einddatum"
-                        value={field.state.value}
-                        onChange={(date: Date | undefined) => {
-                          field.handleChange(date);
-                        }}
-                      />
-                    )}
-                  </form.Field>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <form.Field name="location">
-                    {(field) => (
-                      <Input
-                        label="Locatie"
-                        placeholder="Waar vindt het evenement plaats?"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                      />
-                    )}
-                  </form.Field>
-
-                  <form.Field name="price">
-                    {(field) => (
-                      <Input
-                        label="Prijs (€)"
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        value={field.state.value?.toString() ?? ""}
-                        onChange={(e) =>
-                          field.handleChange(
-                            e.target.value
-                              ? parseFloat(e.target.value)
-                              : undefined,
-                          )
-                        }
-                      />
-                    )}
-                  </form.Field>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <form.Field name="canSignUp">
-                    {(field) => (
-                      <div className="flex items-center">
-                        <Checkbox
-                          isSelected={field.state.value}
-                          onValueChange={field.handleChange}
+      <Modal state={modal}>
+        <Modal.Backdrop variant="blur">
+          <Modal.Container size="lg" scroll="inside">
+            <Modal.Dialog>
+              {({ close }) => (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void form.handleSubmit();
+                  }}
+                >
+                  <Modal.CloseTrigger />
+                  <Modal.Header>
+                    <Modal.Heading>
+                      {editingEvent ? "Evenement Bewerken" : "Nieuw Evenement"}
+                    </Modal.Heading>
+                  </Modal.Header>
+                  <Modal.Body className="space-y-4">
+                    <form.Field name="title">
+                      {(field) => (
+                        <TextField
+                          isRequired
+                          value={field.state.value}
+                          onChange={field.handleChange}
                         >
-                          Inschrijving mogelijk
-                        </Checkbox>
-                      </div>
-                    )}
-                  </form.Field>
+                          <Label>Titel</Label>
+                          <Input placeholder="Naam van het evenement" />
+                        </TextField>
+                      )}
+                    </form.Field>
 
-                  <form.Field name="signUpDeadline">
-                    {(field) => (
-                      <DDMMYYYYDateInput
-                        label="Inschrijvingsdeadline"
-                        value={field.state.value}
-                        onChange={(date: Date | undefined) => {
-                          field.handleChange(date);
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <form.Field name="startDate">
+                        {(field) => (
+                          <DDMMYYYYDateInput
+                            label="Startdatum"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                            isRequired
+                          />
+                        )}
+                      </form.Field>
+
+                      <form.Field name="endDate">
+                        {(field) => (
+                          <DDMMYYYYDateInput
+                            label="Einddatum"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                          />
+                        )}
+                      </form.Field>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <form.Field name="location">
+                        {(field) => (
+                          <TextField
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                          >
+                            <Label>Locatie</Label>
+                            <Input placeholder="Waar vindt het evenement plaats?" />
+                          </TextField>
+                        )}
+                      </form.Field>
+
+                      <form.Field name="price">
+                        {(field) => (
+                          <TextField
+                            type="number"
+                            value={field.state.value?.toString() ?? ""}
+                            onChange={(value) =>
+                              field.handleChange(
+                                value ? parseFloat(value) : undefined,
+                              )
+                            }
+                          >
+                            <Label>Prijs (€)</Label>
+                            <Input step="0.01" placeholder="0.00" />
+                          </TextField>
+                        )}
+                      </form.Field>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <form.Field name="canSignUp">
+                        {(field) => (
+                          <Checkbox
+                            isSelected={field.state.value}
+                            onChange={field.handleChange}
+                          >
+                            <Checkbox.Content>
+                              <Checkbox.Control>
+                                <Checkbox.Indicator />
+                              </Checkbox.Control>
+                              Inschrijving mogelijk
+                            </Checkbox.Content>
+                          </Checkbox>
+                        )}
+                      </form.Field>
+
+                      <form.Field name="signUpDeadline">
+                        {(field) => (
+                          <DDMMYYYYDateInput
+                            label="Inschrijvingsdeadline"
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                          />
+                        )}
+                      </form.Field>
+                    </div>
+
+                    <form.Field name="facebookEventUrl">
+                      {(field) => (
+                        <TextField
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                        >
+                          <Label>Facebook Event URL</Label>
+                          <Input placeholder="https://facebook.com/events/..." />
+                        </TextField>
+                      )}
+                    </form.Field>
+
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium">Cover Afbeelding</p>
+                      <UploadButton
+                        endpoint="imageUploader"
+                        onClientUploadComplete={(res) => {
+                          if (res?.[0]) {
+                            setUploadedImageUrl(res[0].url);
+                            form.setFieldValue("coverImageUrl", res[0].url);
+                          }
+                        }}
+                        onUploadError={(error: Error) => {
+                          toast.danger("Upload mislukt", {
+                            description: error.message,
+                          });
+                        }}
+                        appearance={{
+                          button:
+                            "ut-ready:bg-accent ut-uploading:cursor-not-allowed rounded-r-none bg-accent px-4 py-2 text-sm font-medium text-white after:bg-accent",
+                          allowedContent: "text-xs text-gray-500",
                         }}
                       />
-                    )}
-                  </form.Field>
-                </div>
-
-                <form.Field name="facebookEventUrl">
-                  {(field) => (
-                    <Input
-                      label="Facebook Event URL"
-                      placeholder="https://facebook.com/events/..."
-                      value={field.state.value}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                  )}
-                </form.Field>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">
-                    Cover Afbeelding
-                  </label>
-                  <div className="space-y-2">
-                    <UploadButton
-                      endpoint="imageUploader"
-                      onClientUploadComplete={(res) => {
-                        if (res?.[0]) {
-                          setUploadedImageUrl(res[0].url);
-                          form.setFieldValue("coverImageUrl", res[0].url);
-                        }
-                      }}
-                      onUploadError={(error: Error) => {
-                        addToast({
-                          title: "Upload mislukt",
-                          description: error.message,
-                          color: "danger",
-                        });
-                      }}
-                      appearance={{
-                        button:
-                          "ut-ready:bg-primary ut-uploading:cursor-not-allowed rounded-r-none bg-primary px-4 py-2 text-sm font-medium text-white after:bg-primary",
-                        allowedContent: "text-xs text-gray-500",
-                      }}
-                    />
-                    {uploadedImageUrl && (
-                      <div className="mt-2">
-                        <p className="mb-2 text-xs text-green-600">
-                          Afbeelding geüpload!
-                        </p>
-                        <Image
-                          src={uploadedImageUrl}
-                          alt="Preview"
-                          width={200}
-                          height={150}
-                          className="rounded border"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </ModalBody>
-              <ModalFooter>
-                <Button variant="light" onPress={onClose}>
-                  Annuleren
-                </Button>
-                <Button color="primary" type="submit" isLoading={isSubmitting}>
-                  {editingEvent ? "Bijwerken" : "Aanmaken"}
-                </Button>
-              </ModalFooter>
-            </form>
-          )}
-        </ModalContent>
+                      {uploadedImageUrl ? (
+                        <div className="mt-2">
+                          <p className="mb-2 text-xs text-green-600">
+                            Afbeelding geüpload!
+                          </p>
+                          <Image
+                            src={uploadedImageUrl}
+                            alt="Preview"
+                            width={200}
+                            height={150}
+                            className="rounded border"
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button variant="ghost" onPress={close}>
+                      Annuleren
+                    </Button>
+                    <Button
+                      variant="primary"
+                      type="submit"
+                      isPending={isSubmitting}
+                    >
+                      {editingEvent ? "Bijwerken" : "Aanmaken"}
+                    </Button>
+                  </Modal.Footer>
+                </form>
+              )}
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       </Modal>
     </div>
   );

@@ -1,6 +1,5 @@
-import { Link } from "@heroui/link";
-import MailIcon from "../icons/mail-icon";
 import { cn } from "~/lib/cn";
+import MailIcon from "../icons/mail-icon";
 
 interface EmailAddressProps {
   address: string;
@@ -10,16 +9,17 @@ interface EmailAddressProps {
 export default function EmailAddress({
   address,
   className,
-  ...props
 }: EmailAddressProps) {
   return (
-    <Link
+    <a
       href={`mailto:${address}`}
-      className={cn("inline-flex gap-1 text-base md:text-lg", className)}
-      {...props}
+      className={cn(
+        "link inline-flex gap-1 text-base md:text-lg",
+        className,
+      )}
     >
       <MailIcon size={20} />
       {address}
-    </Link>
+    </a>
   );
 }

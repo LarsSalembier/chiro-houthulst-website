@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@heroui/button";
-import { Link } from "@heroui/link";
 import { type ReactNode } from "react";
+import LinkButton from "~/components/buttons/link-button";
 import BlurFade from "~/components/animation/blur-fade";
 import AnimatedImage from "~/components/ui/animated-image";
 import SplitSection from "~/components/ui/split-section";
@@ -41,15 +40,14 @@ export default function HeroSection({
         </BlurFade>
 
         <BlurFade delay={0.25}>
-          <Button
+          <LinkButton
             size="lg"
-            color="primary"
+            variant="primary"
             className="mb-8"
-            as={Link}
             href="/#inschrijven"
           >
             Schrijf je nu in!
-          </Button>
+          </LinkButton>
         </BlurFade>
 
         <BlurFade delay={0.3}>

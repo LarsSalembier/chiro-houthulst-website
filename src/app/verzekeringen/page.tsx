@@ -1,4 +1,3 @@
-import { Link } from "@heroui/link";
 import { type Metadata } from "next";
 import DownloadIcon from "~/components/icons/download-icon";
 import MailIcon from "~/components/icons/mail-icon";
@@ -37,13 +36,13 @@ export default function Verzekeringen() {
       <ol>
         <li>
           Download dit{" "}
-          <Link
+          <a
             href="/Geneeskundig Attest Chiro 2022.pdf"
             className="inline-flex gap-1 text-base md:text-lg"
           >
             geneeskundig getuigschrift
             <DownloadIcon size={20} />
-          </Link>{" "}
+          </a>{" "}
           en print het af.
         </li>
 
@@ -52,13 +51,13 @@ export default function Verzekeringen() {
         <li>
           Geef het geneeskundig getuigschrift af aan de leiding, of stuur een
           scan van het getuigschrift naar{" "}
-          <Link
+          <a
             href="mailto:chirohouthulst@hotmail.com"
             className="inline-flex gap-1 text-base md:text-lg"
           >
             chirohouthulst@hotmail.com
             <MailIcon size={20} />
-          </Link>{" "}
+          </a>{" "}
           met vermelding van de naam van het kind en wat er juist gebeurd is.
         </li>
       </ol>
@@ -112,34 +111,34 @@ export default function Verzekeringen() {
 
       <ul>
         <li>
-          <Link
+          <a
             href="https://chiro.be/verzekeringen"
-            isExternal
-            showAnchorIcon
-            className="text-base md:text-lg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link text-base md:text-lg"
           >
             Alles over de Chiroverzekering
-          </Link>
+          </a>
         </li>
         <li>
-          <Link
+          <a
             href="https://chiro.be/weet-je-het-verzekeringen"
-            isExternal
-            showAnchorIcon
-            className="text-base md:text-lg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link text-base md:text-lg"
           >
             Wat is verzekerd?
-          </Link>
+          </a>
         </li>
         <li>
-          <Link
+          <a
             href="https://chiro.be/faq-verzekeringen"
-            isExternal
-            showAnchorIcon
-            className="text-base md:text-lg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link text-base md:text-lg"
           >
             Veelgestelde vragen over de verzekering
-          </Link>
+          </a>
         </li>
       </ul>
     </BlogText>

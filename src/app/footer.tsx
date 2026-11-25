@@ -1,4 +1,4 @@
-import { Link } from "@heroui/link";
+import Link from "next/link";
 import FacebookIcon from "~/components/icons/facebook-icon";
 import InstagramIcon from "~/components/icons/instagram-icon";
 import Address from "~/components/ui/address";
@@ -71,27 +71,31 @@ export async function Footer() {
           <h2 className="hidden md:flex">Overig</h2>
           <h3>Volg ons</h3>
           <div className="flex flex-col gap-3 lg:gap-4">
-            <Link
+            <a
               href="https://www.facebook.com/chirohouthulst"
-              className="flex items-center gap-2 text-base md:text-lg"
+              className="link flex items-center gap-2 text-base md:text-lg"
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <FacebookIcon /> Facebook
-            </Link>
-            <Link
+            </a>
+            <a
               href="https://www.instagram.com/chirohouthulst"
-              className="flex items-center gap-2 text-base md:text-lg"
+              className="link flex items-center gap-2 text-base md:text-lg"
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <InstagramIcon /> Instagram
-            </Link>
+            </a>
           </div>
           <h3>Juridisch</h3>
           <p>
             Lees onze{" "}
-            <Link href="/privacyverklaring" className="text-base md:text-lg">
+            <Link href="/privacyverklaring" className="link text-base md:text-lg">
               privacyverklaring
             </Link>{" "}
             en{" "}
-            <Link href="/cookie-policy" className="text-base md:text-lg">
+            <Link href="/cookie-policy" className="link text-base md:text-lg">
               cookie policy
             </Link>
             .
@@ -99,7 +103,7 @@ export async function Footer() {
           <h3>Voor leiding</h3>
           <p>
             Ga naar het{" "}
-            <Link href="/beheer" className="text-base md:text-lg">
+            <Link href="/beheer" className="link text-base md:text-lg">
               beheer
             </Link>
             .
