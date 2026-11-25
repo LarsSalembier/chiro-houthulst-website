@@ -1,94 +1,237 @@
 # Chiro Houthulst Website
 
-De officiële website van Chiro Sint-Jan Houthulst, gebouwd met Next.js 14 en TypeScript.
+[![CI](https://github.com/LarsSalembier/chiro-houthulst-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LarsSalembier/chiro-houthulst-website/actions/workflows/ci.yml)
+[![Production](https://img.shields.io/website?url=https%3A%2F%2Fwww.chirohouthulst.be&label=Production&up_message=ONLINE&down_message=OFFLINE&up_color=success&down_color=critical)](https://www.chirohouthulst.be)
+[![Vercel](https://img.shields.io/github/deployments/LarsSalembier/chiro-houthulst-website/Production?label=Vercel&logo=vercel&logoColor=white)](https://www.chirohouthulst.be)
 
-## Technologieën
+[![Language](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Framework](https://img.shields.io/badge/Framework-Next.js_15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![UI](https://img.shields.io/badge/UI-HeroUI-FF4ECD)](https://www.heroui.com/)
+[![Styling](https://img.shields.io/badge/Styling-Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![ORM](https://img.shields.io/badge/ORM-Drizzle-C5F74F)](https://orm.drizzle.team/)
+[![Auth](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
+[![Uploads](https://img.shields.io/badge/Uploads-UploadThing-E11D48)](https://uploadthing.com/)
+[![Package Manager](https://img.shields.io/badge/Package_Manager-pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![Runtime](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Tooling](https://img.shields.io/badge/Tooling-mise-yellow)](https://mise.jdx.dev/)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
 
-- **Framework:** Next.js 14
-- **Taal:** TypeScript
-- **Styling:** Tailwind CSS
-- **UI Componenten:** NextUI
-- **Database:** PostgreSQL met Drizzle ORM
-- **Analytics:** PostHog
-- **Deployment:** Vercel
+## Overview
 
-## Ontwikkeling
+Official website and **leidingsportaal** (leaders portal) for **Chiro Sint-Jan Houthulst** — public pages for parents and visitors, plus authenticated tools for memberships, groups, camp, calendar, tent rental, and admin settings.
 
-### Vereisten
+This repository is **private**.
 
-- Node.js 18.17 of hoger
-- pnpm 8.9.2
-- PostgreSQL database
+| | |
+|---|---|
+| **Production** | [https://www.chirohouthulst.be](https://www.chirohouthulst.be) |
+| **Source** | [github.com/LarsSalembier/chiro-houthulst-website](https://github.com/LarsSalembier/chiro-houthulst-website) |
+| **Default branch** | `main` |
+| **Deploy** | Vercel — `main` → Production; PRs → Preview |
 
-### Installatie
+### What this repo is
 
-1. Clone de repository:
+- Public Next.js site (home, contacts, tent rental, insurance info, legal pages)
+- Authenticated leidingsportaal (members, groups, enrolments, camp, table distribution, work years)
+- Admin area (users, calendar, tent rental, settings)
+- PostgreSQL schema + Drizzle migrations under `drizzle/`
 
-   ```bash
-   git clone https://github.com/yourusername/chirohouthulst-website.git
-   cd chirohouthulst-website
-   ```
+### What this repo is not
 
-2. Installeer dependencies:
+- Not a headless CMS
+- Not fully usable without Clerk + Postgres credentials
+- Not the legacy public `chirohouthulst-website` repo (archived)
 
-   ```bash
-   pnpm install
-   ```
+---
 
-3. Maak een `.env` bestand aan in de root van het project:
+## Branching
 
-   ```env
-   DATABASE_URL="postgresql://user:password@localhost:5432/chirohouthulst"
-   POSTHOG_API_KEY="your-posthog-api-key"
-   POSTHOG_HOST="your-posthog-host"
-   ```
+| Branch | Purpose |
+|---|---|
+| `main` | Production. Protected; merge via PR only. |
+| `feature/*` | Short-lived work branches. Open a PR into `main`. |
 
-4. Start de development server:
-   ```bash
-   pnpm dev
-   ```
+Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Production.
 
-### Database
+---
 
-De website gebruikt PostgreSQL met Drizzle ORM voor data management. Database migraties kunnen worden uitgevoerd met de volgende commando's:
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 15 (App Router) + React 19 |
+| Language | TypeScript (strict) |
+| UI | HeroUI, Tailwind CSS, Framer Motion |
+| Auth | Clerk (Development locally / Preview; Production on live site) |
+| Data | PostgreSQL + Drizzle ORM |
+| Forms / validation | TanStack Form + Zod |
+| API | Server Actions + tRPC |
+| Uploads | UploadThing |
+| Package manager | pnpm `8.9.2` (see `package.json` → `packageManager`) |
+| Tool versions | [mise](https://mise.jdx.dev/) (`mise.toml`) |
+
+---
+
+## Quick start
+
+### Prerequisites
+
+- [mise](https://mise.jdx.dev/) (pins **Node 24** + **pnpm 8.9.2**)
+- Docker (local Postgres via Compose)
+- Clerk **Development** keys
+- UploadThing token (only needed when testing uploads)
+
+### First-time setup
 
 ```bash
-# Genereer migraties
-pnpm db:generate
+git clone https://github.com/LarsSalembier/chiro-houthulst-website.git
+cd chiro-houthulst-website
 
-# Push migraties naar de database
-pnpm db:migrate
+mise install          # Node + pnpm from mise.toml
+cp .env.example .env  # fill in Clerk Development (+ UploadThing) values
 
-# Open Drizzle Studio (database GUI)
-pnpm db:studio
+mise run setup        # pnpm install + Postgres + migrations
+mise run dev          # http://localhost:3000
 ```
 
-### Beschikbare Scripts
+If port `5432` is already taken on your machine, change the host port in `docker-compose.yml` and the matching `POSTGRES_URL` in `.env`.
 
-- `pnpm dev` - Start de development server
-- `pnpm build` - Bouw de productieversie
-- `pnpm start` - Start de productieserver
-- `pnpm lint` - Voer linting uit
-- `pnpm format:write` - Format code met Prettier
-- `pnpm typecheck` - Controleer TypeScript types
+### Daily commands
 
-## Project Structuur
+| Task | Command |
+|---|---|
+| Dev server | `mise run dev` or `pnpm dev` |
+| Lint + typecheck | `mise run check` or `pnpm check` |
+| Production build | `mise run build` or `pnpm build` |
+| Start / stop Postgres | `mise run db:up` / `mise run db:down` |
+| Apply migrations | `mise run db:migrate` or `pnpm db:migrate` |
+| Drizzle Studio | `mise run db:studio` or `pnpm db:studio` |
+
+Before opening a PR:
+
+```bash
+pnpm check
+```
+
+---
+
+## Environment variables
+
+Copy [`.env.example`](./.env.example) → `.env`. Never commit `.env`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `POSTGRES_URL` | yes | PostgreSQL connection string (Drizzle) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk publishable key |
+| `CLERK_SECRET_KEY` | yes | Clerk secret key |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | yes | Sign-in path (`/sign-in`) |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | yes | Sign-up path (`/sign-up`) |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL` | yes | Post sign-in redirect |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL` | yes | Post sign-up redirect |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | yes | Fallback after sign-in |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | yes | Fallback after sign-up |
+| `UPLOADTHING_TOKEN` | for uploads | UploadThing API token |
+
+Validation lives in [`src/env.js`](./src/env.js) (`@t3-oss/env-nextjs`). Skip it with `SKIP_ENV_VALIDATION=1` (CI / Docker builds).
+
+### Clerk: Development vs Production
+
+| Where | Clerk instance | Keys |
+|---|---|---|
+| Local `.env` | Development | `pk_test_…` / `sk_test_…` |
+| Vercel **Preview** | Development | `pk_test_…` / `sk_test_…` |
+| Vercel **Production** | Production | `pk_live_…` / `sk_live_…` |
+
+Allowed origins:
+
+- Development: `http://localhost:3000`, Vercel Preview URLs
+- Production: `https://www.chirohouthulst.be`, `https://chirohouthulst.be`
+
+---
+
+## Database
+
+PostgreSQL with Drizzle ORM. Schema: [`src/server/db/schema.ts`](./src/server/db/schema.ts). Migrations: [`drizzle/`](./drizzle/).
+
+```bash
+pnpm db:generate   # create migration from schema changes
+pnpm db:migrate    # apply migrations
+pnpm db:push       # push schema directly (dev only — prefer migrate)
+pnpm db:studio     # GUI
+```
+
+Local default (Compose):
+
+```
+postgresql://postgres:password@localhost:5432/chiro-houthulst-website
+```
+
+---
+
+## Available scripts
+
+| Script | Description |
+|---|---|
+| `pnpm dev` | Next.js dev server (Turbopack) |
+| `pnpm build` | Production build |
+| `pnpm start` | Start production server |
+| `pnpm preview` | Build + start |
+| `pnpm lint` / `pnpm lint:fix` | ESLint |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm check` | `lint` + `typecheck` (CI) |
+| `pnpm format:write` / `pnpm format:check` | Prettier |
+| `pnpm db:generate` / `db:migrate` / `db:push` / `db:studio` | Drizzle |
+
+---
+
+## Project structure
 
 ```
 src/
-├── app/                    # Next.js app router
-│   └── page.tsx           # Homepage
-├── components/            # Herbruikbare componenten
-├── features/             # Feature-specifieke code
-├── server/               # Server-side code
-│   └── db/               # Database configuratie
-└── styles/               # Global styles
+├── app/                 # Next.js App Router (pages, layouts, server actions)
+│   ├── leidingsportaal/ # Authenticated leaders portal + admin
+│   ├── api/             # Route handlers (e.g. UploadThing)
+│   └── ...              # Public pages
+├── components/          # Shared UI (icons, buttons, table, …)
+├── features/            # Feature modules (home, calendar, portal)
+├── server/db/           # Drizzle client, schema, queries
+├── lib/                 # Auth helpers, utilities
+├── middleware.ts        # Clerk middleware
+└── env.js               # Typed env validation
+drizzle/                 # SQL migrations + meta
 ```
+
+---
 
 ## Deployment
 
-De website wordt automatisch gedeployed naar Vercel wanneer er wordt gepusht naar de main branch.
+- **Host:** Vercel (one project linked to this private repo)
+- **URL:** [https://www.chirohouthulst.be](https://www.chirohouthulst.be)
+- **Production branch:** `main`
+- **Preview:** every PR gets a Vercel Preview deployment
 
-## Licentie
+### Vercel env checklist
 
-Dit project is privé en alle rechten zijn voorbehouden aan Chiro Sint-Jan Houthulst.
+| Variable | Production | Preview |
+|---|---|---|
+| `POSTGRES_URL` | Hosted production DB | Non-prod / shared preview DB |
+| Clerk keys | **Production** (`pk_live_` / `sk_live_`) | **Development** (`pk_test_` / `sk_test_`) |
+| Clerk redirect URLs | `/leidingsportaal` (same paths) | same |
+| `UPLOADTHING_TOKEN` | Production app | Dev / preview app |
+
+CLI (optional):
+
+```bash
+npx vercel login
+npx vercel link   # once per clone; .vercel/ is gitignored
+```
+
+CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) runs `pnpm check` on pushes and PRs to `main`.
+
+---
+
+## License
+
+Private. All rights reserved — Chiro Sint-Jan Houthulst.

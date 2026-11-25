@@ -1,0 +1,63 @@
+# Tooling for this repo. Install with: mise install
+# Docs: https://mise.jdx.dev/
+
+[tools]
+node = "24"
+pnpm = "8.9.2"
+
+[settings]
+# Also honour package.json "packageManager" if present
+idiomatic_version_file_enable_tools = ["pnpm"]
+
+[env]
+_.path = ["./node_modules/.bin"]
+
+[tasks.install]
+description = "Install npm dependencies"
+run = "pnpm install"
+sources = ["package.json", "pnpm-lock.yaml", "mise.toml"]
+outputs = ["node_modules/.bin/next"]
+
+[tasks.dev]
+description = "Start Next.js dev server (Turbopack)"
+run = "pnpm dev"
+depends = ["install"]
+
+[tasks.check]
+description = "Lint + TypeScript (same checks as CI)"
+run = "pnpm check"
+depends = ["install"]
+
+[tasks.build]
+description = "Production build"
+run = "pnpm build"
+depends = ["install"]
+
+[tasks."db:up"]
+description = "Start local Postgres (Docker Compose)"
+run = "docker compose up -d postgres"
+
+[tasks."db:down"]
+description = "Stop local Postgres"
+run = "docker compose down"
+
+[tasks."db:migrate"]
+description = "Apply Drizzle migrations"
+run = "pnpm db:migrate"
+depends = ["install"]
+
+[tasks."db:studio"]
+description = "Open Drizzle Studio"
+run = "pnpm db:studio"
+depends = ["install"]
+
+[tasks.setup]
+description = "First-time local bootstrap: deps + Postgres + migrations"
+run = """
+pnpm install
+docker compose up -d postgres
+echo "Waiting for Postgres..."
+until docker compose exec -T postgres pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
+pnpm db:migrate
+echo "Done. Copy .env.example → .env (fill Clerk + UploadThing), then: mise run dev"
+"""
