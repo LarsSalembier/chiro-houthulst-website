@@ -1,4 +1,4 @@
-import { SignedIn, SignedOut, SignOutButton } from "@clerk/nextjs";
+import { Show, SignOutButton } from "@clerk/nextjs";
 import { Button } from "@heroui/button";
 import { Link } from "@heroui/link";
 import { Home } from "lucide-react";
@@ -26,7 +26,7 @@ export default function UnauthorizedPage() {
           Naar homepage
         </Button>
 
-        <SignedIn>
+        <Show when="signed-in">
           <SignOutButton redirectUrl="/">
             <Button
               color="default"
@@ -36,9 +36,9 @@ export default function UnauthorizedPage() {
               Uitloggen
             </Button>
           </SignOutButton>
-        </SignedIn>
+        </Show>
 
-        <SignedOut>
+        <Show when="signed-out">
           <Button
             as={Link}
             href="/sign-in"
@@ -48,7 +48,7 @@ export default function UnauthorizedPage() {
           >
             Inloggen
           </Button>
-        </SignedOut>
+        </Show>
       </div>
     </BlogText>
   );

@@ -20,8 +20,6 @@ export const ourFileRouter = {
     .middleware(async () => {
       const user = await currentUser();
       if (!user || !hasAdminRole(user)) {
-        // UploadThing requires UploadThingError (not a subclass of Error in typings).
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw new UploadThingError("Unauthorized");
       }
       return { userId: user.id };
