@@ -1,5 +1,5 @@
 import { Users } from "lucide-react";
-import BlogTextNoAnimation from "~/components/ui/blog-text-no-animation";
+import BlogText from "~/components/ui/blog-text";
 import BreadcrumbsWrapper from "~/components/ui/breadcrumbs-wrapper";
 import { requireAdminAuth } from "~/lib/auth";
 import { getAllUsers } from "../actions";
@@ -18,7 +18,7 @@ export default async function UserManagementPage() {
     <>
       <BreadcrumbsWrapper items={breadcrumbItems} />
 
-      <BlogTextNoAnimation>
+      <BlogText animate={false}>
         <div className="mb-8">
           <div className="flex items-center gap-4">
             <div className="rounded-lg bg-green-100 p-4">
@@ -34,7 +34,7 @@ export default async function UserManagementPage() {
             </div>
           </div>
         </div>
-      </BlogTextNoAnimation>
+      </BlogText>
 
       <div className="mx-auto max-w-6xl">
         <AdminUserManagement users={users} />

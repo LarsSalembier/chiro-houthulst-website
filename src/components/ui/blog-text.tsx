@@ -6,12 +6,15 @@ interface BlogTextProps {
   className?: string;
   children: ReactNode;
   maxWidth?: boolean;
+  /** When false, skip BlurFade (beheer / unauthorized). Default true. */
+  animate?: boolean;
 }
 
 export default function BlogText({
   className,
   children,
   maxWidth = true,
+  animate = true,
 }: BlogTextProps) {
   return (
     <div
@@ -21,7 +24,7 @@ export default function BlogText({
         className,
       )}
     >
-      <BlurFade delay={0.15}>{children}</BlurFade>
+      {animate ? <BlurFade delay={0.15}>{children}</BlurFade> : children}
     </div>
   );
 }

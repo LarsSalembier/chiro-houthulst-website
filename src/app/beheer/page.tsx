@@ -1,7 +1,7 @@
 import { Card, CardBody, CardHeader } from "@heroui/card";
 import { Button } from "@heroui/button";
 import { ArrowRight, Tent, Shield, Calendar, Settings } from "lucide-react";
-import BlogTextNoAnimation from "~/components/ui/blog-text-no-animation";
+import BlogText from "~/components/ui/blog-text";
 import { getLeidingUser, hasAdminRole } from "~/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -12,7 +12,7 @@ export default async function Beheer() {
 
   return (
     <>
-      <BlogTextNoAnimation className="pt-16">
+      <BlogText className="pt-16" animate={false}>
         <div className="mb-12">
           <h1 className="mb-4 text-4xl font-bold">Beheer</h1>
           <p className="max-w-2xl text-xl text-gray-600">
@@ -21,7 +21,7 @@ export default async function Beheer() {
               : "Bekijk kalender, tentverhuur en contactgegevens (alleen lezen)."}
           </p>
         </div>
-      </BlogTextNoAnimation>
+      </BlogText>
 
       <div className="mx-auto max-w-6xl px-4 pb-16">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
