@@ -1,47 +1,20 @@
+import { SignedIn, SignedOut, SignOutButton } from "@clerk/nextjs";
 import { Button } from "@heroui/button";
-import { ShieldX, Home, ArrowLeft } from "lucide-react";
 import { Link } from "@heroui/link";
-import { getAdminUsers } from "./actions";
+import { Home } from "lucide-react";
 import BlogTextNoAnimation from "~/components/ui/blog-text-no-animation";
 
-export default async function UnauthorizedPage() {
-  const adminUsers = await getAdminUsers();
-
+export default function UnauthorizedPage() {
   return (
     <BlogTextNoAnimation className="pt-16">
-      <h1>Toegang Geweigerd</h1>
-
+      <h1>Geen toegang</h1>
       <p>
-        Je hebt geen toegang tot deze pagina. Deze sectie is alleen beschikbaar
-        voor bevoegde gebruikers van het leidingsportaal.
+        Je bent wel ingelogd, maar hebt geen rechten voor Beheer. Vraag een
+        beheerder om je de rol <strong>leiding</strong> (alleen lezen) of{" "}
+        <strong>admin</strong> te geven.
       </p>
 
-      <p>
-        Als je denkt dat je wel toegang zou moeten hebben, neem dan contact op
-        met een beheerder van de website.
-      </p>
-
-      {adminUsers.length > 0 && (
-        <p>
-          {adminUsers.length === 1 ? (
-            <>Je kunt {adminUsers[0]?.firstName} contacteren voor toegang.</>
-          ) : (
-            <>
-              Je kunt{" "}
-              {adminUsers.map((admin, index) => (
-                <span key={index}>
-                  {admin.firstName}
-                  {index < adminUsers.length - 2 ? ", " : ""}
-                  {index === adminUsers.length - 2 ? " of " : ""}
-                </span>
-              ))}{" "}
-              contacteren voor toegang.
-            </>
-          )}
-        </p>
-      )}
-
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Button
           as={Link}
           href="/"
@@ -50,18 +23,32 @@ export default async function UnauthorizedPage() {
           startContent={<Home className="h-4 w-4" />}
           className="w-full sm:w-auto"
         >
-          Terug naar Homepage
+          Naar homepage
         </Button>
-        <Button
-          as={Link}
-          href="/leidingsportaal"
-          color="default"
-          variant="bordered"
-          startContent={<ArrowLeft className="h-4 w-4" />}
-          className="w-full sm:w-auto"
-        >
-          Probeer opnieuw
-        </Button>
+
+        <SignedIn>
+          <SignOutButton redirectUrl="/">
+            <Button
+              color="default"
+              variant="bordered"
+              className="w-full sm:w-auto"
+            >
+              Uitloggen
+            </Button>
+          </SignOutButton>
+        </SignedIn>
+
+        <SignedOut>
+          <Button
+            as={Link}
+            href="/sign-in"
+            color="default"
+            variant="bordered"
+            className="w-full sm:w-auto"
+          >
+            Inloggen
+          </Button>
+        </SignedOut>
       </div>
     </BlogTextNoAnimation>
   );

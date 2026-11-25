@@ -2,11 +2,15 @@ import { SignUp } from "@clerk/nextjs";
 
 export default function SignUpPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-[70vh] items-center justify-center px-4 py-16">
       <SignUp
+        routing="path"
+        path="/sign-up"
+        signInUrl="/sign-in"
+        fallbackRedirectUrl="/beheer"
         appearance={{
           elements: {
-            rootBox: "mx-auto",
+            rootBox: "mx-auto w-full max-w-md",
             card: "shadow-none",
           },
         }}

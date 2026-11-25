@@ -99,8 +99,8 @@ export async function Footer() {
           <h3>Voor leiding</h3>
           <p>
             Ga naar het{" "}
-            <Link href="/leidingsportaal" className="text-base md:text-lg">
-              leidingsportaal
+            <Link href="/beheer" className="text-base md:text-lg">
+              beheer
             </Link>
             .
           </p>

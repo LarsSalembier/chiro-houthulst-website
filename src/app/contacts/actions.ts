@@ -38,7 +38,7 @@ export async function createMainLeader(data: {
       })
       .returning();
 
-    revalidatePath("/leidingsportaal/admin/instellingen");
+    revalidatePath("/beheer/instellingen");
     revalidatePath("/");
 
     return newLeader;
@@ -61,7 +61,7 @@ export async function updateMainLeader(
       .where(eq(mainLeaders.id, id))
       .returning();
 
-    revalidatePath("/leidingsportaal/admin/instellingen");
+    revalidatePath("/beheer/instellingen");
     revalidatePath("/");
 
     return updatedLeader;
@@ -77,7 +77,7 @@ export async function deleteMainLeader(id: number) {
   try {
     await db.delete(mainLeaders).where(eq(mainLeaders.id, id));
 
-    revalidatePath("/leidingsportaal/admin/instellingen");
+    revalidatePath("/beheer/instellingen");
     revalidatePath("/");
   } catch (error) {
     console.error("Error deleting main leader:", error);
@@ -117,7 +117,7 @@ export async function createVB(data: {
       })
       .returning();
 
-    revalidatePath("/leidingsportaal/admin/instellingen");
+    revalidatePath("/beheer/instellingen");
     revalidatePath("/");
 
     return newVB;
@@ -140,7 +140,7 @@ export async function updateVB(
       .where(eq(vbs.id, id))
       .returning();
 
-    revalidatePath("/leidingsportaal/admin/instellingen");
+    revalidatePath("/beheer/instellingen");
     revalidatePath("/");
 
     return updatedVB;
@@ -156,7 +156,7 @@ export async function deleteVB(id: number) {
   try {
     await db.delete(vbs).where(eq(vbs.id, id));
 
-    revalidatePath("/leidingsportaal/admin/instellingen");
+    revalidatePath("/beheer/instellingen");
     revalidatePath("/");
   } catch (error) {
     console.error("Error deleting VB:", error);

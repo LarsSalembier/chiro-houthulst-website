@@ -5,6 +5,25 @@ import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  async redirects() {
+    return [
+      {
+        source: "/leidingsportaal",
+        destination: "/beheer",
+        permanent: true,
+      },
+      {
+        source: "/leidingsportaal/admin/:path*",
+        destination: "/beheer/:path*",
+        permanent: true,
+      },
+      {
+        source: "/leidingsportaal/:path*",
+        destination: "/beheer",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

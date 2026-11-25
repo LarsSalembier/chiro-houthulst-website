@@ -34,7 +34,7 @@ export default function Navbar() {
     { name: "Contact", href: "#contact" },
     { name: "Privacyverklaring", href: "/privacyverklaring" },
     { name: "Cookie Policy", href: "/cookie-policy" },
-    { name: "Leidingsportaal", href: "/leidingsportaal" },
+    { name: "Beheer", href: "/beheer" },
   ];
 
   return (
@@ -141,7 +141,7 @@ export default function Navbar() {
             <InstagramIcon size={24} />
           </Button>
           <SignedIn>
-            <UserButton />
+            <UserButton afterSignOutUrl="/" />
           </SignedIn>
         </div>
       </NavbarContent>

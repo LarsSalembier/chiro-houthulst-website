@@ -7,7 +7,7 @@ import GoogleMapsMap from "~/features/home/google-maps-map";
 import { Button } from "@heroui/button";
 import { Link } from "@heroui/link";
 import { getUpcomingEvents } from "./actions";
-import { getCurrentMembershipFee } from "./settings/actions";
+import { MEMBERSHIP_FEE_EUR } from "~/lib/site";
 // Define the database event type for the homepage
 type DbEvent = {
   id: number;
@@ -47,7 +47,7 @@ export default async function Home() {
   const events: Event[] = dbEvents.map((dbEvent) =>
     convertDbEventToDisplayEvent(dbEvent as DbEvent),
   );
-  const membershipFee = await getCurrentMembershipFee();
+  const membershipFee = MEMBERSHIP_FEE_EUR;
   return (
     <>
       <HeroSection
