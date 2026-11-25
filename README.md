@@ -20,7 +20,7 @@
 
 ## Overview
 
-Official website and **leidingsportaal** (leaders portal) for **Chiro Sint-Jan Houthulst** — public pages for parents and visitors, plus authenticated tools for memberships, groups, camp, calendar, tent rental, and admin settings.
+Official website and authenticated **beheer** area for **Chiro Sint-Jan Houthulst** — public pages for parents and visitors, plus calendar, tent rental, settings, and user management.
 
 This repository is **private**.
 
@@ -34,8 +34,7 @@ This repository is **private**.
 ### What this repo is
 
 - Public Next.js site (home, contacts, tent rental, insurance info, legal pages)
-- Authenticated leidingsportaal (members, groups, enrolments, camp, table distribution, work years)
-- Admin area (users, calendar, tent rental, settings)
+- Authenticated `/beheer`: calendar, tent rental, settings (leiding = read-only; admin = full) + user/role management
 - PostgreSQL schema + Drizzle migrations under `drizzle/`
 
 ### What this repo is not
@@ -71,6 +70,7 @@ Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Pr
 | Uploads | UploadThing |
 | Package manager | pnpm `8.9.2` (see `package.json` → `packageManager`) |
 | Tool versions | [mise](https://mise.jdx.dev/) (`mise.toml`) |
+| Agent tooling | Cursor MCP: Clerk + Vercel (`.cursor/mcp.json`, OAuth in Cursor → MCPs) |
 
 ---
 
@@ -128,10 +128,8 @@ Copy [`.env.example`](./.env.example) → `.env`. Never commit `.env`.
 | `CLERK_SECRET_KEY` | yes | Clerk secret key |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | yes | Sign-in path (`/sign-in`) |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | yes | Sign-up path (`/sign-up`) |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL` | yes | Post sign-in redirect |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL` | yes | Post sign-up redirect |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | yes | Fallback after sign-in |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | yes | Fallback after sign-up |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | yes | After sign-in when no return URL (`/beheer`) |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | yes | After sign-up when no return URL (`/beheer`) |
 | `UPLOADTHING_TOKEN` | for uploads | UploadThing API token |
 
 Validation lives in [`src/env.js`](./src/env.js) (`@t3-oss/env-nextjs`). Skip it with `SKIP_ENV_VALIDATION=1` (CI / Docker builds).
@@ -148,6 +146,18 @@ Allowed origins:
 
 - Development: `http://localhost:3000`, Vercel Preview URLs
 - Production: `https://www.chirohouthulst.be`, `https://chirohouthulst.be`
+
+Auth redirects (app + env):
+
+| Flow | Destination |
+|---|---|
+| Sign-in / sign-up (no return URL) | `/beheer` |
+| Sign-in after hitting a protected page | back to that page (`redirect_url`) |
+| Signed in, no `leiding`/`admin` role | `/unauthorized` |
+| Sign-out | `/` |
+| Legacy `/leidingsportaal/*` | permanent redirect → `/beheer` |
+
+Do **not** set `NEXT_PUBLIC_CLERK_*_FORCE_REDIRECT_URL` — that breaks return-to-page after login.
 
 ---
 
@@ -191,13 +201,13 @@ postgresql://postgres:password@localhost:5432/chiro-houthulst-website
 ```
 src/
 ├── app/                 # Next.js App Router (pages, layouts, server actions)
-│   ├── leidingsportaal/ # Authenticated leaders portal + admin
+│   ├── beheer/          # Hub (users, calendar, tent, settings)
 │   ├── api/             # Route handlers (e.g. UploadThing)
 │   └── ...              # Public pages
-├── components/          # Shared UI (icons, buttons, table, …)
-├── features/            # Feature modules (home, calendar, portal)
-├── server/db/           # Drizzle client, schema, queries
-├── lib/                 # Auth helpers, utilities
+├── components/          # Shared UI
+├── features/            # Feature modules (home, calendar)
+├── server/db/           # Drizzle client + schema
+├── lib/                 # Auth helpers, site constants
 ├── middleware.ts        # Clerk middleware
 └── env.js               # Typed env validation
 drizzle/                 # SQL migrations + meta
@@ -218,7 +228,8 @@ drizzle/                 # SQL migrations + meta
 |---|---|---|
 | `POSTGRES_URL` | Hosted production DB | Non-prod / shared preview DB |
 | Clerk keys | **Production** (`pk_live_` / `sk_live_`) | **Development** (`pk_test_` / `sk_test_`) |
-| Clerk redirect URLs | `/leidingsportaal` (same paths) | same |
+| Clerk path URLs | `/sign-in`, `/sign-up` | same |
+| Clerk fallback redirects | `/beheer` (no `FORCE_*`) | same |
 | `UPLOADTHING_TOKEN` | Production app | Dev / preview app |
 
 CLI (optional):

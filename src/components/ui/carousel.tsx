@@ -108,7 +108,6 @@ export function Carousel<T>({
                     duration: 0.5,
                     delay: 0.2 * index,
                     ease: "easeOut",
-                    once: true,
                   },
                 }}
                 key={`carousel-item-${index}`}
