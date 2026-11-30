@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { ImageCard } from "~/components/ui/image-card";
 import { formatDate } from "~/lib/date-utils";
 import LinkButton from "~/components/buttons/link-button";
