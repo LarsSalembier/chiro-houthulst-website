@@ -1,11 +1,30 @@
+<div align="center">
+
+<img src="src/app/icon.png" alt="Chiro Houthulst logo" width="96" height="96" />
+
 # Chiro Houthulst
 
+The website for Chiro Sint-Jan Houthulst: [www.chirohouthulst.be](https://www.chirohouthulst.be)
+
 [![CI](https://github.com/LarsSalembier/chiro-houthulst-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LarsSalembier/chiro-houthulst-website/actions/workflows/ci.yml)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.chirohouthulst.be&label=chirohouthulst.be)](https://www.chirohouthulst.be)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.chirohouthulst.be&label=chirohouthulst.be&up_message=online&down_message=offline)](https://www.chirohouthulst.be)
+[![Renovate](https://img.shields.io/badge/Renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](./renovate.json)
 
-The website for Chiro Sint-Jan Houthulst: [www.chirohouthulst.be](https://www.chirohouthulst.be).
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![HeroUI](https://img.shields.io/badge/HeroUI-3-000000?logo=heroui&logoColor=white)](https://www.heroui.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Drizzle](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
+[![Clerk](https://img.shields.io/badge/Clerk-auth-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
+[![UploadThing](https://img.shields.io/badge/UploadThing-uploads-E11D48)](https://uploadthing.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?logo=vercel&logoColor=white)](https://vercel.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![mise](https://img.shields.io/badge/mise-tooling-yellow)](https://mise.jdx.dev/)
 
-**Stack:** Next.js 16, React 19, TypeScript, HeroUI 3, Tailwind CSS 4, PostgreSQL + Drizzle, Clerk, UploadThing, Vercel.
+</div>
 
 ## Getting started
 
