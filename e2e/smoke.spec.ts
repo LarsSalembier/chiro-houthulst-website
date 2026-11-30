@@ -21,7 +21,9 @@ test("medical certificate download on /verzekeringen resolves", async ({
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
 });
 
-test("beheer redirects signed-out visitors to sign-in", async ({ page }) => {
+test("admin area redirects signed-out visitors to sign-in", async ({
+  page,
+}) => {
   await page.goto("/beheer");
   await expect(page).toHaveURL(/\/sign-in/);
 });
