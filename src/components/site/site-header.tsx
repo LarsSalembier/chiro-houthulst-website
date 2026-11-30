@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { Show, UserButton } from "@clerk/nextjs";
 import { navigation } from "~/content/site";
 import { cn } from "~/lib/cn";
 import { Container } from "./container";
@@ -41,9 +40,6 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Show when="signed-in">
-              <UserButton />
-            </Show>
             <button
               type="button"
               className="hover:bg-paper-deep -mr-2 rounded-full p-2 lg:hidden"

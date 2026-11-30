@@ -41,6 +41,15 @@ export function ButtonLink({
     );
   }
 
+  // Local files (e.g. a PDF) are plain links, not client-side navigation.
+  if (/\.[a-z0-9]+$/i.test(href)) {
+    return (
+      <a href={href} className={classes}>
+        {children}
+      </a>
+    );
+  }
+
   return (
     <Link href={href} className={classes}>
       {children}

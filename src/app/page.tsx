@@ -92,10 +92,13 @@ export default async function Home() {
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="relative aspect-[4/3] w-full rounded-[2rem] object-cover"
             />
-            <div className="bg-bordeaux text-paper font-display absolute -bottom-6 -left-3 grid size-24 -rotate-[8deg] place-items-center rounded-full text-center text-lg leading-tight font-bold shadow-lg sm:-left-6 sm:size-28 sm:text-xl">
-              {hero.badge.top}
-              <br />
-              {hero.badge.bottom}
+            <div className="bg-bordeaux text-paper font-display absolute -bottom-6 -left-3 flex size-24 -rotate-[8deg] flex-col items-center justify-center rounded-full text-center leading-none shadow-lg sm:-left-6 sm:size-28">
+              <span className="text-paper/80 text-sm font-medium">
+                {hero.badge.top}
+              </span>
+              <span className="mt-1 text-xl font-bold sm:text-2xl">
+                {hero.badge.bottom}
+              </span>
             </div>
           </div>
         </Container>

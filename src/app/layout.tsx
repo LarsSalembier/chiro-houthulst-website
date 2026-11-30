@@ -21,7 +21,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 const description =
-  "Chiro Sint-Jan Houthulst: elke zondag van 14u tot 17u spelen voor jongens en meisjes van 6 tot 18 jaar.";
+  "Chiro Sint-Jan Houthulst: elke zondag van 14u tot 17u spelen voor jongens en meisjes vanaf 6 jaar.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -100,9 +100,17 @@ export default function RootLayout({
     >
       <body>
         <Providers>
+          <a
+            href="#inhoud"
+            className="bg-bordeaux text-paper sr-only z-[60] rounded-full px-5 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          >
+            Naar de inhoud
+          </a>
           <div className="flex min-h-svh flex-col">
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main id="inhoud" className="flex-1">
+              {children}
+            </main>
             <SiteFooter />
           </div>
         </Providers>

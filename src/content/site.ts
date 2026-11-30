@@ -70,7 +70,7 @@ export const site = {
     instagram: "https://www.instagram.com/chirohouthulst",
   },
   sunday: { day: "Elke zondag", hours: "14u – 17u" },
-  ages: "6 tot 18 jaar",
+  ages: "vanaf 6 jaar",
   membershipFeeEur: 40,
   tshirtPriceEur: 20,
   camp: { dates: "20 tot en met 30 juli", minimumSundays: 5 },
@@ -92,16 +92,16 @@ export const home = {
     eyebrow: site.name,
     /** Rendered as: "{lead} {highlight}" with a brush stroke under the highlight, then a line break and {tail}. */
     title: { lead: "Elke", highlight: "zondag", tail: "Chiro." },
-    body: `Spelen, ravotten en vrienden maken. Voor jongens en meisjes van ${site.ages}, elke zondag van 14u tot 17u in Houthulst.`,
+    body: `Spelen, ravotten en vrienden maken. Voor jongens en meisjes ${site.ages}, elke zondag van 14u tot 17u in Houthulst.`,
     primaryCta: { label: "Kom eens proberen", href: "/#zondag" },
     secondaryCta: { label: "Wat staat er gepland?", href: "/#kalender" },
-    badge: { top: "6–18", bottom: "jaar" },
+    badge: { top: "vanaf", bottom: "6 jaar" },
     photo: photos.leiding,
   },
   facts: [
     { label: "Wanneer", value: "Zondag 14u – 17u" },
     { label: "Waar", value: "Jonkershovestraat 101S" },
-    { label: "Leeftijd", value: site.ages },
+    { label: "Voor wie", value: "Vanaf 6 jaar" },
     { label: "Lidgeld", value: `€${site.membershipFeeEur} per jaar` },
   ],
   sunday: {
@@ -144,7 +144,7 @@ export const home = {
       {
         id: "verzekering",
         title: "Verzekering",
-        body: "Leden en leiding zijn verzekerd tijdens alle Chiro-activiteiten en op weg ernaartoe. Een ongeval? Laat een geneeskundig getuigschrift invullen.",
+        body: "Leden en leiding zijn verzekerd tijdens elke Chiro-activiteit, en ook onderweg naar de Chiro en terug naar huis.",
         link: { label: "Alles over de verzekering", href: "/verzekeringen" },
       },
     ],

@@ -14,6 +14,9 @@ export type UpcomingEvent = {
 
 const TIME_ZONE = "Europe/Brussels";
 
+/** Used for events without their own cover photo. */
+const FALLBACK_PHOTOS = [photos.zondag, photos.vuur, photos.spaghetti];
+
 const dayFormat = new Intl.DateTimeFormat("nl-BE", {
   day: "numeric",
   timeZone: TIME_ZONE,
@@ -40,14 +43,17 @@ const priceFormat = new Intl.NumberFormat("nl-BE", {
 export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {events.map((event) => (
+      {events.map((event, index) => (
         <li
           key={event.id}
           className="border-ink/10 flex flex-col overflow-hidden rounded-3xl border bg-white/70"
         >
           <div className="relative aspect-[16/10]">
             <Image
-              src={event.coverImageUrl ?? photos.zondag.src}
+              src={
+                event.coverImageUrl ??
+                FALLBACK_PHOTOS[index % FALLBACK_PHOTOS.length]!.src
+              }
               alt=""
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
