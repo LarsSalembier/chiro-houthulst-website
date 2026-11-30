@@ -6,7 +6,7 @@ overrides:
   "@effect/platform": 0.97.2
   # Security: dev-only transitive deps (drizzle-kit, @tailwindcss/typography).
   "@esbuild-kit/core-utils>esbuild": ^0.28.2
-  postcss-selector-parser: ^6.1.6
+  postcss-selector-parser: ^7.2.1
 
 allowBuilds:
   esbuild: true
