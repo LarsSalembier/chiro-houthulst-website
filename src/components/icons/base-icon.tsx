@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { type IconProps } from "./icon-props";
 
 interface BaseIconProps extends IconProps {

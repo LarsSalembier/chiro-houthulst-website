@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import type React from "react";
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 
 interface BlurFadeProps {
   children: React.ReactNode;
