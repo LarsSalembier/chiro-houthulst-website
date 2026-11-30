@@ -5,10 +5,10 @@
 [![Vercel](https://img.shields.io/github/deployments/LarsSalembier/chiro-houthulst-website/Production?label=Vercel&logo=vercel&logoColor=white)](https://www.chirohouthulst.be)
 
 [![Language](https://img.shields.io/badge/Language-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Framework](https://img.shields.io/badge/Framework-Next.js_15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Framework](https://img.shields.io/badge/Framework-Next.js_16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![UI](https://img.shields.io/badge/UI-HeroUI-FF4ECD)](https://www.heroui.com/)
-[![Styling](https://img.shields.io/badge/Styling-Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![UI](https://img.shields.io/badge/UI-HeroUI_3-FF4ECD)](https://www.heroui.com/)
+[![Styling](https://img.shields.io/badge/Styling-Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![ORM](https://img.shields.io/badge/ORM-Drizzle-C5F74F)](https://orm.drizzle.team/)
 [![Auth](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
@@ -60,15 +60,15 @@ Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Pr
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 15 (App Router) + React 19 |
-| Language | TypeScript (strict) |
-| UI | HeroUI, Tailwind CSS, Framer Motion |
+| Framework | Next.js 16 (App Router, webpack build) + React 19 |
+| Language | TypeScript 6 (strict) |
+| UI | HeroUI 3, Tailwind CSS 4, Motion |
 | Auth | Clerk (Development locally / Preview; Production on live site) |
 | Data | PostgreSQL + Drizzle ORM |
-| Forms / validation | TanStack Form + Zod |
+| Forms / validation | TanStack Form + Zod 4 |
 | API | Server Actions |
 | Uploads | UploadThing |
-| Package manager | pnpm `8.9.2` (see `package.json` → `packageManager`) |
+| Package manager | pnpm `12.23.0` (see `package.json` → `packageManager`) |
 | Tool versions | [mise](https://mise.jdx.dev/) (`mise.toml`) |
 | Agent tooling | Cursor MCP: Clerk + Vercel (`.cursor/mcp.json`, OAuth in Cursor → MCPs) |
 
@@ -78,7 +78,7 @@ Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Pr
 
 ### Prerequisites
 
-- [mise](https://mise.jdx.dev/) (pins **Node 24** + **pnpm 8.9.2**)
+- [mise](https://mise.jdx.dev/) (pins **Node 24** + **pnpm 12**)
 - Docker (local Postgres via Compose)
 - Clerk **Development** keys
 - UploadThing token (only needed when testing uploads)
