@@ -13,10 +13,7 @@ export default function EmailAddress({
   return (
     <a
       href={`mailto:${address}`}
-      className={cn(
-        "link inline-flex gap-1 text-base md:text-lg",
-        className,
-      )}
+      className={cn("link inline-flex gap-1 text-base md:text-lg", className)}
     >
       <MailIcon size={20} />
       {address}

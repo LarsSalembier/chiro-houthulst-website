@@ -88,7 +88,7 @@ export function Carousel<T>({
     >
       <div className={`relative flex w-full flex-col gap-4 ${className ?? ""}`}>
         <div
-          className="flex w-full overflow-x-scroll overscroll-x-auto scroll-smooth [scrollbar-width:none]"
+          className="flex w-full [scrollbar-width:none] overflow-x-scroll overscroll-x-auto scroll-smooth"
           ref={carouselRef}
           onScroll={checkScrollability}
         >

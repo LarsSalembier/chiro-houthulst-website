@@ -11,8 +11,8 @@ interface SectionProps {
 export function Section({ id, title, children, className }: SectionProps) {
   return (
     <section className={cn("w-full", className)} id={id}>
-      <div className={cn("prose w-full pb-4 md:prose-xl", className)}>
-        <h2 className="pb-2 pt-12">{title}</h2>
+      <div className={cn("prose md:prose-xl w-full pb-4", className)}>
+        <h2 className="pt-12 pb-2">{title}</h2>
       </div>
       {children}
     </section>

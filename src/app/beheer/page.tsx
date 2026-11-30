@@ -25,7 +25,7 @@ export default async function Beheer() {
       <div className="mx-auto max-w-6xl px-4 pb-16">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {isAdmin && (
-            <section className="flex flex-col rounded-xl border border-separator bg-surface p-6 shadow-sm">
+            <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
               <div className="mb-4 flex items-center gap-3">
                 <div className="rounded-lg bg-red-100 p-3">
                   <Shield className="h-8 w-8 text-red-600" />
@@ -47,7 +47,7 @@ export default async function Beheer() {
             </section>
           )}
 
-          <section className="flex flex-col rounded-xl border border-separator bg-surface p-6 shadow-sm">
+          <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-3">
               <div className="rounded-lg bg-blue-100 p-3">
                 <Calendar className="h-8 w-8 text-blue-600" />
@@ -70,7 +70,7 @@ export default async function Beheer() {
             </LinkButton>
           </section>
 
-          <section className="flex flex-col rounded-xl border border-separator bg-surface p-6 shadow-sm">
+          <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-3">
               <div className="rounded-lg bg-orange-100 p-3">
                 <Tent className="h-8 w-8 text-orange-600" />
@@ -91,7 +91,7 @@ export default async function Beheer() {
             </LinkButton>
           </section>
 
-          <section className="flex flex-col rounded-xl border border-separator bg-surface p-6 shadow-sm">
+          <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-3">
               <div className="rounded-lg bg-gray-100 p-3">
                 <Settings className="h-8 w-8 text-gray-600" />

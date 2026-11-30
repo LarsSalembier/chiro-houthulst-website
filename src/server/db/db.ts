@@ -16,8 +16,7 @@ const globalForDb = globalThis as unknown as {
 
 // shortcut: infer:true keeps v3 Date/bool typing until we audit timestamptz casts
 const postgresConnection =
-  globalForDb.postgresConnection ??
-  postgres(env.POSTGRES_URL, { infer: true });
+  globalForDb.postgresConnection ?? postgres(env.POSTGRES_URL, { infer: true });
 if (env.NODE_ENV !== "production")
   globalForDb.postgresConnection = postgresConnection;
 

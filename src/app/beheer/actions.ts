@@ -67,4 +67,3 @@ export async function updateUserRole(
     throw new Error("Failed to update user role");
   }
 }
-

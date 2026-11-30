@@ -108,12 +108,18 @@ If port `5432` is already taken on your machine, change the host port in `docker
 | Start / stop Postgres | `mise run db:up` / `mise run db:down` |
 | Apply migrations | `mise run db:migrate` or `pnpm db:migrate` |
 | Drizzle Studio | `mise run db:studio` or `pnpm db:studio` |
+| Format | `pnpm format:write` |
+| Smoke tests (Playwright) | `pnpm test:e2e` (needs Postgres; builds + serves, or reuses a running `pnpm dev`) |
+
+First time running the smoke tests: `pnpm exec playwright install chromium`.
 
 Before opening a PR:
 
 ```bash
-pnpm check
+pnpm check && pnpm format:check
 ```
+
+CI runs lint, typecheck, Prettier, and the smoke tests (`e2e/`). The smoke-test job needs the repo variable `CLERK_PUBLISHABLE_KEY_DEV` and repo secret `CLERK_SECRET_KEY_DEV` (Clerk **Development** keys). Dependency updates arrive weekly via Renovate (`renovate.json`).
 
 ---
 
@@ -126,10 +132,6 @@ Copy [`.env.example`](./.env.example) → `.env`. Never commit `.env`.
 | `POSTGRES_URL` | yes | PostgreSQL connection string (Drizzle) |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk publishable key |
 | `CLERK_SECRET_KEY` | yes | Clerk secret key |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | yes | Sign-in path (`/sign-in`) |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | yes | Sign-up path (`/sign-up`) |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | yes | After sign-in when no return URL (`/beheer`) |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | yes | After sign-up when no return URL (`/beheer`) |
 | `UPLOADTHING_TOKEN` | yes | UploadThing app token (`/api/uploadthing` must stay publicly reachable; auth is in the file-route middleware) |
 | `GOOGLE_SITE_VERIFICATION` | no | Google Search Console HTML-tag content |
 
@@ -150,7 +152,7 @@ Allowed origins:
 - Development: `http://localhost:3000`, Vercel Preview URLs
 - Production: `https://www.chirohouthulst.be`, `https://chirohouthulst.be`
 
-Auth redirects (app + env):
+Auth routes and redirects are set in code (`ClerkProvider` in `src/app/providers.tsx` and `clerkMiddleware` in `src/proxy.ts`), not env vars:
 
 | Flow | Destination |
 |---|---|

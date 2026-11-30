@@ -59,7 +59,7 @@ export default async function Tentverhuur() {
             <BlogText maxWidth={false}>
               <h2>{tent.name}</h2>
               {tent.description && <p>{tent.description}</p>}
-              <p className="text-lg font-bold text-accent">
+              <p className="text-accent text-lg font-bold">
                 €{tent.price.toFixed(2)}
               </p>
             </BlogText>

@@ -26,7 +26,7 @@ export default function HeroSection({
       <div className="w-full lg:max-w-[50%]">
         <BlurFade delay={0.15}>
           <h1
-            className="mb-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
+            className="mb-4 text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl"
             id={id}
           >
             {title}
@@ -71,7 +71,7 @@ export default function HeroSection({
           alt="Openingsformatie van de Chiro"
           width={490}
           height={259}
-          className="absolute left-1/2 top-1/2 w-[320px] -translate-x-1/2 -translate-y-1/2 sm:w-[400px] md:w-[480px] lg:w-[360px] xl:w-[460px]"
+          className="absolute top-1/2 left-1/2 w-[320px] -translate-x-1/2 -translate-y-1/2 sm:w-[400px] md:w-[480px] lg:w-[360px] xl:w-[460px]"
           initialTransform="translate(-50%, -120%) rotate(8deg)"
         />
         <AnimatedImage
@@ -79,7 +79,7 @@ export default function HeroSection({
           alt="Groepsfoto van de leidingsploeg"
           width={300}
           height={300}
-          className="absolute left-1/2 top-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[260px] md:w-[300px] lg:w-[220px] xl:w-[260px]"
+          className="absolute top-1/2 left-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[260px] md:w-[300px] lg:w-[220px] xl:w-[260px]"
           initialTransform="translate(-80%, -30%) rotate(-8deg)"
         />
         <AnimatedImage
@@ -87,7 +87,7 @@ export default function HeroSection({
           alt="Een optreden van de leden bij het kampvuur"
           width={300}
           height={300}
-          className="absolute left-1/2 top-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[260px] md:w-[300px] lg:w-[220px] xl:w-[260px]"
+          className="absolute top-1/2 left-1/2 w-[200px] -translate-x-1/2 -translate-y-1/2 sm:w-[260px] md:w-[300px] lg:w-[220px] xl:w-[260px]"
           initialTransform="translate(-25%, 10%) rotate(16deg)"
         />
       </aside>

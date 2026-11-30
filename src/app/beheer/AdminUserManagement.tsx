@@ -28,13 +28,13 @@ export default function AdminUserManagement({
     try {
       await updateUserRole(userId, newRole);
       toast.success("Succes", {
-          description: "Rol succesvol bijgewerkt",
-        });
+        description: "Rol succesvol bijgewerkt",
+      });
     } catch (error) {
       console.error("Error updating role:", error);
       toast.danger("Fout", {
-          description: "Fout bij het bijwerken van de rol",
-        });
+        description: "Fout bij het bijwerken van de rol",
+      });
     } finally {
       setUpdatingUsers((prev) => {
         const newSet = new Set(prev);
@@ -126,8 +126,9 @@ export default function AdminUserManagement({
                     onPress={() => {
                       if (isLastAdmin) {
                         toast.danger("Je bent de laatste beheerder", {
-          description: "Je kunt de laatste beheerder niet verwijderen omdat er altijd minimaal één beheerder moet zijn.",
-        });
+                          description:
+                            "Je kunt de laatste beheerder niet verwijderen omdat er altijd minimaal één beheerder moet zijn.",
+                        });
                         return;
                       }
                       void handleRoleChange(user.id, null);
