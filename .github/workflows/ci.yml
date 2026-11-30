@@ -87,8 +87,8 @@ jobs:
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Apply migrations
-        run: pnpm db:migrate
+      - name: Apply migrations (same script Vercel production runs)
+        run: pnpm db:migrate:deploy --force
 
       - name: Run smoke tests
         run: pnpm test:e2e
