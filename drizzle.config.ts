@@ -8,5 +8,5 @@ export default {
   dbCredentials: {
     url: env.POSTGRES_URL,
   },
-  tablesFilter: ["chiro-houthulst-website_*"],
+  tablesFilter: ["chirohouthulst-website_*"],
 } satisfies Config;
