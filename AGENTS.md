@@ -4,7 +4,7 @@ Guidance for coding agents (Claude Code, Cursor, Codex, …) working in this rep
 
 ## Project
 
-Next.js 16 (App Router) site for Chiro Sint-Jan Houthulst: public pages plus an authenticated `/beheer` area. Postgres via Drizzle, auth via Clerk, uploads via UploadThing, UI with HeroUI 3 + Tailwind 4. Deployed on Vercel.
+The website for Chiro Sint-Jan Houthulst: public pages plus an authenticated admin area. Postgres via Drizzle, auth via Clerk, uploads via UploadThing, UI with HeroUI 3 + Tailwind 4. Deployed on Vercel.
 
 User-facing copy is **Dutch (Flemish)**. Code, comments, commits and PRs are English.
 
@@ -26,7 +26,7 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 ## Layout
 
 - `src/app/`: routes. Server actions live next to their route in `actions.ts`.
-- `src/app/beheer/`: authenticated admin area; `layout.tsx` gates access.
+- `src/app/beheer/`: admin area; its `layout.tsx` gates access.
 - `src/features/`: feature-specific components (home, calendar).
 - `src/components/`: shared UI (`ui/`, `icons/`, `buttons/`).
 - `src/server/db/`: Drizzle schema and client (`server-only`).
@@ -36,7 +36,7 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 
 ## Rules
 
-- **Auth:** every server action that reads or writes beheer data starts with `requireBeheerAccess()` or `requireAdminAuth()` from `~/lib/auth`. Never rely on the UI or the proxy alone.
+- **Auth:** every server action that reads or writes admin data starts with `requireBeheerAccess()` or `requireAdminAuth()` from `~/lib/auth`. Never rely on the UI or the proxy alone.
 - **Env:** add new variables to `src/env.js` (validated) and `.env.example`. Import `env` from `~/env`; don't read `process.env` directly.
 - **Database:** change `schema.ts`, then `pnpm db:generate`. Never hand-write a migration without its snapshot. Production deploys apply migrations automatically, and preview deployments share the production database, so migrations must be backwards compatible (expand, deploy, then contract).
 - **Drizzle:** `delete` and `update` must have a `where` (enforced by ESLint).

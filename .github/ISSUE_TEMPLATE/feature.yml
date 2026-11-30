@@ -8,7 +8,7 @@ body:
       label: Area
       options:
         - Public site
-        - Beheer
+        - Admin area
         - Auth / accounts
         - Infrastructure / CI
     validations:
