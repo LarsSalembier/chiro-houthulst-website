@@ -2,7 +2,9 @@ import { type Metadata } from "next";
 import Image from "next/image";
 import { Phone, Tent } from "lucide-react";
 import { Container } from "~/components/site/container";
+import { LoadError } from "~/components/site/load-error";
 import { photos, site } from "~/content/site";
+import { settle } from "~/lib/settle";
 import {
   getAllMainLeaders,
   getAllTentRentals,
@@ -26,11 +28,14 @@ function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 
+/** Re-render at most every minute, so a failed load recovers on its own. */
+export const revalidate = 60;
+
 export default async function Tentverhuur() {
   const [mainLeaders, tents, terms] = await Promise.all([
-    getAllMainLeaders(),
-    getAllTentRentals(),
-    getAllTentRentalTerms(),
+    settle(getAllMainLeaders(), "main leaders"),
+    settle(getAllTentRentals(), "tents"),
+    settle(getAllTentRentalTerms(), "tent rental terms"),
   ]);
 
   return (
@@ -43,8 +48,7 @@ export default async function Tentverhuur() {
             </h1>
             <p className="text-ink-soft mt-6 max-w-md text-lg leading-relaxed">
               Een feest, kamp of evenement? We verhuren onze tenten ook aan
-              verenigingen en particulieren. Bel de hoofdleiding om te
-              reserveren of om te vragen of een tent vrij is.
+              verenigingen en particulieren.
             </p>
           </div>
           <Image
@@ -67,9 +71,11 @@ export default async function Tentverhuur() {
           >
             Aanbod
           </h2>
-          {tents.length > 0 ? (
+          {!tents.ok ? (
+            <LoadError message="De tenten konden niet geladen worden." />
+          ) : tents.data.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {tents.map((tent) => (
+              {tents.data.map((tent) => (
                 <li
                   key={tent.id}
                   className="border-ink/10 flex flex-col overflow-hidden rounded-3xl border bg-white/70"
@@ -130,38 +136,49 @@ export default async function Tentverhuur() {
               </a>
               .
             </p>
-            {mainLeaders.length > 0 && (
-              <ul className="divide-ink/10 border-ink/10 mt-6 divide-y rounded-3xl border bg-white/70 px-6">
-                {mainLeaders.map((leader) => (
-                  <li
-                    key={leader.id}
-                    className="flex items-center justify-between gap-4 py-4"
-                  >
-                    <span className="font-medium">{leader.name}</span>
-                    <a
-                      href={telHref(leader.phone)}
-                      className="text-bordeaux inline-flex items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+            {!mainLeaders.ok ? (
+              <LoadError
+                className="mt-6"
+                message="De telefoonnummers konden niet geladen worden."
+              />
+            ) : (
+              mainLeaders.data.length > 0 && (
+                <ul className="divide-ink/10 border-ink/10 mt-6 divide-y rounded-3xl border bg-white/70 px-6">
+                  {mainLeaders.data.map((leader) => (
+                    <li
+                      key={leader.id}
+                      className="flex items-center justify-between gap-4 py-4"
                     >
-                      <Phone className="size-4" aria-hidden="true" />
-                      {leader.phone}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+                      <span className="font-medium">{leader.name}</span>
+                      <a
+                        href={telHref(leader.phone)}
+                        className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+                      >
+                        <Phone className="size-4" aria-hidden="true" />
+                        {leader.phone}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )
             )}
           </div>
 
-          {terms.length > 0 && (
-            <div>
-              <h2 className="font-display text-4xl font-bold tracking-tight">
-                Voorwaarden
-              </h2>
-              <ol className="text-ink-soft marker:text-bordeaux mt-6 list-decimal space-y-3 pl-5 text-lg leading-relaxed marker:font-semibold">
-                {terms.map((term) => (
-                  <li key={term.id}>{term.text}</li>
-                ))}
-              </ol>
-            </div>
+          {!terms.ok ? (
+            <LoadError message="De voorwaarden konden niet geladen worden." />
+          ) : (
+            terms.data.length > 0 && (
+              <div>
+                <h2 className="font-display text-4xl font-bold tracking-tight">
+                  Voorwaarden
+                </h2>
+                <ol className="text-ink-soft marker:text-bordeaux mt-6 list-decimal space-y-3 pl-5 text-lg leading-relaxed marker:font-semibold">
+                  {terms.data.map((term) => (
+                    <li key={term.id}>{term.text}</li>
+                  ))}
+                </ol>
+              </div>
+            )
           )}
         </Container>
       </section>

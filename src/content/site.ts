@@ -89,10 +89,9 @@ export const navigation = [
 
 export const home = {
   hero: {
-    eyebrow: site.name,
     /** Rendered as: "{lead} {highlight}" with a brush stroke under the highlight, then a line break and {tail}. */
     title: { lead: "Elke", highlight: "zondag", tail: "Chiro." },
-    body: `Spelen, ravotten en vrienden maken. Voor jongens en meisjes ${site.ages}, elke zondag van 14u tot 17u in Houthulst.`,
+    body: "Spelen, ravotten en vrienden maken, voor jongens en meisjes in Houthulst.",
     primaryCta: { label: "Kom eens proberen", href: "/#zondag" },
     secondaryCta: { label: "Wat staat er gepland?", href: "/#kalender" },
     badge: { top: "vanaf", bottom: "6 jaar" },
@@ -101,14 +100,13 @@ export const home = {
   facts: [
     { label: "Wanneer", value: "Zondag 14u – 17u" },
     { label: "Waar", value: "Jonkershovestraat 101S" },
-    { label: "Voor wie", value: "Vanaf 6 jaar" },
     { label: "Lidgeld", value: `€${site.membershipFeeEur} per jaar` },
   ],
   sunday: {
     title: "Een zondag in de Chiro",
     paragraphs: [
-      "Elke zondag spelen we van 14u tot 17u, in groepen per leeftijd. Grote spelen op het veld, knutselen, sport: elke week is anders.",
-      "Nieuw? Kom gewoon langs. Je mag eerst een paar keer proberen voor je inschrijft.",
+      "We spelen in groepen per leeftijd: grote spelen op het veld, knutselen, sport. Elke week is anders.",
+      "Nieuw? Kom gewoon langs: je mag eerst een paar keer proberen voor je inschrijft.",
     ],
     photo: photos.zondag,
   },
@@ -117,9 +115,9 @@ export const home = {
     empty:
       "Er staan nog geen activiteiten gepland. Het laatste nieuws vind je op",
     emptyLinkLabel: "onze Facebookpagina",
+    loadError: "De kalender kon niet geladen worden.",
   },
   camp: {
-    eyebrow: "Zomerkamp",
     title: `Op kamp van ${site.camp.dates}`,
     paragraphs: [
       "Elf dagen spelen, kampvuren en samen leven: voor veel leden het hoogtepunt van het jaar.",
@@ -133,7 +131,7 @@ export const home = {
       {
         id: "inschrijven",
         title: "Inschrijven",
-        body: `Inschrijven kost €${site.membershipFeeEur} per jaar en doe je op zondag bij de leiding. Daarmee ben je meteen verzekerd.`,
+        body: "Je schrijft in op zondag bij de leiding. Vanaf dan ben je ook verzekerd.",
       },
       {
         id: "uniform",
@@ -163,5 +161,6 @@ export const home = {
     vbsTitle: "Volwassen begeleiding",
     vbsNote: "Voor verhuur en noodgevallen.",
     routeLabel: "Route in Google Maps",
+    loadError: "De telefoonnummers konden niet geladen worden.",
   },
 } as const;

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorToast } from "~/lib/error-toast";
 import { useState } from "react";
 import Image from "next/image";
 import {
@@ -116,9 +117,7 @@ export default function TentverhuurAdminClient({
           description: wasEditing ? "Tent bijgewerkt" : "Tent aangemaakt",
         });
       } catch {
-        toast.danger("Fout", {
-          description: "Opslaan van tent mislukt",
-        });
+        errorToast("Opslaan van tent mislukt", () => form.handleSubmit());
       }
     },
   });
@@ -156,9 +155,9 @@ export default function TentverhuurAdminClient({
             : "Voorwaarde aangemaakt",
         });
       } catch {
-        toast.danger("Fout", {
-          description: "Opslaan van voorwaarde mislukt",
-        });
+        errorToast("Opslaan van voorwaarde mislukt", () =>
+          termsForm.handleSubmit(),
+        );
       }
     },
   });
@@ -174,19 +173,21 @@ export default function TentverhuurAdminClient({
     tentModal.open();
   };
 
+  const removeDelete = async (id: number) => {
+    try {
+      await deleteTentRental(id);
+      setTentRentals((prev) => prev.filter((tent) => tent.id !== id));
+      toast.success("Succes", {
+        description: "Tent verwijderd",
+      });
+    } catch {
+      errorToast("Verwijderen van tent mislukt", () => removeDelete(id));
+    }
+  };
+
   const handleDelete = async (id: number) => {
     if (confirm("Weet je zeker dat je deze tent wilt verwijderen?")) {
-      try {
-        await deleteTentRental(id);
-        setTentRentals((prev) => prev.filter((tent) => tent.id !== id));
-        toast.success("Succes", {
-          description: "Tent verwijderd",
-        });
-      } catch {
-        toast.danger("Fout", {
-          description: "Verwijderen van tent mislukt",
-        });
-      }
+      await removeDelete(id);
     }
   };
 
@@ -205,19 +206,23 @@ export default function TentverhuurAdminClient({
     termsModal.open();
   };
 
+  const removeDeleteTerm = async (id: number) => {
+    try {
+      await deleteTentRentalTerm(id);
+      setTentRentalTerms((prev) => prev.filter((term) => term.id !== id));
+      toast.success("Succes", {
+        description: "Voorwaarde verwijderd",
+      });
+    } catch {
+      errorToast("Verwijderen van voorwaarde mislukt", () =>
+        removeDeleteTerm(id),
+      );
+    }
+  };
+
   const handleDeleteTerm = async (id: number) => {
     if (confirm("Weet je zeker dat je deze voorwaarde wilt verwijderen?")) {
-      try {
-        await deleteTentRentalTerm(id);
-        setTentRentalTerms((prev) => prev.filter((term) => term.id !== id));
-        toast.success("Succes", {
-          description: "Voorwaarde verwijderd",
-        });
-      } catch {
-        toast.danger("Fout", {
-          description: "Verwijderen van voorwaarde mislukt",
-        });
-      }
+      await removeDeleteTerm(id);
     }
   };
 

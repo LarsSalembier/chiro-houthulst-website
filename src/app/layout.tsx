@@ -1,10 +1,9 @@
 import "~/styles/globals.css";
-import { type Metadata } from "next";
+import { type Metadata, type Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { Providers } from "./providers";
 import { SiteHeader } from "~/components/site/site-header";
 import { SiteFooter } from "~/components/site/site-footer";
-import { photos } from "~/content/site";
 import { env } from "~/env";
 import { SITE_URL } from "~/lib/site";
 
@@ -57,20 +56,11 @@ export const metadata: Metadata = {
     siteName: "Chiro Houthulst",
     title: "Chiro Houthulst",
     description,
-    images: [
-      {
-        url: photos.leiding.src,
-        width: photos.leiding.width,
-        height: photos.leiding.height,
-        alt: photos.leiding.alt,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Chiro Houthulst",
     description,
-    images: [photos.leiding.src],
   },
   robots: {
     index: true,
@@ -86,6 +76,12 @@ export const metadata: Metadata = {
   ...(env.GOOGLE_SITE_VERIFICATION
     ? { verification: { google: env.GOOGLE_SITE_VERIFICATION } }
     : {}),
+};
+
+/** Sent in the initial HTML, so the browser paints the right colours at once. */
+export const viewport: Viewport = {
+  themeColor: "#f8f4ec",
+  colorScheme: "light",
 };
 
 export default function RootLayout({

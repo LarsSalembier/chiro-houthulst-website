@@ -94,10 +94,13 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
                   href={event.facebookEventUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-bordeaux inline-flex items-center gap-1 text-sm font-semibold hover:underline"
+                  className="group text-bordeaux -m-2 inline-flex min-h-11 items-center gap-1 p-2 text-sm font-semibold hover:underline"
                 >
                   Meer info
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               )}
             </div>

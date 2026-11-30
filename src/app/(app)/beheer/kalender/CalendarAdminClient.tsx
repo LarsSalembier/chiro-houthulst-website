@@ -1,5 +1,6 @@
 "use client";
 
+import { errorToast } from "~/lib/error-toast";
 import { useState } from "react";
 import Image from "next/image";
 import {
@@ -78,14 +79,14 @@ export default function CalendarAdminClient({
         const wasEditing = editingEvent !== null;
         if (editingEvent) {
           const updatedEvent = await updateEvent(editingEvent.id, eventData);
-          setEvents(
-            events.map((e) =>
+          setEvents((prev) =>
+            prev.map((e) =>
               e.id === editingEvent.id ? (updatedEvent as AdminEvent) : e,
             ),
           );
         } else {
           const newEvent = await createEvent(eventData);
-          setEvents([...events, newEvent as AdminEvent]);
+          setEvents((prev) => [...prev, newEvent as AdminEvent]);
         }
 
         form.reset();
@@ -98,9 +99,7 @@ export default function CalendarAdminClient({
             : "Evenement aangemaakt",
         });
       } catch {
-        toast.danger("Fout", {
-          description: "Opslaan van evenement mislukt",
-        });
+        errorToast("Opslaan van evenement mislukt", () => form.handleSubmit());
       } finally {
         setIsSubmitting(false);
       }
@@ -122,19 +121,21 @@ export default function CalendarAdminClient({
     modal.open();
   };
 
+  const removeDelete = async (id: number) => {
+    try {
+      await deleteEvent(id);
+      setEvents((prev) => prev.filter((e) => e.id !== id));
+      toast.success("Succes", {
+        description: "Evenement verwijderd",
+      });
+    } catch {
+      errorToast("Verwijderen van evenement mislukt", () => removeDelete(id));
+    }
+  };
+
   const handleDelete = async (id: number) => {
     if (confirm("Ben je zeker dat je dit evenement wilt verwijderen?")) {
-      try {
-        await deleteEvent(id);
-        setEvents(events.filter((e) => e.id !== id));
-        toast.success("Succes", {
-          description: "Evenement verwijderd",
-        });
-      } catch {
-        toast.danger("Fout", {
-          description: "Verwijderen van evenement mislukt",
-        });
-      }
+      await removeDelete(id);
     }
   };
 

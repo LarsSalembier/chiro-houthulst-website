@@ -19,8 +19,6 @@ export function SiteFooter() {
         <div className="flex flex-col gap-4">
           <Logo />
           <address className="text-ink-soft text-sm leading-relaxed not-italic">
-            {site.name}
-            <br />
             {site.address.street}, {site.address.postalCode} {site.address.city}
             <br />
             <a
@@ -36,7 +34,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chiro Houthulst op Facebook"
-              className="border-ink/15 hover:border-ink/40 rounded-full border p-2.5 transition-colors"
+              className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
             >
               <FacebookIcon size={20} />
             </a>
@@ -45,7 +43,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chiro Houthulst op Instagram"
-              className="border-ink/15 hover:border-ink/40 rounded-full border p-2.5 transition-colors"
+              className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
             >
               <InstagramIcon size={20} />
             </a>
@@ -53,12 +51,12 @@ export function SiteFooter() {
         </div>
 
         <nav aria-label="Footer">
-          <ul className="flex flex-col gap-3 text-sm">
+          <ul className="-my-3 flex flex-col text-sm">
             {legalLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="text-ink-soft hover:text-ink transition-colors"
+                  className="text-ink-soft hover:text-ink block py-3 transition-colors"
                 >
                   {link.label}
                 </Link>

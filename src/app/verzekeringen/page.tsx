@@ -45,11 +45,11 @@ const whenInsured = [
 const steps = [
   {
     title: "Download het getuigschrift",
-    body: "Print het geneeskundig getuigschrift af.",
+    body: "En print het af.",
   },
   {
     title: "Laat het invullen",
-    body: "De dokter vult het getuigschrift in.",
+    body: "Door de dokter.",
   },
   {
     title: "Bezorg het aan ons",
@@ -82,8 +82,7 @@ export default function Verzekeringen() {
           </h1>
           <p className="text-ink-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
             Wie ingeschreven is in de Chiro, is verzekerd via Chirojeugd
-            Vlaanderen. Gebeurt er iets, dan helpt de verzekering je de kosten
-            te dragen.
+            Vlaanderen.
           </p>
         </Container>
       </section>
@@ -233,10 +232,13 @@ export default function Verzekeringen() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="border-ink/15 hover:border-ink/40 inline-flex items-center gap-1.5 rounded-full border bg-white/70 px-5 py-2.5 font-semibold transition-colors"
+                    className="press group border-ink/15 hover:border-ink/40 inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-white/70 px-5 font-semibold"
                   >
                     {link.label}
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
                   </a>
                 </li>
               ))}

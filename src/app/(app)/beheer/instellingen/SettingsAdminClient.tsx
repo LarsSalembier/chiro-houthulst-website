@@ -1,5 +1,6 @@
 "use client";
 
+import { errorToast } from "~/lib/error-toast";
 import { useState } from "react";
 import {
   Button,
@@ -127,9 +128,7 @@ export default function SettingsAdminClient({
           });
         }
       } catch {
-        toast.danger("Fout", {
-          description: "Opslaan mislukt",
-        });
+        errorToast("Opslaan mislukt", () => form.handleSubmit());
       } finally {
         setIsSubmitting(false);
       }
@@ -150,24 +149,26 @@ export default function SettingsAdminClient({
     modal.open();
   };
 
+  const removeDelete = async (type: "mainLeader" | "vb", id: number) => {
+    try {
+      if (type === "mainLeader") {
+        await deleteMainLeader(id);
+        setMainLeaders((prev) => prev.filter((l) => l.id !== id));
+      } else {
+        await deleteVB(id);
+        setVBs((prev) => prev.filter((v) => v.id !== id));
+      }
+      toast.success("Succes", {
+        description: "Item verwijderd",
+      });
+    } catch {
+      errorToast("Verwijderen mislukt", () => removeDelete(type, id));
+    }
+  };
+
   const handleDelete = async (type: "mainLeader" | "vb", id: number) => {
     if (confirm("Ben je zeker dat je dit item wilt verwijderen?")) {
-      try {
-        if (type === "mainLeader") {
-          await deleteMainLeader(id);
-          setMainLeaders((prev) => prev.filter((l) => l.id !== id));
-        } else {
-          await deleteVB(id);
-          setVBs((prev) => prev.filter((v) => v.id !== id));
-        }
-        toast.success("Succes", {
-          description: "Item verwijderd",
-        });
-      } catch {
-        toast.danger("Fout", {
-          description: "Verwijderen mislukt",
-        });
-      }
+      await removeDelete(type, id);
     }
   };
 

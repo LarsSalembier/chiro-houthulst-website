@@ -23,7 +23,7 @@ export function ButtonLink({
   children: React.ReactNode;
 }) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+    "press group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2",
     variants[variant],
     className,
   );

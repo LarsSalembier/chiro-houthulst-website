@@ -5,6 +5,9 @@ import { BrushUnderline } from "~/components/site/brush-underline";
 import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
 import { home, site } from "~/content/site";
+import { cn } from "~/lib/cn";
+import { settle } from "~/lib/settle";
+import { LoadError } from "~/components/site/load-error";
 import { UpcomingEvents } from "~/features/calendar/upcoming-events";
 import { getAllMainLeaders, getAllVBs } from "./contacts/actions";
 import { getUpcomingEvents } from "./actions";
@@ -14,33 +17,32 @@ function telHref(phone: string) {
 }
 
 function SectionTitle({
-  eyebrow,
   children,
   className,
 }: {
-  eyebrow?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div className={className}>
-      {eyebrow && (
-        <p className="text-bordeaux mb-3 text-sm font-semibold tracking-widest uppercase">
-          {eyebrow}
-        </p>
+    <h2
+      className={cn(
+        "font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl",
+        className,
       )}
-      <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
-        {children}
-      </h2>
-    </div>
+    >
+      {children}
+    </h2>
   );
 }
 
+/** Re-render at most every minute, so a failed load recovers on its own. */
+export const revalidate = 60;
+
 export default async function Home() {
   const [events, mainLeaders, vbs] = await Promise.all([
-    getUpcomingEvents(),
-    getAllMainLeaders(),
-    getAllVBs(),
+    settle(getUpcomingEvents(), "upcoming events"),
+    settle(getAllMainLeaders(), "main leaders"),
+    settle(getAllVBs(), "VBs"),
   ]);
   const { hero, facts, sunday, calendar, camp, goodToKnow, tents, contact } =
     home;
@@ -51,10 +53,7 @@ export default async function Home() {
       <section>
         <Container className="grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-24">
           <div>
-            <p className="text-bordeaux mb-5 text-sm font-semibold tracking-widest uppercase">
-              {hero.eyebrow}
-            </p>
-            <h1 className="font-display text-[clamp(3.25rem,13vw,4.75rem)] leading-[0.95] font-extrabold tracking-tight lg:text-[5.25rem] xl:text-[5.75rem]">
+            <h1 className="rise font-display text-[clamp(3.25rem,13vw,4.75rem)] leading-[0.95] font-extrabold tracking-tight lg:text-[5.25rem] xl:text-[5.75rem]">
               <span className="whitespace-nowrap">
                 {hero.title.lead}{" "}
                 <span className="relative inline-block">
@@ -65,10 +64,16 @@ export default async function Home() {
               <br />
               {hero.title.tail}
             </h1>
-            <p className="text-ink-soft mt-8 max-w-md text-lg leading-relaxed sm:text-xl">
+            <p
+              className="rise text-ink-soft mt-8 max-w-md text-lg leading-relaxed sm:text-xl"
+              style={{ "--rise-delay": "60ms" } as React.CSSProperties}
+            >
               {hero.body}
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div
+              className="rise mt-9 flex flex-wrap gap-3"
+              style={{ "--rise-delay": "120ms" } as React.CSSProperties}
+            >
               <ButtonLink href={hero.primaryCta.href}>
                 {hero.primaryCta.label}
               </ButtonLink>
@@ -78,7 +83,10 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+          <div
+            className="rise relative mx-auto w-full max-w-xl lg:max-w-none"
+            style={{ "--rise-delay": "90ms" } as React.CSSProperties}
+          >
             <div
               aria-hidden="true"
               className="bg-sand absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] sm:translate-x-5 sm:translate-y-5"
@@ -107,7 +115,7 @@ export default async function Home() {
       {/* Facts */}
       <section aria-label="Praktisch">
         <Container>
-          <dl className="border-ink/15 grid grid-cols-2 gap-x-6 gap-y-8 border-y py-8 lg:grid-cols-4">
+          <dl className="border-ink/15 grid gap-x-6 gap-y-6 border-y py-8 sm:grid-cols-3">
             {facts.map((fact) => (
               <div key={fact.label}>
                 <dt className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
@@ -148,8 +156,10 @@ export default async function Home() {
       <section id="kalender" className="bg-paper-deep py-20 sm:py-24">
         <Container>
           <SectionTitle className="mb-10">{calendar.title}</SectionTitle>
-          {events.length > 0 ? (
-            <UpcomingEvents events={events} />
+          {!events.ok ? (
+            <LoadError message={calendar.loadError} />
+          ) : events.data.length > 0 ? (
+            <UpcomingEvents events={events.data} />
           ) : (
             <p className="text-ink-soft max-w-xl text-lg">
               {calendar.empty}{" "}
@@ -181,9 +191,6 @@ export default async function Home() {
             />
           </div>
           <div>
-            <p className="text-sand mb-3 text-sm font-semibold tracking-widest uppercase">
-              {camp.eyebrow}
-            </p>
             <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
               {camp.title}
             </h2>
@@ -219,10 +226,13 @@ export default async function Home() {
                     {...(item.link.href.startsWith("http")
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className="text-bordeaux mt-auto inline-flex items-center gap-1.5 pt-6 font-semibold hover:underline"
+                    className="group text-bordeaux mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 font-semibold hover:underline"
                   >
                     {item.link.label}
-                    <ArrowRight className="size-4" aria-hidden="true" />
+                    <ArrowRight
+                      className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 )}
               </article>
@@ -275,7 +285,10 @@ export default async function Home() {
                   className="text-bordeaux mt-1 size-5 shrink-0"
                   aria-hidden="true"
                 />
-                <a href={`mailto:${site.email}`} className="hover:underline">
+                <a
+                  href={`mailto:${site.email}`}
+                  className="-my-2 inline-block py-2 hover:underline"
+                >
                   {site.email}
                 </a>
               </li>
@@ -296,24 +309,33 @@ export default async function Home() {
             <div className="mt-8">
               <ButtonLink href={site.address.mapsUrl} variant="secondary">
                 {contact.routeLabel}
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <ArrowRight
+                  className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </ButtonLink>
             </div>
           </div>
 
           <div className="space-y-6">
-            {mainLeaders.length > 0 && (
-              <ContactCard
-                title={contact.mainLeadersTitle}
-                people={mainLeaders}
-              />
-            )}
-            {vbs.length > 0 && (
-              <ContactCard
-                title={contact.vbsTitle}
-                note={contact.vbsNote}
-                people={vbs}
-              />
+            {!mainLeaders.ok || !vbs.ok ? (
+              <LoadError message={contact.loadError} />
+            ) : (
+              <>
+                {mainLeaders.data.length > 0 && (
+                  <ContactCard
+                    title={contact.mainLeadersTitle}
+                    people={mainLeaders.data}
+                  />
+                )}
+                {vbs.data.length > 0 && (
+                  <ContactCard
+                    title={contact.vbsTitle}
+                    note={contact.vbsNote}
+                    people={vbs.data}
+                  />
+                )}
+              </>
             )}
           </div>
         </Container>
@@ -344,7 +366,7 @@ function ContactCard({
             <span className="font-medium">{person.name}</span>
             <a
               href={telHref(person.phone)}
-              className="text-bordeaux inline-flex items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+              className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-semibold whitespace-nowrap hover:underline"
             >
               <Phone className="size-4" aria-hidden="true" />
               {person.phone}

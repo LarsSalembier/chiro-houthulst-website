@@ -7,7 +7,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
     <Link
       href="/"
       onClick={onClick}
-      className="flex items-center gap-2.5"
+      className="flex min-h-11 items-center gap-2.5"
       aria-label={`${site.shortName}, naar de homepage`}
     >
       <ChiroHouthulstIcon size={36} color="#1f1b18" />

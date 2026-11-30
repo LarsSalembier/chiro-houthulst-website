@@ -8,17 +8,10 @@ import { revalidatePath } from "next/cache";
 
 // Main Leaders
 export async function getAllMainLeaders() {
-  try {
-    const leaders = await db
-      .select()
-      .from(mainLeaders)
-      .orderBy(asc(mainLeaders.order), asc(mainLeaders.name));
-
-    return leaders;
-  } catch (error) {
-    console.error("Error fetching main leaders:", error);
-    return [];
-  }
+  return await db
+    .select()
+    .from(mainLeaders)
+    .orderBy(asc(mainLeaders.order), asc(mainLeaders.name));
 }
 
 export async function createMainLeader(data: {
@@ -87,17 +80,7 @@ export async function deleteMainLeader(id: number) {
 
 // VBs
 export async function getAllVBs() {
-  try {
-    const vbsList = await db
-      .select()
-      .from(vbs)
-      .orderBy(asc(vbs.order), asc(vbs.name));
-
-    return vbsList;
-  } catch (error) {
-    console.error("Error fetching VBs:", error);
-    return [];
-  }
+  return await db.select().from(vbs).orderBy(asc(vbs.order), asc(vbs.name));
 }
 
 export async function createVB(data: {

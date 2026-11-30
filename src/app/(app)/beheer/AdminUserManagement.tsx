@@ -1,5 +1,6 @@
 "use client";
 
+import { errorToast } from "~/lib/error-toast";
 import { useState } from "react";
 import { Button, Card, toast } from "@heroui/react";
 import { User, Mail, Shield, UserCheck } from "lucide-react";
@@ -32,9 +33,9 @@ export default function AdminUserManagement({
       });
     } catch (error) {
       console.error("Error updating role:", error);
-      toast.danger("Fout", {
-        description: "Fout bij het bijwerken van de rol",
-      });
+      errorToast("Fout bij het bijwerken van de rol", () =>
+        handleRoleChange(userId, newRole),
+      );
     } finally {
       setUpdatingUsers((prev) => {
         const newSet = new Set(prev);
