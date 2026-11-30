@@ -12,7 +12,7 @@ test("medical certificate download on /verzekeringen resolves", async ({
   request,
 }) => {
   await page.goto("/verzekeringen");
-  const link = page.getByRole("link", { name: /geneeskundig getuigschrift/i });
+  const link = page.getByRole("link", { name: /getuigschrift downloaden/i });
   const href = await link.getAttribute("href");
   expect(href).toBeTruthy();
 
