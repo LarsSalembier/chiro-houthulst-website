@@ -64,13 +64,9 @@ jobs:
     env:
       SKIP_ENV_VALIDATION: "1"
       POSTGRES_URL: postgresql://postgres:password@localhost:5432/chiro-houthulst-website
-      # Clerk Development instance keys (repo secrets).
-      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY_DEV }}
+      # Clerk Development instance keys (publishable key is public: repo variable).
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.CLERK_PUBLISHABLE_KEY_DEV }}
       CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY_DEV }}
-      NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
-      NEXT_PUBLIC_CLERK_SIGN_UP_URL: /sign-up
-      NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: /beheer
-      NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL: /beheer
 
     steps:
       - name: Checkout

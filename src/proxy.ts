@@ -4,7 +4,10 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
  * Clerk session plumbing only. Auth gates live on the resources
  * (see `requireBeheerAccess` / `requireAdminAuth` and `src/app/beheer/layout.tsx`).
  */
-export default clerkMiddleware();
+export default clerkMiddleware({
+  signInUrl: "/sign-in",
+  signUpUrl: "/sign-up",
+});
 
 export const config = {
   matcher: [
