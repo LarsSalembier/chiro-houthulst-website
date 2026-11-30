@@ -1,0 +1,39 @@
+name: Bug
+description: Something is broken on the website.
+labels: ["type: bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Public site
+        - Admin area
+        - Auth / accounts
+        - Infrastructure / CI
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Click …
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      placeholder: https://www.chirohouthulst.be/…
+  - type: textarea
+    id: context
+    attributes:
+      label: Screenshots / extra context
+      description: Browser, device, console errors, …

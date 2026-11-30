@@ -1,0 +1,11 @@
+# Generated
+pnpm-lock.yaml
+drizzle/
+next-env.d.ts
+
+# Output / tooling state
+.next/
+.vercel/
+.pnpm-store/
+playwright-report/
+test-results/
