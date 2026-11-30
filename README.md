@@ -108,12 +108,18 @@ If port `5432` is already taken on your machine, change the host port in `docker
 | Start / stop Postgres | `mise run db:up` / `mise run db:down` |
 | Apply migrations | `mise run db:migrate` or `pnpm db:migrate` |
 | Drizzle Studio | `mise run db:studio` or `pnpm db:studio` |
+| Format | `pnpm format:write` |
+| Smoke tests (Playwright) | `pnpm test:e2e` (needs Postgres; builds + serves, or reuses a running `pnpm dev`) |
+
+First time running the smoke tests: `pnpm exec playwright install chromium`.
 
 Before opening a PR:
 
 ```bash
-pnpm check
+pnpm check && pnpm format:check
 ```
+
+CI runs lint, typecheck, Prettier, and the smoke tests (`e2e/`). The smoke-test job needs the repo secrets `CLERK_PUBLISHABLE_KEY_DEV` and `CLERK_SECRET_KEY_DEV` (Clerk **Development** keys). Dependency updates arrive weekly via Renovate (`renovate.json`).
 
 ---
 
