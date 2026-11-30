@@ -25,10 +25,10 @@ export default async function UserManagementPage() {
               <Users className="h-16 w-16 text-green-600" />
             </div>
             <div className="flex flex-col justify-center">
-              <h1 className="!mb-0 !mt-0 !pb-0 !pt-0 text-4xl font-bold leading-tight">
+              <h1 className="!mt-0 !mb-0 !pt-0 !pb-0 text-4xl leading-tight font-bold">
                 Gebruikersbeheer
               </h1>
-              <p className="!mb-0 mt-1 !pb-0 text-base text-gray-600">
+              <p className="mt-1 !mb-0 !pb-0 text-base text-gray-600">
                 Beheer gebruikers en hun rollen • {users.length} gebruikers
               </p>
             </div>

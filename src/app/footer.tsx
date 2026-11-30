@@ -14,7 +14,7 @@ export async function Footer() {
   ]);
   return (
     <footer
-      className="text-card-foreground container relative mx-auto w-full bg-slate-100 px-4 pb-2 md:px-16 xl:px-32"
+      className="text-card-foreground relative container mx-auto w-full bg-slate-100 px-4 pb-2 md:px-16 xl:px-32"
       role="contentinfo"
     >
       <div className="grid w-full grid-cols-1 md:grid-cols-2 md:gap-16 lg:gap-32">
@@ -91,7 +91,10 @@ export async function Footer() {
           <h3>Juridisch</h3>
           <p>
             Lees onze{" "}
-            <Link href="/privacyverklaring" className="link text-base md:text-lg">
+            <Link
+              href="/privacyverklaring"
+              className="link text-base md:text-lg"
+            >
               privacyverklaring
             </Link>{" "}
             en{" "}

@@ -40,7 +40,7 @@ export function ImageCard({
         <div className="absolute inset-x-0 top-0 z-10 h-1/2 bg-gradient-to-b from-black/70 via-black/30 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 z-10 h-1/2 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
 
-        <div className="prose z-20 rounded-none p-0 text-start md:prose-xl">
+        <div className="prose md:prose-xl z-20 rounded-none p-0 text-start">
           <h3 className="text-white">{title}</h3>
         </div>
 

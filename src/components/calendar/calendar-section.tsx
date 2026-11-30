@@ -14,9 +14,7 @@ export default function CalendarSection({ events }: CalendarSectionProps) {
     <Section title="Kalender" id="kalender">
       <Carousel
         items={events}
-        renderItem={(event, index) => (
-          <EventCard event={event} index={index} />
-        )}
+        renderItem={(event, index) => <EventCard event={event} index={index} />}
         cardWidth={320}
         cardGap={16}
       />

@@ -28,7 +28,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-40 w-full border-b border-separator bg-background/70 backdrop-blur-lg">
+    <nav className="border-separator bg-background/70 sticky top-0 z-40 w-full border-b backdrop-blur-lg">
       <header className="container mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-8 md:px-16 xl:px-32">
         <div className="flex items-center gap-6">
           <button
@@ -118,7 +118,7 @@ export default function Navbar() {
         </div>
       </header>
       {isMenuOpen ? (
-        <div className="border-t border-separator lg:hidden">
+        <div className="border-separator border-t lg:hidden">
           <ul className="container mx-auto flex flex-col gap-1 px-4 py-3 sm:px-8 md:px-16 xl:px-32">
             {menuItems.map((item) => (
               <li key={item.href}>

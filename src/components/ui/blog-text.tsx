@@ -19,7 +19,7 @@ export default function BlogText({
   return (
     <div
       className={cn(
-        "prose w-full self-start md:prose-lg",
+        "prose md:prose-lg w-full self-start",
         maxWidth && "max-w-none",
         className,
       )}

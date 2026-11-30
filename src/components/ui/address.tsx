@@ -20,7 +20,7 @@ export default function Address({
   return (
     <address
       {...props}
-      className={cn("font-semibold not-italic leading-none", className)}
+      className={cn("leading-none font-semibold not-italic", className)}
     >
       {addressLine1 && <p>{addressLine1}</p>}
       {addressLine2 && <p>{addressLine2}</p>}

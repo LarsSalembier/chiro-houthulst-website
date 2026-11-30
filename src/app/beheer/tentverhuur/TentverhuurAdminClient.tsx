@@ -285,7 +285,7 @@ export default function TentverhuurAdminClient({
                   </p>
                 ) : null}
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-accent">
+                  <span className="text-accent font-bold">
                     €{tent.price.toFixed(2)}
                   </span>
                   <span

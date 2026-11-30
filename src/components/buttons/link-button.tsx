@@ -33,10 +33,7 @@ export default function LinkButton({
   rel,
   "aria-label": ariaLabel,
 }: LinkButtonProps) {
-  const classes = cn(
-    buttonVariants({ variant, size, isIconOnly }),
-    className,
-  );
+  const classes = cn(buttonVariants({ variant, size, isIconOnly }), className);
 
   if (target === "_blank" || href.startsWith("http")) {
     return (
