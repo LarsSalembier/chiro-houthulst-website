@@ -25,10 +25,12 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 
 ## Layout
 
-- `src/app/`: routes. Server actions live next to their route in `actions.ts`.
-- `src/app/beheer/`: admin area; its `layout.tsx` gates access.
-- `src/features/`: feature-specific components (home, calendar).
-- `src/components/`: shared UI (`ui/`, `icons/`, `buttons/`).
+- `src/app/`: public routes. Server actions live next to their route in `actions.ts`.
+- `src/app/(app)/`: admin and sign-in routes (`beheer/` gates access in its `layout.tsx`); Clerk only loads here.
+- `src/content/site.ts`: all public-site copy and photos.
+- `src/components/site/`: public-site building blocks (header, footer, buttons, error states).
+- `src/components/`: other shared UI (`ui/`, `icons/`, `buttons/`), mostly used by the admin area.
+- `src/features/`: feature-specific components (calendar).
 - `src/server/db/`: Drizzle schema and client (`server-only`).
 - `src/lib/`: auth helpers, site constants, utilities (`cn`).
 - `drizzle/`: generated SQL migrations and snapshots.
@@ -41,7 +43,8 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 - **Database:** change `schema.ts`, then `pnpm db:generate`. Never hand-write a migration without its snapshot. Production deploys apply migrations automatically, and preview deployments share the production database, so migrations must be backwards compatible (expand, deploy, then contract).
 - **Drizzle:** `delete` and `update` must have a `where` (enforced by ESLint).
 - **Imports:** use the `~/` alias for `src/`; use `import type` for type-only imports.
-- **Styling:** Tailwind classes, merged with `cn()` from `~/lib/cn`. Prefer HeroUI components over hand-rolled ones.
+- **Styling:** Tailwind classes, merged with `cn()` from `~/lib/cn`. The public site uses the brand tokens in `src/styles/globals.css` and `src/components/site/`; the admin area uses HeroUI.
+- **UI:** follow [docs/ui-guidelines.md](./docs/ui-guidelines.md) for content, touch, error states and motion.
 - **Dependencies:** pnpm only. Renovate manages updates; overrides live in `pnpm-workspace.yaml`.
 
 ## Git
