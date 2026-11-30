@@ -177,6 +177,15 @@ pnpm db:push       # push schema directly (dev only — prefer migrate)
 pnpm db:studio     # GUI
 ```
 
+### Migrations on deploy
+
+Vercel **production** builds run `pnpm db:migrate:deploy` ([`scripts/migrate-on-deploy.mjs`](./scripts/migrate-on-deploy.mjs)) before `next build` (see [`vercel.json`](./vercel.json)). A failed migration fails the deploy, so new code never goes live against an old schema.
+
+Preview and Development deployments **skip** migrations: they currently share the production database, so a PR must never migrate it. Consequences:
+
+- Keep migrations backwards compatible (expand → deploy → contract). The old deployment keeps serving while the new one builds, and previews run PR code against the not-yet-migrated schema.
+- Generate migrations with `pnpm db:generate`; don't hand-write them without a snapshot.
+
 Local default (Compose):
 
 ```
