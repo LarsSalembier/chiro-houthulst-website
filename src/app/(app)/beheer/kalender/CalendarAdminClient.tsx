@@ -121,7 +121,7 @@ export default function CalendarAdminClient({
     modal.open();
   };
 
-  const removeDelete = async (id: number) => {
+  const deleteWithRetry = async (id: number) => {
     try {
       await deleteEvent(id);
       setEvents((prev) => prev.filter((e) => e.id !== id));
@@ -129,13 +129,15 @@ export default function CalendarAdminClient({
         description: "Evenement verwijderd",
       });
     } catch {
-      errorToast("Verwijderen van evenement mislukt", () => removeDelete(id));
+      errorToast("Verwijderen van evenement mislukt", () =>
+        deleteWithRetry(id),
+      );
     }
   };
 
   const handleDelete = async (id: number) => {
     if (confirm("Ben je zeker dat je dit evenement wilt verwijderen?")) {
-      await removeDelete(id);
+      await deleteWithRetry(id);
     }
   };
 
@@ -161,10 +163,25 @@ export default function CalendarAdminClient({
         <h2 className="text-2xl font-semibold">Evenementen</h2>
         {canEdit && (
           <Button variant="primary" onPress={handleNewEvent}>
-            Nieuw Evenement
+            Nieuw evenement
           </Button>
         )}
       </div>
+
+      {events.length === 0 && (
+        <Card>
+          <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
+            <p className="text-gray-600">
+              Er staan nog geen evenementen in de kalender.
+            </p>
+            {canEdit && (
+              <Button variant="primary" onPress={handleNewEvent}>
+                Eerste evenement toevoegen
+              </Button>
+            )}
+          </Card.Content>
+        </Card>
+      )}
 
       <div className="grid gap-4">
         {events.map((event) => (
@@ -192,22 +209,13 @@ export default function CalendarAdminClient({
                 )}
               </div>
               {canEdit && (
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => handleEdit(event)}
-                  >
-                    Bewerken
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="danger-soft"
-                    onPress={() => void handleDelete(event.id)}
-                  >
-                    Verwijderen
-                  </Button>
-                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => handleEdit(event)}
+                >
+                  Bewerken
+                </Button>
               )}
             </Card.Header>
           </Card>
@@ -229,7 +237,7 @@ export default function CalendarAdminClient({
                   <Modal.CloseTrigger />
                   <Modal.Header>
                     <Modal.Heading>
-                      {editingEvent ? "Evenement Bewerken" : "Nieuw Evenement"}
+                      {editingEvent ? "Evenement bewerken" : "Nieuw evenement"}
                     </Modal.Heading>
                   </Modal.Header>
                   <Modal.Body className="space-y-4">
@@ -341,7 +349,7 @@ export default function CalendarAdminClient({
                     </form.Field>
 
                     <div className="space-y-2">
-                      <p className="text-sm font-medium">Cover Afbeelding</p>
+                      <p className="text-sm font-medium">Coverafbeelding</p>
                       <UploadButton
                         endpoint="imageUploader"
                         onClientUploadComplete={(res) => {
@@ -380,6 +388,19 @@ export default function CalendarAdminClient({
                     </div>
                   </Modal.Body>
                   <Modal.Footer>
+                    {editingEvent && (
+                      <Button
+                        variant="danger-soft"
+                        className="mr-auto"
+                        onPress={() => {
+                          const id = editingEvent.id;
+                          close();
+                          void handleDelete(id);
+                        }}
+                      >
+                        Verwijderen
+                      </Button>
+                    )}
                     <Button variant="ghost" onPress={close}>
                       Annuleren
                     </Button>
@@ -388,7 +409,9 @@ export default function CalendarAdminClient({
                       type="submit"
                       isPending={isSubmitting}
                     >
-                      {editingEvent ? "Bijwerken" : "Aanmaken"}
+                      {editingEvent
+                        ? "Evenement opslaan"
+                        : "Evenement toevoegen"}
                     </Button>
                   </Modal.Footer>
                 </form>

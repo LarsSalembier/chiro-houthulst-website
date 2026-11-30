@@ -71,14 +71,22 @@ export default async function Home() {
               {hero.body}
             </p>
             <div
-              className="rise mt-9 flex flex-wrap gap-3"
+              className="rise mt-9 flex flex-wrap items-center gap-x-4 gap-y-3"
               style={{ "--rise-delay": "120ms" } as React.CSSProperties}
             >
-              <ButtonLink href={hero.primaryCta.href}>
+              <ButtonLink href={hero.primaryCta.href} size="xl">
                 {hero.primaryCta.label}
               </ButtonLink>
-              <ButtonLink href={hero.secondaryCta.href} variant="secondary">
+              <ButtonLink
+                href={hero.secondaryCta.href}
+                variant="text"
+                size="lg"
+              >
                 {hero.secondaryCta.label}
+                <ArrowRight
+                  className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </ButtonLink>
             </div>
           </div>
@@ -87,10 +95,6 @@ export default async function Home() {
             className="rise relative mx-auto w-full max-w-xl lg:max-w-none"
             style={{ "--rise-delay": "90ms" } as React.CSSProperties}
           >
-            <div
-              aria-hidden="true"
-              className="bg-sand absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] sm:translate-x-5 sm:translate-y-5"
-            />
             <Image
               src={hero.photo.src}
               alt={hero.photo.alt}
@@ -98,13 +102,13 @@ export default async function Home() {
               height={hero.photo.height}
               priority
               sizes="(min-width: 1024px) 45vw, 100vw"
-              className="relative aspect-[4/3] w-full rounded-[2rem] object-cover"
+              className="shadow-photo relative aspect-[4/3] w-full rounded-[2rem] object-cover"
             />
-            <div className="bg-bordeaux text-paper font-display absolute -bottom-6 -left-3 flex size-24 -rotate-[8deg] flex-col items-center justify-center rounded-full text-center leading-none shadow-lg sm:-left-6 sm:size-28">
-              <span className="text-paper/80 text-sm font-medium">
+            <div className="bg-bordeaux text-bordeaux-soft font-display shadow-badge absolute -bottom-6 -left-3 flex size-24 -rotate-[8deg] flex-col items-center justify-center rounded-full text-center leading-none sm:-left-6 sm:size-28">
+              <span className="text-bordeaux-soft/80 text-sm">
                 {hero.badge.top}
               </span>
-              <span className="mt-1 text-xl font-bold sm:text-2xl">
+              <span className="mt-1.5 text-xl font-bold sm:text-2xl">
                 {hero.badge.bottom}
               </span>
             </div>
@@ -118,10 +122,8 @@ export default async function Home() {
           <dl className="border-ink/15 grid gap-x-6 gap-y-6 border-y py-8 sm:grid-cols-3">
             {facts.map((fact) => (
               <div key={fact.label}>
-                <dt className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
-                  {fact.label}
-                </dt>
-                <dd className="font-display mt-1.5 text-lg leading-snug font-semibold sm:text-xl">
+                <dt className="text-ink-soft text-sm">{fact.label}</dt>
+                <dd className="font-display mt-1 text-lg leading-snug font-semibold sm:text-xl">
                   {fact.value}
                 </dd>
               </div>
@@ -139,7 +141,7 @@ export default async function Home() {
             width={sunday.photo.width}
             height={sunday.photo.height}
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+            className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
           />
           <div>
             <SectionTitle>{sunday.title}</SectionTitle>
@@ -161,24 +163,21 @@ export default async function Home() {
           ) : events.data.length > 0 ? (
             <UpcomingEvents events={events.data} />
           ) : (
-            <p className="text-ink-soft max-w-xl text-lg">
-              {calendar.empty}{" "}
-              <a
-                href={site.socials.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-bordeaux font-semibold underline"
-              >
-                {calendar.emptyLinkLabel}
-              </a>
-              .
-            </p>
+            <div className="flex flex-col items-start gap-6">
+              <p className="text-ink-soft max-w-xl text-lg">{calendar.empty}</p>
+              <ButtonLink href={site.socials.facebook}>
+                {calendar.emptyCta}
+              </ButtonLink>
+            </div>
           )}
         </Container>
       </section>
 
       {/* Camp */}
-      <section id="kamp" className="bg-bordeaux text-paper py-20 sm:py-28">
+      <section
+        id="kamp"
+        className="bg-bordeaux text-bordeaux-soft py-20 sm:py-28"
+      >
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="lg:order-2">
             <Image
@@ -194,7 +193,7 @@ export default async function Home() {
             <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
               {camp.title}
             </h2>
-            <div className="text-paper/80 mt-6 space-y-4 text-lg leading-relaxed">
+            <div className="text-bordeaux-soft/85 mt-6 space-y-4 text-lg leading-relaxed">
               {camp.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -212,12 +211,12 @@ export default async function Home() {
               <article
                 key={item.id}
                 id={item.id}
-                className="border-ink/10 flex flex-col rounded-3xl border bg-white/70 p-7"
+                className="border-ink/10 flex flex-col rounded-3xl border bg-white/70 px-7 py-6"
               >
-                <h3 className="font-display text-2xl font-semibold">
+                <h3 className="font-display text-2xl leading-tight font-semibold">
                   {item.title}
                 </h3>
-                <p className="text-ink-soft mt-3 leading-relaxed">
+                <p className="text-ink-soft mt-2.5 leading-relaxed">
                   {item.body}
                 </p>
                 {"link" in item && (
@@ -226,7 +225,7 @@ export default async function Home() {
                     {...(item.link.href.startsWith("http")
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className="group text-bordeaux mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 font-semibold hover:underline"
+                    className="group text-bordeaux mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 font-medium hover:underline"
                   >
                     {item.link.label}
                     <ArrowRight
@@ -253,7 +252,7 @@ export default async function Home() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
             />
-            <div className="flex flex-col justify-center p-8 sm:p-12">
+            <div className="flex flex-col justify-center px-8 py-8 sm:px-12 sm:py-10">
               <h2
                 id="tenten-titel"
                 className="font-display text-4xl font-bold tracking-tight sm:text-5xl"
@@ -354,19 +353,21 @@ function ContactCard({
   people: { id: number; name: string; phone: string }[];
 }) {
   return (
-    <div className="border-ink/10 rounded-3xl border bg-white/70 p-7">
-      <h3 className="font-display text-xl font-semibold">{title}</h3>
-      {note && <p className="text-ink-soft mt-1 text-sm">{note}</p>}
+    <div className="border-ink/10 rounded-3xl border bg-white/70 px-7 py-6">
+      <h3 className="font-display text-xl leading-tight font-semibold">
+        {title}
+      </h3>
+      {note && <p className="text-ink-soft mt-1.5 text-sm">{note}</p>}
       <ul className="divide-ink/10 mt-4 divide-y">
         {people.map((person) => (
           <li
             key={person.id}
             className="flex items-center justify-between gap-4 py-3"
           >
-            <span className="font-medium">{person.name}</span>
+            <span>{person.name}</span>
             <a
               href={telHref(person.phone)}
-              className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+              className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap hover:underline"
             >
               <Phone className="size-4" aria-hidden="true" />
               {person.phone}

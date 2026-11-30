@@ -99,12 +99,12 @@ export default function Verzekeringen() {
             {whenInsured.map(({ icon: Icon, title, body }) => (
               <li
                 key={title}
-                className="border-ink/10 rounded-3xl border bg-white/70 p-6"
+                className="border-ink/10 rounded-3xl border bg-white/70 px-6 py-5"
               >
                 <span className="bg-bordeaux-soft text-bordeaux grid size-12 place-items-center rounded-2xl">
                   <Icon className="size-6" aria-hidden="true" />
                 </span>
-                <h3 className="font-display mt-5 text-xl font-semibold">
+                <h3 className="font-display mt-5 text-xl leading-tight font-semibold">
                   {title}
                 </h3>
                 <p className="text-ink-soft mt-2 leading-relaxed">{body}</p>
@@ -116,7 +116,7 @@ export default function Verzekeringen() {
 
       <section
         aria-labelledby="ongeval"
-        className="bg-bordeaux text-paper py-20 sm:py-24"
+        className="bg-bordeaux text-bordeaux-soft py-20 sm:py-24"
       >
         <Container>
           <h2
@@ -127,15 +127,15 @@ export default function Verzekeringen() {
           </h2>
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {steps.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
+              <li key={step.title} className="flex items-baseline gap-4">
                 <span className="bg-paper text-bordeaux font-display grid size-11 shrink-0 place-items-center rounded-full text-xl font-bold">
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="font-display text-xl font-semibold">
+                  <h3 className="font-display text-xl leading-tight font-semibold">
                     {step.title}
                   </h3>
-                  <p className="text-paper/80 mt-1.5 leading-relaxed">
+                  <p className="text-bordeaux-soft/85 mt-1.5 leading-relaxed">
                     {step.body}
                   </p>
                 </div>
@@ -145,7 +145,7 @@ export default function Verzekeringen() {
           <div className="mt-10">
             <ButtonLink href={site.medicalCertificateUrl} variant="light">
               <Download className="size-5" aria-hidden="true" />
-              Geneeskundig getuigschrift
+              Getuigschrift downloaden
             </ButtonLink>
           </div>
         </Container>
@@ -153,21 +153,21 @@ export default function Verzekeringen() {
 
       <section aria-label="Wat is wel en niet verzekerd" className="py-20">
         <Container className="grid gap-6 lg:grid-cols-2">
-          <div className="border-ink/10 rounded-3xl border bg-white/70 p-7 sm:p-9">
-            <h2 className="font-display flex items-center gap-3 text-2xl font-bold sm:text-3xl">
+          <div className="border-ink/10 rounded-3xl border bg-white/70 px-7 py-6 sm:px-9 sm:py-8">
+            <h2 className="font-display flex items-center gap-3 text-2xl leading-tight font-bold sm:text-3xl">
               <span className="grid size-9 place-items-center rounded-full bg-emerald-100 text-emerald-800">
                 <Check className="size-5" aria-hidden="true" />
               </span>
               Wel verzekerd
             </h2>
-            <h3 className="font-display mt-7 text-lg font-semibold">
+            <h3 className="font-display mt-7 text-lg leading-tight font-semibold">
               Medische kosten na een ongeval
             </h3>
             <p className="text-ink-soft mt-2 leading-relaxed">
               Kosten door een ongeval tijdens de Chiro of onderweg worden
               terugbetaald, voor zover het ziekenfonds ze niet terugbetaalt.
             </p>
-            <h3 className="font-display mt-6 text-lg font-semibold">
+            <h3 className="font-display mt-6 text-lg leading-tight font-semibold">
               Schade aan anderen
             </h3>
             <p className="text-ink-soft mt-2 leading-relaxed">
@@ -178,14 +178,14 @@ export default function Verzekeringen() {
             </p>
           </div>
 
-          <div className="border-ink/10 rounded-3xl border bg-white/70 p-7 sm:p-9">
-            <h2 className="font-display flex items-center gap-3 text-2xl font-bold sm:text-3xl">
+          <div className="border-ink/10 rounded-3xl border bg-white/70 px-7 py-6 sm:px-9 sm:py-8">
+            <h2 className="font-display flex items-center gap-3 text-2xl leading-tight font-bold sm:text-3xl">
               <span className="bg-bordeaux-soft text-bordeaux grid size-9 place-items-center rounded-full">
                 <X className="size-5" aria-hidden="true" />
               </span>
               Niet verzekerd
             </h2>
-            <h3 className="font-display mt-7 text-lg font-semibold">
+            <h3 className="font-display mt-7 text-lg leading-tight font-semibold">
               Spullen en voertuigen
             </h3>
             <p className="text-ink-soft mt-2 leading-relaxed">
@@ -193,7 +193,7 @@ export default function Verzekeringen() {
               auto&apos;s of andere voertuigen, vallen niet onder de
               Chiroverzekering.
             </p>
-            <h3 className="font-display mt-6 text-lg font-semibold">
+            <h3 className="font-display mt-6 text-lg leading-tight font-semibold">
               Tenzij iemand anders in fout is
             </h3>
             <p className="text-ink-soft mt-2 leading-relaxed">
@@ -207,7 +207,7 @@ export default function Verzekeringen() {
 
       <section aria-labelledby="meer" className="pb-24">
         <Container>
-          <div className="bg-paper-deep rounded-[2rem] p-8 sm:p-12">
+          <div className="bg-paper-deep rounded-[2rem] px-8 py-7 sm:px-12 sm:py-10">
             <h2
               id="meer"
               className="font-display text-3xl font-bold tracking-tight"
@@ -219,7 +219,7 @@ export default function Verzekeringen() {
               Spreek de leiding aan of mail naar{" "}
               <a
                 href={`mailto:${site.email}`}
-                className="text-bordeaux font-semibold hover:underline"
+                className="text-bordeaux font-medium hover:underline"
               >
                 {site.email}
               </a>
@@ -232,7 +232,7 @@ export default function Verzekeringen() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="press group border-ink/15 hover:border-ink/40 inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-white/70 px-5 font-semibold"
+                    className="press group border-ink/15 hover:border-ink/40 inline-flex min-h-12 items-center gap-1.5 rounded-full border bg-white/70 px-5 font-semibold"
                   >
                     {link.label}
                     <ArrowUpRight

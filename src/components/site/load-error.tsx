@@ -20,7 +20,7 @@ export function LoadError({
     <div
       role="alert"
       className={cn(
-        "border-bordeaux/20 bg-bordeaux-soft/60 flex flex-col items-start gap-4 rounded-3xl border p-6 sm:flex-row sm:items-center sm:justify-between",
+        "border-bordeaux/20 bg-bordeaux-soft text-bordeaux-deep flex flex-col items-start gap-4 rounded-3xl border px-6 py-5 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
@@ -35,7 +35,7 @@ export function LoadError({
         type="button"
         onClick={() => startRetry(() => router.refresh())}
         disabled={isRetrying}
-        className="press bg-bordeaux text-paper hover:bg-bordeaux-deep inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 font-semibold disabled:opacity-70"
+        className="press bg-bordeaux text-paper hover:bg-bordeaux-deep inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-5 font-semibold disabled:opacity-70"
       >
         <RotateCw
           className={cn("size-4", isRetrying && "animate-spin")}

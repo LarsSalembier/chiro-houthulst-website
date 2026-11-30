@@ -14,14 +14,24 @@
   --font-display:
     var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
 
-  --color-paper: #f8f4ec;
-  --color-paper-deep: #efe6d6;
-  --color-sand: #dcc9a6;
-  --color-ink: #1f1b18;
-  --color-ink-soft: #5c544c;
-  --color-bordeaux: #7a1e3a;
-  --color-bordeaux-deep: #5a142a;
-  --color-bordeaux-soft: #f3e2e6;
+  /* One hue per family, so every shade belongs together. */
+  --color-paper: oklch(0.968 0.011 83);
+  --color-paper-deep: oklch(0.928 0.023 83);
+  --color-sand: oklch(0.843 0.051 83);
+  --color-bordeaux: oklch(0.394 0.127 7);
+  --color-bordeaux-deep: oklch(0.318 0.102 7);
+  --color-bordeaux-soft: oklch(0.928 0.022 7);
+  /* Greys are tinted slightly blue: pure grey looks dull. */
+  --color-ink: oklch(0.235 0.014 265);
+  --color-ink-soft: oklch(0.47 0.022 265);
+
+  /* Layered small shadows look real; one big blur looks fake. */
+  --shadow-photo:
+    0 1px 1px oklch(0.3 0.04 7 / 0.05), 0 2px 4px oklch(0.3 0.04 7 / 0.05),
+    0 6px 12px oklch(0.3 0.04 7 / 0.06), 0 16px 32px oklch(0.3 0.04 7 / 0.07);
+  --shadow-badge:
+    0 1px 2px oklch(0.25 0.06 7 / 0.18), 0 4px 8px oklch(0.25 0.06 7 / 0.14),
+    0 10px 20px oklch(0.25 0.06 7 / 0.1);
 
   /* Motion: snappy custom curves; keep durations under 300ms. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -79,6 +89,15 @@
 
   body {
     @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  /* Headlines sit tighter than body text. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   ::selection {

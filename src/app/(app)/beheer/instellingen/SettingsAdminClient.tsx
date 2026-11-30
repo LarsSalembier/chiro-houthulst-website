@@ -149,7 +149,7 @@ export default function SettingsAdminClient({
     modal.open();
   };
 
-  const removeDelete = async (type: "mainLeader" | "vb", id: number) => {
+  const deleteWithRetry = async (type: "mainLeader" | "vb", id: number) => {
     try {
       if (type === "mainLeader") {
         await deleteMainLeader(id);
@@ -162,23 +162,23 @@ export default function SettingsAdminClient({
         description: "Item verwijderd",
       });
     } catch {
-      errorToast("Verwijderen mislukt", () => removeDelete(type, id));
+      errorToast("Verwijderen mislukt", () => deleteWithRetry(type, id));
     }
   };
 
   const handleDelete = async (type: "mainLeader" | "vb", id: number) => {
     if (confirm("Ben je zeker dat je dit item wilt verwijderen?")) {
-      await removeDelete(type, id);
+      await deleteWithRetry(type, id);
     }
   };
 
   const heading =
     editingItem?.type === "mainLeader"
       ? editingItem.item && "id" in editingItem.item
-        ? "Hoofdleiding Bewerken"
-        : "Nieuwe Hoofdleiding"
+        ? "Hoofdleiding bewerken"
+        : "Nieuwe hoofdleiding"
       : editingItem?.item && "id" in editingItem.item
-        ? "VB Bewerken"
+        ? "VB bewerken"
         : "Nieuwe VB";
 
   return (
@@ -193,6 +193,23 @@ export default function SettingsAdminClient({
           )}
         </div>
 
+        {mainLeaders.length === 0 && (
+          <Card>
+            <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
+              <p className="text-gray-600">
+                Er staat nog geen hoofdleiding op de website.
+              </p>
+              {canEdit && (
+                <Button
+                  variant="primary"
+                  onPress={() => handleNew("mainLeader")}
+                >
+                  Hoofdleiding toevoegen
+                </Button>
+              )}
+            </Card.Content>
+          </Card>
+        )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {mainLeaders.map((leader) => (
             <Card key={leader.id} className="p-4">
@@ -210,13 +227,6 @@ export default function SettingsAdminClient({
                     >
                       Bewerken
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="danger-soft"
-                      onPress={() => void handleDelete("mainLeader", leader.id)}
-                    >
-                      Verwijderen
-                    </Button>
                   </div>
                 )}
               </Card.Content>
@@ -227,7 +237,7 @@ export default function SettingsAdminClient({
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">Volwassen Begeleiders</h2>
+          <h2 className="text-2xl font-semibold">Volwassen begeleiders</h2>
           {canEdit && (
             <Button variant="primary" onPress={() => handleNew("vb")}>
               Nieuwe VB
@@ -235,6 +245,20 @@ export default function SettingsAdminClient({
           )}
         </div>
 
+        {vbs.length === 0 && (
+          <Card>
+            <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
+              <p className="text-gray-600">
+                Er staat nog geen volwassen begeleider op de website.
+              </p>
+              {canEdit && (
+                <Button variant="primary" onPress={() => handleNew("vb")}>
+                  Volwassen begeleider toevoegen
+                </Button>
+              )}
+            </Card.Content>
+          </Card>
+        )}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {vbs.map((vb) => (
             <Card key={vb.id} className="p-4">
@@ -251,13 +275,6 @@ export default function SettingsAdminClient({
                       onPress={() => handleEdit("vb", vb)}
                     >
                       Bewerken
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="danger-soft"
-                      onPress={() => void handleDelete("vb", vb.id)}
-                    >
-                      Verwijderen
                     </Button>
                   </div>
                 )}
@@ -326,6 +343,20 @@ export default function SettingsAdminClient({
                     </form.Field>
                   </Modal.Body>
                   <Modal.Footer>
+                    {editingItem?.item && "id" in editingItem.item && (
+                      <Button
+                        variant="danger-soft"
+                        className="mr-auto"
+                        onPress={() => {
+                          const { type, item } = editingItem;
+                          close();
+                          if (item && "id" in item)
+                            void handleDelete(type, item.id);
+                        }}
+                      >
+                        Verwijderen
+                      </Button>
+                    )}
                     <Button variant="ghost" onPress={close}>
                       Annuleren
                     </Button>
@@ -335,8 +366,8 @@ export default function SettingsAdminClient({
                       isPending={isSubmitting}
                     >
                       {editingItem?.item && "id" in editingItem.item
-                        ? "Bijwerken"
-                        : "Aanmaken"}
+                        ? "Contact opslaan"
+                        : "Contact toevoegen"}
                     </Button>
                   </Modal.Footer>
                 </form>

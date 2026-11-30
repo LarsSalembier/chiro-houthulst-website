@@ -26,7 +26,6 @@ import {
 } from "./actions";
 import CreateButton from "~/components/buttons/create-button";
 import EditButton from "~/components/buttons/edit-button";
-import RemoveButton from "~/components/buttons/remove-button";
 import { UploadButton } from "~/lib/uploadthing";
 
 type TentRental = {
@@ -173,7 +172,7 @@ export default function TentverhuurAdminClient({
     tentModal.open();
   };
 
-  const removeDelete = async (id: number) => {
+  const deleteWithRetry = async (id: number) => {
     try {
       await deleteTentRental(id);
       setTentRentals((prev) => prev.filter((tent) => tent.id !== id));
@@ -181,13 +180,13 @@ export default function TentverhuurAdminClient({
         description: "Tent verwijderd",
       });
     } catch {
-      errorToast("Verwijderen van tent mislukt", () => removeDelete(id));
+      errorToast("Verwijderen van tent mislukt", () => deleteWithRetry(id));
     }
   };
 
   const handleDelete = async (id: number) => {
     if (confirm("Weet je zeker dat je deze tent wilt verwijderen?")) {
-      await removeDelete(id);
+      await deleteWithRetry(id);
     }
   };
 
@@ -206,7 +205,7 @@ export default function TentverhuurAdminClient({
     termsModal.open();
   };
 
-  const removeDeleteTerm = async (id: number) => {
+  const deleteTermWithRetry = async (id: number) => {
     try {
       await deleteTentRentalTerm(id);
       setTentRentalTerms((prev) => prev.filter((term) => term.id !== id));
@@ -215,14 +214,14 @@ export default function TentverhuurAdminClient({
       });
     } catch {
       errorToast("Verwijderen van voorwaarde mislukt", () =>
-        removeDeleteTerm(id),
+        deleteTermWithRetry(id),
       );
     }
   };
 
   const handleDeleteTerm = async (id: number) => {
     if (confirm("Weet je zeker dat je deze voorwaarde wilt verwijderen?")) {
-      await removeDeleteTerm(id);
+      await deleteTermWithRetry(id);
     }
   };
 
@@ -243,8 +242,13 @@ export default function TentverhuurAdminClient({
 
       {tentRentals.length === 0 ? (
         <Card>
-          <Card.Content className="py-8 text-center">
-            <p className="text-gray-500">Nog geen tenten toegevoegd</p>
+          <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
+            <p className="text-gray-600">Er staan nog geen tenten online.</p>
+            {canEdit && (
+              <Button variant="primary" onPress={handleCreate}>
+                Eerste tent toevoegen
+              </Button>
+            )}
           </Card.Content>
         </Card>
       ) : (
@@ -270,18 +274,11 @@ export default function TentverhuurAdminClient({
                 <div className="mb-2 flex items-start justify-between">
                   <h3 className="font-semibold">{tent.name}</h3>
                   {canEdit && (
-                    <div className="flex gap-1">
-                      <EditButton
-                        onPress={() => handleEdit(tent)}
-                        isIconOnly
-                        content="Bewerken"
-                      />
-                      <RemoveButton
-                        onPress={() => void handleDelete(tent.id)}
-                        isIconOnly
-                        content="Verwijderen"
-                      />
-                    </div>
+                    <EditButton
+                      onPress={() => handleEdit(tent)}
+                      isIconOnly
+                      content="Bewerken"
+                    />
                   )}
                 </div>
                 {tent.description ? (
@@ -311,7 +308,7 @@ export default function TentverhuurAdminClient({
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">Algemene Voorwaarden</h2>
+          <h2 className="text-2xl font-semibold">Algemene voorwaarden</h2>
           {canEdit && (
             <CreateButton
               onPress={handleCreateTerm}
@@ -322,8 +319,15 @@ export default function TentverhuurAdminClient({
 
         {tentRentalTerms.length === 0 ? (
           <Card>
-            <Card.Content className="py-8 text-center">
-              <p className="text-gray-500">Nog geen voorwaarden toegevoegd</p>
+            <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
+              <p className="text-gray-600">
+                Er staan nog geen huurvoorwaarden online.
+              </p>
+              {canEdit && (
+                <Button variant="primary" onPress={handleCreateTerm}>
+                  Eerste voorwaarde toevoegen
+                </Button>
+              )}
             </Card.Content>
           </Card>
         ) : (
@@ -350,15 +354,10 @@ export default function TentverhuurAdminClient({
                       <p className="text-gray-700">{term.text}</p>
                     </div>
                     {canEdit && (
-                      <div className="ml-4 flex gap-1">
+                      <div className="ml-4">
                         <EditButton
                           onPress={() => handleEditTerm(term)}
                           content="Bewerken"
-                          isIconOnly
-                        />
-                        <RemoveButton
-                          onPress={() => void handleDeleteTerm(term.id)}
-                          content="Verwijderen"
                           isIconOnly
                         />
                       </div>
@@ -489,11 +488,24 @@ export default function TentverhuurAdminClient({
                     </form.Field>
                   </Modal.Body>
                   <Modal.Footer>
+                    {editingTentRental && (
+                      <Button
+                        variant="danger-soft"
+                        className="mr-auto"
+                        onPress={() => {
+                          const id = editingTentRental.id;
+                          close();
+                          void handleDelete(id);
+                        }}
+                      >
+                        Verwijderen
+                      </Button>
+                    )}
                     <Button variant="ghost" onPress={close}>
                       Annuleren
                     </Button>
                     <Button variant="primary" type="submit">
-                      {editingTentRental ? "Bijwerken" : "Toevoegen"}
+                      {editingTentRental ? "Tent opslaan" : "Tent toevoegen"}
                     </Button>
                   </Modal.Footer>
                 </form>
@@ -531,7 +543,7 @@ export default function TentverhuurAdminClient({
                           value={field.state.value}
                           onChange={field.handleChange}
                         >
-                          <Label>Voorwaarde tekst</Label>
+                          <Label>Voorwaarde</Label>
                           <TextArea placeholder="Bijv. Tenten moeten minimaal 1 week van tevoren gereserveerd worden" />
                         </TextField>
                       )}
@@ -570,11 +582,26 @@ export default function TentverhuurAdminClient({
                     </termsForm.Field>
                   </Modal.Body>
                   <Modal.Footer>
+                    {editingTerm && (
+                      <Button
+                        variant="danger-soft"
+                        className="mr-auto"
+                        onPress={() => {
+                          const id = editingTerm.id;
+                          close();
+                          void handleDeleteTerm(id);
+                        }}
+                      >
+                        Verwijderen
+                      </Button>
+                    )}
                     <Button variant="ghost" onPress={close}>
                       Annuleren
                     </Button>
                     <Button variant="primary" type="submit">
-                      {editingTerm ? "Bijwerken" : "Toevoegen"}
+                      {editingTerm
+                        ? "Voorwaarde opslaan"
+                        : "Voorwaarde toevoegen"}
                     </Button>
                   </Modal.Footer>
                 </form>

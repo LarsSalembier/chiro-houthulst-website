@@ -10,7 +10,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
       className="flex min-h-11 items-center gap-2.5"
       aria-label={`${site.shortName}, naar de homepage`}
     >
-      <ChiroHouthulstIcon size={36} color="#1f1b18" />
+      <ChiroHouthulstIcon size={36} color="var(--color-ink)" />
       <span className="font-display text-lg leading-none font-bold tracking-tight">
         Chiro Houthulst
       </span>

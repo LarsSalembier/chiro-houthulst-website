@@ -2,6 +2,7 @@
 
 import { errorToast } from "~/lib/error-toast";
 import { useState } from "react";
+import { Copy } from "lucide-react";
 import { Button, Card, toast } from "@heroui/react";
 import { User, Mail, Shield, UserCheck } from "lucide-react";
 import type { UserWithRole } from "./actions";
@@ -9,6 +10,30 @@ import { updateUserRole } from "./actions";
 
 interface AdminUserManagementProps {
   users: UserWithRole[];
+}
+
+/** No one can be added from here: people register first, then get a role. */
+function InviteEmptyState({ message }: { message: string }) {
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/sign-up`);
+      toast.success("Registratielink gekopieerd", {
+        description: "Stuur hem door; daarna kan je hier een rol toekennen.",
+      });
+    } catch {
+      errorToast("Kopiëren mislukt", copyLink);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-start gap-4 px-1 py-6">
+      <p className="text-gray-600">{message}</p>
+      <Button variant="secondary" onPress={() => void copyLink()}>
+        <Copy className="size-4" aria-hidden="true" />
+        Registratielink kopiëren
+      </Button>
+    </div>
+  );
 }
 
 export default function AdminUserManagement({
@@ -141,9 +166,7 @@ export default function AdminUserManagement({
               </div>
             ))}
             {adminUsers.length === 0 && (
-              <div className="py-8 text-center text-gray-500">
-                Geen beheerders gevonden
-              </div>
+              <InviteEmptyState message="Er zijn nog geen beheerders." />
             )}
           </div>
         </Card.Content>
@@ -212,9 +235,7 @@ export default function AdminUserManagement({
               </div>
             ))}
             {leidingUsers.length === 0 && (
-              <div className="py-8 text-center text-gray-500">
-                Geen leiding gevonden
-              </div>
+              <InviteEmptyState message="Er heeft nog geen leiding een account." />
             )}
           </div>
         </Card.Content>
@@ -228,7 +249,7 @@ export default function AdminUserManagement({
               <User className="h-8 w-8 text-gray-600" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold">Overige Gebruikers</h2>
+              <h2 className="text-xl font-semibold">Overige gebruikers</h2>
               <p className="text-sm text-gray-600">
                 Gebruikers zonder rol hebben geen toegang tot Beheer.
               </p>
@@ -282,9 +303,7 @@ export default function AdminUserManagement({
               </div>
             ))}
             {otherUsers.length === 0 && (
-              <div className="py-8 text-center text-gray-500">
-                Geen overige gebruikers gevonden
-              </div>
+              <InviteEmptyState message="Er zijn geen gebruikers zonder rol." />
             )}
           </div>
         </Card.Content>

@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import Image from "next/image";
 import { Phone, Tent } from "lucide-react";
+import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
 import { LoadError } from "~/components/site/load-error";
 import { photos, site } from "~/content/site";
@@ -58,7 +59,7 @@ export default async function Tentverhuur() {
             height={photos.tent.height}
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+            className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
           />
         </Container>
       </section>
@@ -95,8 +96,8 @@ export default async function Tentverhuur() {
                       <Tent className="size-12" aria-hidden="true" />
                     </div>
                   )}
-                  <div className="flex flex-1 flex-col p-6">
-                    <h3 className="font-display text-xl font-semibold">
+                  <div className="flex flex-1 flex-col px-6 py-5">
+                    <h3 className="font-display text-xl leading-tight font-semibold">
                       {tent.name}
                     </h3>
                     {tent.description && (
@@ -112,15 +113,20 @@ export default async function Tentverhuur() {
               ))}
             </ul>
           ) : (
-            <p className="text-ink-soft max-w-xl text-lg">
-              Het aanbod staat nog niet online. Bel de hoofdleiding om te horen
-              welke tenten er zijn en wat ze kosten.
-            </p>
+            <div className="flex flex-col items-start gap-6">
+              <p className="text-ink-soft max-w-xl text-lg">
+                Het aanbod staat nog niet online. De hoofdleiding vertelt je
+                graag welke tenten er zijn en wat ze kosten.
+              </p>
+              <ButtonLink href="#reserveren">
+                Hoofdleiding contacteren
+              </ButtonLink>
+            </div>
           )}
         </Container>
       </section>
 
-      <section className="py-20">
+      <section id="reserveren" className="py-20">
         <Container className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
             <h2 className="font-display text-4xl font-bold tracking-tight">
@@ -130,7 +136,7 @@ export default async function Tentverhuur() {
               Bel of stuur een bericht naar de hoofdleiding, of mail naar{" "}
               <a
                 href={`mailto:${site.email}`}
-                className="text-bordeaux font-semibold hover:underline"
+                className="text-bordeaux font-medium hover:underline"
               >
                 {site.email}
               </a>
@@ -149,10 +155,10 @@ export default async function Tentverhuur() {
                       key={leader.id}
                       className="flex items-center justify-between gap-4 py-4"
                     >
-                      <span className="font-medium">{leader.name}</span>
+                      <span>{leader.name}</span>
                       <a
                         href={telHref(leader.phone)}
-                        className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+                        className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap hover:underline"
                       >
                         <Phone className="size-4" aria-hidden="true" />
                         {leader.phone}

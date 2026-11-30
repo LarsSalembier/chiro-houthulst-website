@@ -68,7 +68,7 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
               </span>
             </div>
           </div>
-          <div className="flex flex-1 flex-col gap-2 p-6">
+          <div className="flex flex-1 flex-col gap-2 px-6 py-5">
             <h3 className="font-display text-xl leading-tight font-semibold">
               {event.title}
             </h3>
@@ -81,8 +81,8 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
                 {event.location}
               </p>
             )}
-            <div className="mt-auto flex items-center justify-between pt-4">
-              <span className="text-sm font-semibold">
+            <div className="mt-auto flex items-baseline justify-between pt-4">
+              <span className="text-sm font-medium">
                 {event.price === null
                   ? null
                   : event.price === 0
@@ -94,7 +94,7 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
                   href={event.facebookEventUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group text-bordeaux -m-2 inline-flex min-h-11 items-center gap-1 p-2 text-sm font-semibold hover:underline"
+                  className="group text-bordeaux -m-2 inline-flex min-h-11 items-center gap-1 p-2 text-sm font-medium hover:underline"
                 >
                   Meer info
                   <ArrowUpRight

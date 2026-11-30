@@ -113,8 +113,8 @@ export const home = {
   calendar: {
     title: "Wat staat er gepland",
     empty:
-      "Er staan nog geen activiteiten gepland. Het laatste nieuws vind je op",
-    emptyLinkLabel: "onze Facebookpagina",
+      "Er staan nog geen activiteiten gepland. Het laatste nieuws staat altijd eerst op Facebook.",
+    emptyCta: "Volg ons op Facebook",
     loadError: "De kalender kon niet geladen worden.",
   },
   camp: {
