@@ -7,7 +7,7 @@ export const env = createEnv({
    * isn't built with invalid env vars.
    */
   server: {
-    POSTGRES_URL: z.string().url(),
+    POSTGRES_URL: z.url(),
     CLERK_SECRET_KEY: z.string(),
     UPLOADTHING_TOKEN: z.string().min(1),
     /** Google Search Console HTML-tag content (optional). */

@@ -344,12 +344,14 @@ export default function CalendarAdminClient({
                       <UploadButton
                         endpoint="imageUploader"
                         onClientUploadComplete={(res) => {
-                          if (res?.[0]) {
-                            setUploadedImageUrl(res[0].url);
-                            form.setFieldValue("coverImageUrl", res[0].url);
+                          const file = res?.[0];
+                          if (file) {
+                            const url = file.ufsUrl;
+                            setUploadedImageUrl(url);
+                            form.setFieldValue("coverImageUrl", url);
                           }
                         }}
-                        onUploadError={(error: Error) => {
+                        onUploadError={(error) => {
                           toast.danger("Upload mislukt", {
                             description: error.message,
                           });
