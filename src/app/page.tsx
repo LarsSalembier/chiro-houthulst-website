@@ -1,218 +1,354 @@
-import AsideImage from "~/components/ui/aside-image";
-import BlogText from "~/components/ui/blog-text";
-import SplitSection from "~/components/ui/split-section";
-import HeroSection from "~/features/home/hero-section";
-import Aside from "~/components/ui/aside";
-import GoogleMapsMap from "~/features/home/google-maps-map";
-import LinkButton from "~/components/buttons/link-button";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import { BrushUnderline } from "~/components/site/brush-underline";
+import { ButtonLink } from "~/components/site/button-link";
+import { Container } from "~/components/site/container";
+import { home, site } from "~/content/site";
+import { UpcomingEvents } from "~/features/calendar/upcoming-events";
+import { getAllMainLeaders, getAllVBs } from "./contacts/actions";
 import { getUpcomingEvents } from "./actions";
-import { MEMBERSHIP_FEE_EUR } from "~/lib/site";
-// Define the database event type for the homepage
-type DbEvent = {
-  id: number;
-  title: string;
-  startDate: Date;
-  endDate: Date | null;
-  location: string | null;
-  coverImageUrl: string | null;
-  facebookEventUrl: string | null;
-  price: number | null;
-  canSignUp: boolean;
-  signUpDeadline: Date | null;
-};
-import type { Event } from "~/features/calendar/event";
-import CalendarSection from "~/components/calendar/calendar-section";
 
-const MEMBER_COUNT = 150;
-const LEADER_COUNT = 25;
+function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
 
-// Helper function to convert database event to display event
-function convertDbEventToDisplayEvent(dbEvent: DbEvent): Event {
-  return {
-    title: dbEvent.title,
-    date: dbEvent.startDate,
-    location: dbEvent.location ?? undefined,
-    price: dbEvent.price ?? undefined,
-    canSignUp: dbEvent.canSignUp ?? undefined,
-    facebookEventUrl: dbEvent.facebookEventUrl ?? undefined,
-    src:
-      dbEvent.coverImageUrl ??
-      "https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxWcz6EUKtCqYzi3O4MHg1EXoT5U9vkldDnSej", // Default image
-  };
+function SectionTitle({
+  eyebrow,
+  children,
+  className,
+}: {
+  eyebrow?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      {eyebrow && (
+        <p className="text-bordeaux mb-3 text-sm font-semibold tracking-widest uppercase">
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
+        {children}
+      </h2>
+    </div>
+  );
 }
 
 export default async function Home() {
-  const dbEvents = await getUpcomingEvents();
-  const events: Event[] = dbEvents.map((dbEvent) =>
-    convertDbEventToDisplayEvent(dbEvent as DbEvent),
-  );
-  const membershipFee = MEMBERSHIP_FEE_EUR;
+  const [events, mainLeaders, vbs] = await Promise.all([
+    getUpcomingEvents(),
+    getAllMainLeaders(),
+    getAllVBs(),
+  ]);
+  const { hero, facts, sunday, calendar, camp, goodToKnow, tents, contact } =
+    home;
+
   return (
     <>
-      <HeroSection
-        id="welkom"
-        title="Welkom bij Chiro Houthulst"
-        subtitle="De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar. Elke zondag van 14u tot 17u is er Chiro in Houthulst. Kom zeker eens langs!"
-        stats={{
-          leden: MEMBER_COUNT,
-          leiding: LEADER_COUNT,
-        }}
-      />
-      <CalendarSection events={events} />
-      <SplitSection>
-        <AsideImage
-          src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxaBH6J4oXDhskiH8OxmF37l2ceQIw5LuRqYWZ"
-          alt="Openingsformatie van de Chiro"
-          width={480}
-          height={250}
-          className="w-[400px] xl:w-[500px]"
-          side="left"
-        />
-        <BlogText>
-          <h2 id="chirozondagen">Chirozondagen</h2>
-          <p>
-            Elke zondag van 14u tot 17u komen we samen in de Chiro voor een
-            middag vol spel, creativiteit en plezier. Onze enthousiaste leiding
-            staat altijd klaar om de leukste activiteiten te organiseren,
-            aangepast aan de verschillende leeftijden.
-          </p>
-          <p>
-            Ben je nieuwsgierig en wil je eens proeven van de Chiro? Kom gerust
-            een kijkje nemen op zondag. Iedereen is welkom, of je nu voor de
-            eerste keer komt of al jaren meedraait!
-          </p>
-        </BlogText>
-      </SplitSection>
-      <SplitSection>
-        <BlogText>
-          <h2 id="kamp">Kamp</h2>
-          <p>
-            Elk jaar gaan we op kamp van 20 t.e.m. 30 juli. Als je mee wil op
-            kamp, vragen we je om tijdens het jaar minstens vijf keer naar de
-            Chiro te komen (en liefst zo vaak mogelijk). Zo kunnen de leiding en
-            medeleden je beter leren kennen.
-          </p>
-        </BlogText>
-        <AsideImage
-          src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxgePVg0rqKXTNnk8OeDP5t9HQuFpmAbJi6vla"
-          alt="Een optreden van de leden bij het kampvuur"
-          width={480}
-          height={250}
-          className="w-[400px] xl:w-[500px]"
-          side="right"
-        />
-      </SplitSection>
-      <SplitSection>
-        <AsideImage
-          src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxfzT7N1nsk5mUnuYoVwLhe9EtXTpIW3KqxRFi"
-          alt="Groepfoto van de leidingsploeg"
-          width={480}
-          height={250}
-          className="w-[400px] xl:w-[500px]"
-          side="left"
-        />
-        <BlogText>
-          <h2 id="inschrijven">Inschrijven</h2>
-          <p>
-            Inschrijven in de Chiro kost €{membershipFee} en kan elke zondag bij
-            de leiding. Zo zijn jullie ook verzekerd. Je kan altijd eens de
-            Chiro komen uittesten, inschrijven is niet verplicht vanaf de eerste
-            zondag!
-          </p>
-        </BlogText>
-      </SplitSection>
-      <SplitSection>
-        <BlogText>
-          <h2 id="uniform">Uniform</h2>
-          <p>
-            Het Chiro-uniform is te koop via{" "}
-            <a
-              className="link text-base lg:text-xl"
-              href="https://www.debanier.be/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              de Banier
-            </a>
-            (dichtste winkel: Roeselare). Vanaf de Rakwi&apos;s is een uniform
-            verplicht. Naast het officiële uniform verkopen wij ook onze eigen
-            t-shirts. Deze zijn elke zondag te koop bij de leiding voor €20.
-          </p>
-        </BlogText>
-        <AsideImage
-          src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxtyWF1i4pCQiSz4dKhcN86bWYIM7Fn2Au9lvD"
-          alt="De leiding schept eten uit op ons spaghettifestijn Al Denté"
-          width={480}
-          height={250}
-          className="w-[400px] xl:w-[500px]"
-          side="right"
-        />
-      </SplitSection>
-      <SplitSection>
-        <AsideImage
-          src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOx1OomRMbaMohK9l85AX37ruCBUmRDENkbQaYO"
-          alt="Openingsformatie van de Chiro"
-          width={480}
-          height={250}
-          className="w-[400px] xl:w-[500px]"
-          side="left"
-        />
-        <BlogText>
-          <h2>Verzekering</h2>
-          <p>
-            Iedereen die is ingeschreven in de Chiro is verzekerd. De
-            verzekering dekt de kosten van een ongeval tijdens de
-            Chiro-activiteiten. Ook als je op weg bent naar de Chiro of naar
-            huis, ben je verzekerd.
-          </p>
-          <LinkButton
-            href="/verzekeringen"
-            variant="primary"
-            className="not-prose"
-            size="lg"
-          >
-            Lees meer over de Chiroverzekering
-          </LinkButton>
-        </BlogText>
-      </SplitSection>
-      <SplitSection>
-        <BlogText>
-          <h2>Tentenverhuur</h2>
-          <p>
-            Chiro Sint-Jan Houthulst verhuurt verschillende soorten tenten voor
-            uw evenementen, kampen of andere activiteiten. Onze tenten zijn van
-            goede kwaliteit en worden regelmatig onderhouden.
-          </p>
-          <LinkButton
-            href="/tentverhuur"
-            variant="primary"
-            className="not-prose"
-            size="lg"
-          >
-            Bekijk ons tentenaanbod
-          </LinkButton>
-        </BlogText>
-        <AsideImage
-          src="https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOxzEbvPhIKqudxXCTB8HOpYL3ZlvE0fDAn24be"
-          alt="Tentenverhuur bij Chiro Houthulst"
-          width={480}
-          height={250}
-          className="w-[400px] xl:w-[500px]"
-          side="right"
-        />
-      </SplitSection>
-      <SplitSection className="lg:pt-8">
-        <BlogText>
-          <h2>Waar vind je ons?</h2>
-          <p>
-            Ons Chiroheem bevindt zich in de Jonkershovestraat 101S in
-            Houthulst. De ingang bevindt zich rechts van de Carrefour.
-          </p>
-        </BlogText>
-        <Aside>
-          <GoogleMapsMap searchQuery="Chiro Houthulst" />
-        </Aside>
-      </SplitSection>
+      {/* Hero */}
+      <section>
+        <Container className="grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-24">
+          <div>
+            <p className="text-bordeaux mb-5 text-sm font-semibold tracking-widest uppercase">
+              {hero.eyebrow}
+            </p>
+            <h1 className="font-display text-[clamp(3.25rem,13vw,4.75rem)] leading-[0.95] font-extrabold tracking-tight lg:text-[5.25rem] xl:text-[5.75rem]">
+              <span className="whitespace-nowrap">
+                {hero.title.lead}{" "}
+                <span className="relative inline-block">
+                  {hero.title.highlight}
+                  <BrushUnderline className="absolute -bottom-2 left-0 h-3 w-full sm:-bottom-3 sm:h-4" />
+                </span>
+              </span>
+              <br />
+              {hero.title.tail}
+            </h1>
+            <p className="text-ink-soft mt-8 max-w-md text-lg leading-relaxed sm:text-xl">
+              {hero.body}
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <ButtonLink href={hero.primaryCta.href}>
+                {hero.primaryCta.label}
+              </ButtonLink>
+              <ButtonLink href={hero.secondaryCta.href} variant="secondary">
+                {hero.secondaryCta.label}
+              </ButtonLink>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+            <div
+              aria-hidden="true"
+              className="bg-sand absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] sm:translate-x-5 sm:translate-y-5"
+            />
+            <Image
+              src={hero.photo.src}
+              alt={hero.photo.alt}
+              width={hero.photo.width}
+              height={hero.photo.height}
+              priority
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="relative aspect-[4/3] w-full rounded-[2rem] object-cover"
+            />
+            <div className="bg-bordeaux text-paper font-display absolute -bottom-6 -left-3 grid size-24 -rotate-[8deg] place-items-center rounded-full text-center text-lg leading-tight font-bold shadow-lg sm:-left-6 sm:size-28 sm:text-xl">
+              {hero.badge.top}
+              <br />
+              {hero.badge.bottom}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Facts */}
+      <section aria-label="Praktisch">
+        <Container>
+          <dl className="border-ink/15 grid grid-cols-2 gap-x-6 gap-y-8 border-y py-8 lg:grid-cols-4">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
+                  {fact.label}
+                </dt>
+                <dd className="font-display mt-1.5 text-lg leading-snug font-semibold sm:text-xl">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
+
+      {/* Sunday */}
+      <section id="zondag" className="py-20 sm:py-28">
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Image
+            src={sunday.photo.src}
+            alt={sunday.photo.alt}
+            width={sunday.photo.width}
+            height={sunday.photo.height}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+          />
+          <div>
+            <SectionTitle>{sunday.title}</SectionTitle>
+            <div className="text-ink-soft mt-6 space-y-4 text-lg leading-relaxed">
+              {sunday.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Calendar */}
+      <section id="kalender" className="bg-paper-deep py-20 sm:py-24">
+        <Container>
+          <SectionTitle className="mb-10">{calendar.title}</SectionTitle>
+          {events.length > 0 ? (
+            <UpcomingEvents events={events} />
+          ) : (
+            <p className="text-ink-soft max-w-xl text-lg">
+              {calendar.empty}{" "}
+              <a
+                href={site.socials.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-bordeaux font-semibold underline"
+              >
+                {calendar.emptyLinkLabel}
+              </a>
+              .
+            </p>
+          )}
+        </Container>
+      </section>
+
+      {/* Camp */}
+      <section id="kamp" className="bg-bordeaux text-paper py-20 sm:py-28">
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="lg:order-2">
+            <Image
+              src={camp.photo.src}
+              alt={camp.photo.alt}
+              width={camp.photo.width}
+              height={camp.photo.height}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+            />
+          </div>
+          <div>
+            <p className="text-sand mb-3 text-sm font-semibold tracking-widest uppercase">
+              {camp.eyebrow}
+            </p>
+            <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
+              {camp.title}
+            </h2>
+            <div className="text-paper/80 mt-6 space-y-4 text-lg leading-relaxed">
+              {camp.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Good to know */}
+      <section id="goed-om-te-weten" className="py-20 sm:py-28">
+        <Container>
+          <SectionTitle className="mb-10">{goodToKnow.title}</SectionTitle>
+          <div className="grid gap-6 md:grid-cols-3">
+            {goodToKnow.items.map((item) => (
+              <article
+                key={item.id}
+                id={item.id}
+                className="border-ink/10 flex flex-col rounded-3xl border bg-white/70 p-7"
+              >
+                <h3 className="font-display text-2xl font-semibold">
+                  {item.title}
+                </h3>
+                <p className="text-ink-soft mt-3 leading-relaxed">
+                  {item.body}
+                </p>
+                {"link" in item && (
+                  <Link
+                    href={item.link.href}
+                    {...(item.link.href.startsWith("http")
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className="text-bordeaux mt-auto inline-flex items-center gap-1.5 pt-6 font-semibold hover:underline"
+                  >
+                    {item.link.label}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Tents */}
+      <section aria-labelledby="tenten-titel" className="pb-20 sm:pb-28">
+        <Container>
+          <div className="bg-paper-deep grid overflow-hidden rounded-[2rem] lg:grid-cols-2">
+            <Image
+              src={tents.photo.src}
+              alt={tents.photo.alt}
+              width={tents.photo.width}
+              height={tents.photo.height}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
+            />
+            <div className="flex flex-col justify-center p-8 sm:p-12">
+              <h2
+                id="tenten-titel"
+                className="font-display text-4xl font-bold tracking-tight sm:text-5xl"
+              >
+                {tents.title}
+              </h2>
+              <p className="text-ink-soft mt-5 text-lg leading-relaxed">
+                {tents.body}
+              </p>
+              <div className="mt-8">
+                <ButtonLink href={tents.cta.href}>{tents.cta.label}</ButtonLink>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="border-ink/10 border-t py-20 sm:py-28">
+        <Container className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+          <div>
+            <SectionTitle>{contact.title}</SectionTitle>
+            <p className="text-ink-soft mt-6 max-w-md text-lg leading-relaxed">
+              {contact.intro}
+            </p>
+            <ul className="mt-8 space-y-4 text-lg">
+              <li className="flex items-start gap-3">
+                <Mail
+                  className="text-bordeaux mt-1 size-5 shrink-0"
+                  aria-hidden="true"
+                />
+                <a href={`mailto:${site.email}`} className="hover:underline">
+                  {site.email}
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <MapPin
+                  className="text-bordeaux mt-1 size-5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  {site.address.street}, {site.address.postalCode}{" "}
+                  {site.address.city}
+                  <span className="text-ink-soft block text-base">
+                    {site.address.directions}
+                  </span>
+                </span>
+              </li>
+            </ul>
+            <div className="mt-8">
+              <ButtonLink href={site.address.mapsUrl} variant="secondary">
+                {contact.routeLabel}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </ButtonLink>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            {mainLeaders.length > 0 && (
+              <ContactCard
+                title={contact.mainLeadersTitle}
+                people={mainLeaders}
+              />
+            )}
+            {vbs.length > 0 && (
+              <ContactCard
+                title={contact.vbsTitle}
+                note={contact.vbsNote}
+                people={vbs}
+              />
+            )}
+          </div>
+        </Container>
+      </section>
     </>
+  );
+}
+
+function ContactCard({
+  title,
+  note,
+  people,
+}: {
+  title: string;
+  note?: string;
+  people: { id: number; name: string; phone: string }[];
+}) {
+  return (
+    <div className="border-ink/10 rounded-3xl border bg-white/70 p-7">
+      <h3 className="font-display text-xl font-semibold">{title}</h3>
+      {note && <p className="text-ink-soft mt-1 text-sm">{note}</p>}
+      <ul className="divide-ink/10 mt-4 divide-y">
+        {people.map((person) => (
+          <li
+            key={person.id}
+            className="flex items-center justify-between gap-4 py-3"
+          >
+            <span className="font-medium">{person.name}</span>
+            <a
+              href={telHref(person.phone)}
+              className="text-bordeaux inline-flex items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+            >
+              <Phone className="size-4" aria-hidden="true" />
+              {person.phone}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

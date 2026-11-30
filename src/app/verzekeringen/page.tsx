@@ -1,146 +1,103 @@
 import { type Metadata } from "next";
-import DownloadIcon from "~/components/icons/download-icon";
-import MailIcon from "~/components/icons/mail-icon";
-import BlogText from "~/components/ui/blog-text";
+import { Download, Mail } from "lucide-react";
+import { Prose } from "~/components/site/prose";
+import { site } from "~/content/site";
 
 export const metadata: Metadata = {
-  title: "Verzekeringen",
+  title: "Verzekering",
   description:
-    "Lees hier alles over hoe u verzekerd bent als lid of leiding van Chiro Sint-Jan Houthulst.",
+    "Hoe leden en leiding van Chiro Sint-Jan Houthulst verzekerd zijn, en wat je doet bij een ongeval.",
 };
 
 export default function Verzekeringen() {
   return (
-    <BlogText className="mx-auto pt-16">
-      <h1>Verzekeringen</h1>
+    <Prose>
+      <h1>Verzekering</h1>
 
-      <p>
-        Hier vind je alle informatie over de verzekeringen van Chiro Sint-Jan
-        Houthulst. Als je vragen hebt, aarzel dan niet om de hoofdleiding te
-        contacteren.
+      <p className="lead">
+        Wie ingeschreven is, is verzekerd via Chirojeugd Vlaanderen: tijdens
+        elke Chiro-activiteit en op weg ernaartoe of naar huis. Dat geldt ook
+        voor weekends, kampen en activiteiten in het buitenland.
       </p>
 
-      <h2>Wanneer ben je verzekerd?</h2>
-
-      <p>
-        Chiro Sint-Jan Houthulst verzekert via Chirojeugd Vlaanderen alle leden,
-        leiding en (tijdelijke) vrijwilligers. De verzekering dekt de kosten van
-        een ongeval tijdens de Chiro-activiteiten. Ook onderweg van en naar elke
-        chiro-activiteit ben je verzekerd. Dit geldt ook voor activiteiten die
-        niet op zondag plaatsvinden, zoals weekends en kampen. Ook in het
-        buitenland zijn we verzekerd.
-      </p>
-
-      <h2>Wat moeten ouders doen bij een ongeval?</h2>
-
+      <h2>Een ongeval: wat nu?</h2>
       <ol>
         <li>
-          Download dit{" "}
+          Download het{" "}
           <a
-            href="/Geneeskundig Attest Chiro 2022.pdf"
-            className="inline-flex gap-1 text-base md:text-lg"
+            href={site.medicalCertificateUrl}
+            className="inline-flex items-center gap-1"
           >
             geneeskundig getuigschrift
-            <DownloadIcon size={20} />
+            <Download className="size-4" aria-hidden="true" />
           </a>{" "}
           en print het af.
         </li>
-
-        <li>Laat de dokter het geneeskundig getuigschrift invullen.</li>
-
+        <li>Laat het invullen door de dokter.</li>
         <li>
-          Geef het geneeskundig getuigschrift af aan de leiding, of stuur een
-          scan van het getuigschrift naar{" "}
+          Geef het af aan de leiding, of mail een scan naar{" "}
           <a
-            href="mailto:chirohouthulst@hotmail.com"
-            className="inline-flex gap-1 text-base md:text-lg"
+            href={`mailto:${site.email}`}
+            className="inline-flex items-center gap-1"
           >
-            chirohouthulst@hotmail.com
-            <MailIcon size={20} />
-          </a>{" "}
-          met vermelding van de naam van het kind en wat er juist gebeurd is.
+            {site.email}
+            <Mail className="size-4" aria-hidden="true" />
+          </a>
+          . Vermeld de naam van je kind en wat er gebeurd is.
         </li>
       </ol>
 
       <h2>Wat is verzekerd?</h2>
-
-      <h3>Ongevallen</h3>
-
+      <h3>Medische kosten na een ongeval</h3>
       <p>
-        Medische kosten die ontstaan door een ongeval tijdens, op weg van, of op
-        weg naar de Chiro-activiteiten worden terugbetaald door de verzekering
-        van Chirojeugd Vlaanderen.
+        De verzekering betaalt de medische kosten terug die het ziekenfonds niet
+        terugbetaalt.
       </p>
-
+      <h3>Schade aan anderen</h3>
       <p>
-        Opgelet: de verzekering dekt enkel de kosten die niet door de ziekenkas
-        worden terugbetaald.
-      </p>
-
-      <h3>Burgerlijke aansprakelijkheid</h3>
-
-      <p>
-        Schade die een kind aan anderen toebrengt tijdens de Chiro-activiteiten
-        (zoals het intrappen van een ruit) is verzekerd via uw eigen familiale
-        verzekering. Als u geen familiale verzekering hebt, dan neemt de
-        verzekering van Chirojeugd Vlaanderen dit over. Hierbij geldt wel (net
-        zoals bij een normale familiale verzekering) een eigen bijdrage van
-        307,17 euro die u zelf moet betalen.
+        Breekt je kind tijdens de Chiro bijvoorbeeld een ruit, dan loopt dat via
+        je eigen familiale verzekering. Heb je er geen, dan komt de verzekering
+        van Chirojeugd Vlaanderen tussen. Net zoals bij een familiale betaal je
+        dan zelf een franchise van €307,17.
       </p>
 
       <h2>Wat is niet verzekerd?</h2>
-
-      <h3>Materiële schade</h3>
-
       <p>
-        Persoonlijke bezittingen zoals een fiets, gsm of kledij zijn niet
-        verzekerd door de Chiropolis. Ook schade aan auto&apos;s of andere
-        voertuigen valt niet onder de verzekering. Maar als de schade
-        veroorzaakt werd door een aanwijsbare fout van iemand anders, dan kan de
-        schade wel verhaald worden op de familiale verzekering van die persoon.
-        Als die persoon geen familiale verzekering heeft, dan komt de
+        Persoonlijke spullen zoals een fiets, gsm of kledij, en schade aan
+        auto&apos;s of andere voertuigen. Heeft iemand anders de schade
+        aantoonbaar veroorzaakt, dan kan je die verhalen op de familiale
+        verzekering van die persoon. Heeft die er geen, dan komt de
         Chiroverzekering tussen.
       </p>
 
-      <h2>Meer informatie</h2>
-
-      <p>
-        Chirojeugd Vlaanderen heeft een hele hoop goede en duidelijke informatie
-        over hun verzekeringspolis op hun website staan:
-      </p>
-
+      <h2>Meer weten?</h2>
+      <p>Chirojeugd Vlaanderen legt alles uit op hun website:</p>
       <ul>
-        <li>
-          <a
-            href="https://chiro.be/verzekeringen"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link text-base md:text-lg"
-          >
-            Alles over de Chiroverzekering
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://chiro.be/weet-je-het-verzekeringen"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link text-base md:text-lg"
-          >
-            Wat is verzekerd?
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://chiro.be/faq-verzekeringen"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link text-base md:text-lg"
-          >
-            Veelgestelde vragen over de verzekering
-          </a>
-        </li>
+        {[
+          {
+            label: "Alles over de Chiroverzekering",
+            href: "https://chiro.be/verzekeringen",
+          },
+          {
+            label: "Weet je het? Verzekeringen",
+            href: "https://chiro.be/weet-je-het-verzekeringen",
+          },
+          {
+            label: "Veelgestelde vragen",
+            href: "https://chiro.be/faq-verzekeringen",
+          },
+        ].map((link) => (
+          <li key={link.href}>
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
-    </BlogText>
+      <p>
+        Nog vragen? Spreek de leiding aan of mail naar{" "}
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </Prose>
   );
 }

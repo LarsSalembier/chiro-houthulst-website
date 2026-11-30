@@ -4,3 +4,37 @@
 
 /* UploadThing button styles (TW4: no withUt helper) */
 @source "../../node_modules/@uploadthing/react/dist";
+
+/*
+ * Brand: taken from our own photos — bordeaux Chiro-truien, khaki/zand,
+ * warm paper. Display type is Bricolage Grotesque, body is Inter.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --color-paper: #f8f4ec;
+  --color-paper-deep: #efe6d6;
+  --color-sand: #dcc9a6;
+  --color-ink: #1f1b18;
+  --color-ink-soft: #5c544c;
+  --color-bordeaux: #7a1e3a;
+  --color-bordeaux-deep: #5a142a;
+  --color-bordeaux-soft: #f3e2e6;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-bordeaux text-paper;
+  }
+}

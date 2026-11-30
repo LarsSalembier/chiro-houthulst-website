@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import BlogText from "~/components/ui/blog-text";
+import { Prose } from "~/components/site/prose";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CookiePolicy() {
   return (
-    <BlogText className="mx-auto pt-16">
+    <Prose>
       <h1>Cookie Policy</h1>
       <p>Laatst bijgewerkt op 21 maart 2025</p>
       <p>
@@ -71,6 +71,6 @@ export default function CookiePolicy() {
         Heeft u vragen over ons gebruik van cookies? Neem dan contact met ons op
         via de contactgegevens onderaan deze pagina.
       </p>
-    </BlogText>
+    </Prose>
   );
 }

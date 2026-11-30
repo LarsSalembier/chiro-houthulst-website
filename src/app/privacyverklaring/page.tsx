@@ -1,6 +1,6 @@
 import { type Metadata } from "next";
 import Address from "~/components/ui/address";
-import BlogText from "~/components/ui/blog-text";
+import { Prose } from "~/components/site/prose";
 import EmailAddress from "~/components/ui/email-address";
 import PhoneNumber from "~/components/ui/phone-number";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Privacyverklaring() {
   return (
-    <BlogText className="mx-auto pt-16">
+    <Prose>
       <h1>Privacyverklaring</h1>
       <p>Laatst bijgewerkt op 21 maart 2025</p>
       <p>
@@ -244,6 +244,6 @@ export default function Privacyverklaring() {
         we uiteraard de nodige afspraken om de beveiliging van uw
         persoonsgegevens te waarborgen.
       </p>
-    </BlogText>
+    </Prose>
   );
 }

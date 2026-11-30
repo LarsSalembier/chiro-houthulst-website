@@ -1,22 +1,33 @@
 import { type Metadata } from "next";
-import BlogText from "~/components/ui/blog-text";
-import SplitSection from "~/components/ui/split-section";
+import Image from "next/image";
+import { Phone, Tent } from "lucide-react";
+import { Container } from "~/components/site/container";
+import { photos, site } from "~/content/site";
 import {
   getAllMainLeaders,
   getAllTentRentals,
   getAllTentRentalTerms,
 } from "./actions";
-import PhoneNumber from "~/components/ui/phone-number";
-import Image from "next/image";
 
 export const metadata: Metadata = {
-  title: "Tentenverhuur",
+  title: "Tenten huren",
   description:
-    "Huur een tent bij Chiro Sint-Jan Houthulst. Bekijk ons aanbod en contacteer de hoofdleiding voor meer informatie.",
+    "Huur een tent van Chiro Sint-Jan Houthulst voor je feest, kamp of evenement.",
 };
 
+const priceFormat = new Intl.NumberFormat("nl-BE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
 export default async function Tentverhuur() {
-  const [mainLeaders, tentRentals, tentRentalTerms] = await Promise.all([
+  const [mainLeaders, tents, terms] = await Promise.all([
     getAllMainLeaders(),
     getAllTentRentals(),
     getAllTentRentalTerms(),
@@ -24,97 +35,136 @@ export default async function Tentverhuur() {
 
   return (
     <>
-      <BlogText className="pt-16" maxWidth={false}>
-        <h1>Tentenverhuur</h1>
-        <p>
-          Chiro Sint-Jan Houthulst verhuurt verschillende soorten tenten voor uw
-          evenementen, kampen of andere activiteiten. Onze tenten zijn van goede
-          kwaliteit en worden regelmatig onderhouden.
-        </p>
-      </BlogText>
-
-      {tentRentals.length > 0 ? (
-        tentRentals.map((tent) => (
-          <SplitSection key={tent.id}>
-            <div className="flex w-[400px] items-center justify-center xl:w-[500px]">
-              {tent.imageUrl ? (
-                <div className="h-[300px] w-[400px] overflow-hidden rounded-lg shadow-lg">
-                  <Image
-                    src={tent.imageUrl}
-                    alt={tent.name}
-                    width={400}
-                    height={300}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-[300px] w-[400px] flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50">
-                  <div className="mb-2 text-4xl text-gray-400">🏕️</div>
-                  <p className="text-sm font-medium text-gray-500">
-                    Foto volgt binnenkort
-                  </p>
-                </div>
-              )}
-            </div>
-            <BlogText maxWidth={false}>
-              <h2>{tent.name}</h2>
-              {tent.description && <p>{tent.description}</p>}
-              <p className="text-accent text-lg font-bold">
-                €{tent.price.toFixed(2)}
-              </p>
-            </BlogText>
-          </SplitSection>
-        ))
-      ) : (
-        <BlogText className="mx-auto" maxWidth={false}>
-          <p className="text-gray-600">
-            Momenteel zijn er geen tenten beschikbaar voor verhuur. Neem contact
-            op met de hoofdleiding voor meer informatie.
-          </p>
-        </BlogText>
-      )}
-
-      <BlogText className="mx-auto" maxWidth={false}>
-        <h2>Contact</h2>
-        <p>
-          Voor meer informatie over onze tentverhuur of om een tent te
-          reserveren, kunt u contact opnemen met de hoofdleiding:
-        </p>
-
-        {mainLeaders.length > 0 ? (
-          <div className="mt-4 space-y-2">
-            {mainLeaders.map((leader) => (
-              <div key={leader.id} className="flex items-center gap-2">
-                <span className="font-medium">{leader.name}:</span>
-                <PhoneNumber number={leader.phone} />
-              </div>
-            ))}
+      <section>
+        <Container className="grid items-center gap-12 pt-10 pb-16 sm:pt-16 lg:grid-cols-2 lg:gap-20 lg:pb-24">
+          <div>
+            <h1 className="font-display text-5xl leading-[1] font-extrabold tracking-tight sm:text-6xl">
+              Tenten huren
+            </h1>
+            <p className="text-ink-soft mt-6 max-w-md text-lg leading-relaxed">
+              Een feest, kamp of evenement? We verhuren onze tenten ook aan
+              verenigingen en particulieren. Bel de hoofdleiding om te
+              reserveren of om te vragen of een tent vrij is.
+            </p>
           </div>
-        ) : (
-          <p className="text-gray-600">
-            Contactgegevens van de hoofdleiding zijn momenteel niet beschikbaar.
-          </p>
-        )}
+          <Image
+            src={photos.tent.src}
+            alt={photos.tent.alt}
+            width={photos.tent.width}
+            height={photos.tent.height}
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+          />
+        </Container>
+      </section>
 
-        <h2>Algemene voorwaarden</h2>
+      <section aria-labelledby="aanbod" className="bg-paper-deep py-20">
+        <Container>
+          <h2
+            id="aanbod"
+            className="font-display mb-10 text-4xl font-bold tracking-tight"
+          >
+            Aanbod
+          </h2>
+          {tents.length > 0 ? (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {tents.map((tent) => (
+                <li
+                  key={tent.id}
+                  className="border-ink/10 flex flex-col overflow-hidden rounded-3xl border bg-white/70"
+                >
+                  {tent.imageUrl ? (
+                    <div className="relative aspect-[4/3]">
+                      <Image
+                        src={tent.imageUrl}
+                        alt={tent.name}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="bg-sand/40 text-ink-soft grid aspect-[4/3] place-items-center">
+                      <Tent className="size-12" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="font-display text-xl font-semibold">
+                      {tent.name}
+                    </h3>
+                    {tent.description && (
+                      <p className="text-ink-soft mt-2 leading-relaxed">
+                        {tent.description}
+                      </p>
+                    )}
+                    <p className="text-bordeaux mt-auto pt-4 text-lg font-bold">
+                      {priceFormat.format(tent.price)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-ink-soft max-w-xl text-lg">
+              Het aanbod staat nog niet online. Bel de hoofdleiding om te horen
+              welke tenten er zijn en wat ze kosten.
+            </p>
+          )}
+        </Container>
+      </section>
 
-        {tentRentalTerms.length > 0 ? (
-          <ul>
-            {tentRentalTerms.map((term) => (
-              <li key={term.id}>{term.text}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-gray-600">
-            Algemene voorwaarden zijn momenteel niet beschikbaar.
-          </p>
-        )}
+      <section className="py-20">
+        <Container className="grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="font-display text-4xl font-bold tracking-tight">
+              Reserveren
+            </h2>
+            <p className="text-ink-soft mt-4 text-lg">
+              Bel of stuur een bericht naar de hoofdleiding, of mail naar{" "}
+              <a
+                href={`mailto:${site.email}`}
+                className="text-bordeaux font-semibold hover:underline"
+              >
+                {site.email}
+              </a>
+              .
+            </p>
+            {mainLeaders.length > 0 && (
+              <ul className="divide-ink/10 border-ink/10 mt-6 divide-y rounded-3xl border bg-white/70 px-6">
+                {mainLeaders.map((leader) => (
+                  <li
+                    key={leader.id}
+                    className="flex items-center justify-between gap-4 py-4"
+                  >
+                    <span className="font-medium">{leader.name}</span>
+                    <a
+                      href={telHref(leader.phone)}
+                      className="text-bordeaux inline-flex items-center gap-2 font-semibold whitespace-nowrap hover:underline"
+                    >
+                      <Phone className="size-4" aria-hidden="true" />
+                      {leader.phone}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
-        <p className="mt-4 text-sm text-gray-600">
-          Voor specifieke vragen over beschikbaarheid of speciale voorwaarden,
-          neem contact op met de hoofdleiding.
-        </p>
-      </BlogText>
+          {terms.length > 0 && (
+            <div>
+              <h2 className="font-display text-4xl font-bold tracking-tight">
+                Voorwaarden
+              </h2>
+              <ol className="text-ink-soft marker:text-bordeaux mt-6 list-decimal space-y-3 pl-5 text-lg leading-relaxed marker:font-semibold">
+                {terms.map((term) => (
+                  <li key={term.id}>{term.text}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </Container>
+      </section>
     </>
   );
 }

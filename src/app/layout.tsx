@@ -1,11 +1,27 @@
 import "~/styles/globals.css";
-import Navbar from "./navbar";
-import DotPattern from "~/components/ui/dot-pattern";
-import { Providers } from "./providers";
 import { type Metadata } from "next";
-import { FooterWrapper } from "./footer-wrapper";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Providers } from "./providers";
+import { SiteHeader } from "~/components/site/site-header";
+import { SiteFooter } from "~/components/site/site-footer";
+import { photos } from "~/content/site";
 import { env } from "~/env";
 import { SITE_URL } from "~/lib/site";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const description =
+  "Chiro Sint-Jan Houthulst: elke zondag van 14u tot 17u spelen voor jongens en meisjes van 6 tot 18 jaar.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,8 +29,7 @@ export const metadata: Metadata = {
     default: "Chiro Sint-Jan Houthulst",
     template: "%s | Chiro Houthulst",
   },
-  description:
-    "De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar in Houthulst. Elke zondag van 14u tot 17u is er Chiro.",
+  description,
   keywords: [
     "Chiro",
     "Houthulst",
@@ -41,25 +56,21 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Chiro Houthulst",
     title: "Chiro Houthulst",
-    description:
-      "De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar in Houthulst.",
+    description,
     images: [
       {
-        url: "https://utfs.io/f/9igZHUjyeBOxaBH6J4oXDhskiH8OxmF37l2ceQIw5LuRqYWZ",
-        width: 500,
-        height: 250,
-        alt: "De openingsformatie bij Chiro Houthulst",
+        url: photos.leiding.src,
+        width: photos.leiding.width,
+        height: photos.leiding.height,
+        alt: photos.leiding.alt,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Chiro Houthulst",
-    description:
-      "De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar in Houthulst.",
-    images: [
-      "https://utfs.io/f/9igZHUjyeBOxaBH6J4oXDhskiH8OxmF37l2ceQIw5LuRqYWZ",
-    ],
+    description,
+    images: [photos.leiding.src],
   },
   robots: {
     index: true,
@@ -83,16 +94,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="nl" className="light">
+    <html
+      lang="nl-BE"
+      className={`light ${inter.variable} ${bricolage.variable}`}
+    >
       <body>
         <Providers>
-          <div className="min-h-screen w-full">
-            <Navbar />
-            <DotPattern className="[mask-image:radial-gradient(50vw_circle_at_center,white,transparent)]" />
-            <main className="container mx-auto min-h-svh w-full px-4 pt-12 pb-8 sm:pb-8 md:px-16 md:pt-16 lg:pt-0 xl:px-32">
-              {children}
-            </main>
-            <FooterWrapper />
+          <div className="flex min-h-svh flex-col">
+            <SiteHeader />
+            <main className="flex-1">{children}</main>
+            <SiteFooter />
           </div>
         </Providers>
       </body>
