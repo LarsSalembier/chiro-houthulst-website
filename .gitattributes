@@ -1,0 +1,14 @@
+# Normalize line endings; the repo is LF everywhere.
+* text=auto eol=lf
+
+# Generated files: collapse in diffs and exclude from language stats.
+pnpm-lock.yaml linguist-generated=true -diff
+drizzle/meta/*.json linguist-generated=true
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary

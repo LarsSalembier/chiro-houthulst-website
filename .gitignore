@@ -1,54 +1,38 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 /node_modules
-/.pnp
-.pnp.js
+/.pnpm-store
 
-# testing
-/coverage
-
-# database
-/prisma/db.sqlite
-/prisma/db.sqlite-journal
-db.sqlite
-
-# next.js
+# Next.js / build output
 /.next/
 /out/
-next-env.d.ts
-
-# production
 /build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# local env files
-# do not commit any .env files to git, except for the .env.example file. https://create.t3.gg/en/usage/env-variables#using-environment-variables
-.env
-.env*.local
-
-# vercel
-.vercel
-
-# typescript
+next-env.d.ts
 *.tsbuildinfo
 
-# idea files
-.idea
-# clerk configuration (can include secrets)
-/.clerk/
-.clerk/
-
-# playwright
+# Testing
+/coverage
 /test-results/
 /playwright-report/
+/blob-report/
 /playwright/.cache/
+
+# Environment (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Platform / tooling state
+.vercel
+.clerk/
+.claude/settings.local.json
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.pem

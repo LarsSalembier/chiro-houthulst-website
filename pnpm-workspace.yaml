@@ -1,15 +1,13 @@
+# pnpm settings (pnpm 12 reads these here, not from .npmrc).
+
 overrides:
-  effect: 3.22.1
-  '@effect/platform': 0.97.1
+  # UploadThing is built on effect 3; keep these on the 3.x line.
+  effect: 3.22.5
+  "@effect/platform": 0.97.2
+  # Security: dev-only transitive deps (drizzle-kit, @tailwindcss/typography).
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
+  postcss-selector-parser: ^6.1.5
+
 allowBuilds:
   esbuild: true
   msgpackr-extract: true
-minimumReleaseAgeExclude:
-  - '@clerk/backend@3.33.1'
-  - '@clerk/localizations@4.28.0'
-  - '@clerk/nextjs@7.10.10'
-  - '@clerk/react@6.19.7'
-  - '@clerk/shared@4.50.0'
-  - '@types/node@26.6.10'
-  - '@types/react@19.3.3'
-  - lucide-react@1.80.0

@@ -14,7 +14,7 @@
 [![Auth](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
 [![Uploads](https://img.shields.io/badge/Uploads-UploadThing-E11D48)](https://uploadthing.com/)
 [![Package Manager](https://img.shields.io/badge/Package_Manager-pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
-[![Runtime](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Runtime](https://img.shields.io/badge/Node.js-26-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Tooling](https://img.shields.io/badge/Tooling-mise-yellow)](https://mise.jdx.dev/)
 [![Deploy](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
 
@@ -24,12 +24,12 @@ Official website and authenticated **beheer** area for **Chiro Sint-Jan Houthuls
 
 This repository is **private**.
 
-| | |
-|---|---|
-| **Production** | [https://www.chirohouthulst.be](https://www.chirohouthulst.be) |
-| **Source** | [github.com/LarsSalembier/chiro-houthulst-website](https://github.com/LarsSalembier/chiro-houthulst-website) |
-| **Default branch** | `main` |
-| **Deploy** | Vercel — `main` → Production; PRs → Preview |
+|                    |                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| **Production**     | [https://www.chirohouthulst.be](https://www.chirohouthulst.be)                                               |
+| **Source**         | [github.com/LarsSalembier/chiro-houthulst-website](https://github.com/LarsSalembier/chiro-houthulst-website) |
+| **Default branch** | `main`                                                                                                       |
+| **Deploy**         | Vercel — `main` → Production; PRs → Preview                                                                  |
 
 ### What this repo is
 
@@ -47,30 +47,30 @@ This repository is **private**.
 
 ## Branching
 
-| Branch | Purpose |
-|---|---|
-| `main` | Production. Protected; merge via PR only. |
-| `feature/*` | Short-lived work branches. Open a PR into `main`. |
+| Branch      | Purpose                                             |
+| ----------- | --------------------------------------------------- |
+| `main`      | Production. Merge via PR only (squash).             |
+| `feature/*` | Short-lived work branches (`fix/*`, `chore/*` too). |
 
-Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Production.
+Flow: `feature/*` → PR (CI + Vercel Preview) → squash-merge to `main` → Vercel Production (runs migrations first).
 
 ---
 
 ## Tech stack
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 16 (App Router, webpack build) + React 19 |
-| Language | TypeScript 6 (strict) |
-| UI | HeroUI 3, Tailwind CSS 4, Motion |
-| Auth | Clerk (Development locally / Preview; Production on live site) |
-| Data | PostgreSQL + Drizzle ORM |
-| Forms / validation | TanStack Form + Zod 4 |
-| API | Server Actions |
-| Uploads | UploadThing |
-| Package manager | pnpm `12.23.0` (see `package.json` → `packageManager`) |
-| Tool versions | [mise](https://mise.jdx.dev/) (`mise.toml`) |
-| Agent tooling | Cursor MCP: Clerk + Vercel (`.cursor/mcp.json`, OAuth in Cursor → MCPs) |
+| Layer              | Choice                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Framework          | Next.js 16 (App Router, webpack build) + React 19                                                                              |
+| Language           | TypeScript 6 (strict)                                                                                                          |
+| UI                 | HeroUI 3, Tailwind CSS 4, Motion                                                                                               |
+| Auth               | Clerk (Development locally / Preview; Production on live site)                                                                 |
+| Data               | PostgreSQL + Drizzle ORM                                                                                                       |
+| Forms / validation | TanStack Form + Zod 4                                                                                                          |
+| API                | Server Actions                                                                                                                 |
+| Uploads            | UploadThing                                                                                                                    |
+| Package manager    | pnpm `12.23.0` (see `package.json` → `packageManager`)                                                                         |
+| Tool versions      | [mise](https://mise.jdx.dev/) (`mise.toml`)                                                                                    |
+| Agent tooling      | [`AGENTS.md`](./AGENTS.md) (Claude Code via `CLAUDE.md`, Cursor, Codex); MCP: Clerk + Vercel (`.mcp.json`, `.cursor/mcp.json`) |
 
 ---
 
@@ -78,7 +78,7 @@ Flow: `feature/*` → PR (CI + Vercel Preview) → merge to `main` → Vercel Pr
 
 ### Prerequisites
 
-- [mise](https://mise.jdx.dev/) (pins **Node 24** + **pnpm 12**)
+- [mise](https://mise.jdx.dev/) (pins **Node 26** + **pnpm 12**; `.node-version` also works with nvm/fnm)
 - Docker (local Postgres via Compose)
 - Clerk **Development** keys
 - UploadThing token (only needed when testing uploads)
@@ -100,15 +100,15 @@ If port `5432` is already taken on your machine, change the host port in `docker
 
 ### Daily commands
 
-| Task | Command |
-|---|---|
-| Dev server | `mise run dev` or `pnpm dev` |
-| Lint + typecheck | `mise run check` or `pnpm check` |
-| Production build | `mise run build` or `pnpm build` |
-| Start / stop Postgres | `mise run db:up` / `mise run db:down` |
-| Apply migrations | `mise run db:migrate` or `pnpm db:migrate` |
-| Drizzle Studio | `mise run db:studio` or `pnpm db:studio` |
-| Format | `pnpm format:write` |
+| Task                     | Command                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| Dev server               | `mise run dev` or `pnpm dev`                                                      |
+| Lint + typecheck         | `mise run check` or `pnpm check`                                                  |
+| Production build         | `mise run build` or `pnpm build`                                                  |
+| Start / stop Postgres    | `mise run db:up` / `mise run db:down`                                             |
+| Apply migrations         | `mise run db:migrate` or `pnpm db:migrate`                                        |
+| Drizzle Studio           | `mise run db:studio` or `pnpm db:studio`                                          |
+| Format                   | `pnpm format:write`                                                               |
 | Smoke tests (Playwright) | `pnpm test:e2e` (needs Postgres; builds + serves, or reuses a running `pnpm dev`) |
 
 First time running the smoke tests: `pnpm exec playwright install chromium`.
@@ -116,7 +116,7 @@ First time running the smoke tests: `pnpm exec playwright install chromium`.
 Before opening a PR:
 
 ```bash
-pnpm check && pnpm format:check
+pnpm check   # lint + typecheck + Prettier, same as CI
 ```
 
 CI runs lint, typecheck, Prettier, and the smoke tests (`e2e/`). The smoke-test job needs the repo variable `CLERK_PUBLISHABLE_KEY_DEV` and repo secret `CLERK_SECRET_KEY_DEV` (Clerk **Development** keys). Dependency updates arrive weekly via Renovate (`renovate.json`).
@@ -127,13 +127,13 @@ CI runs lint, typecheck, Prettier, and the smoke tests (`e2e/`). The smoke-test 
 
 Copy [`.env.example`](./.env.example) → `.env`. Never commit `.env`.
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `POSTGRES_URL` | yes | PostgreSQL connection string (Drizzle) |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk publishable key |
-| `CLERK_SECRET_KEY` | yes | Clerk secret key |
-| `UPLOADTHING_TOKEN` | yes | UploadThing app token (`/api/uploadthing` must stay publicly reachable; auth is in the file-route middleware) |
-| `GOOGLE_SITE_VERIFICATION` | no | Google Search Console HTML-tag content |
+| Variable                            | Required | Purpose                                                                                                       |
+| ----------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_URL`                      | yes      | PostgreSQL connection string (Drizzle)                                                                        |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes      | Clerk publishable key                                                                                         |
+| `CLERK_SECRET_KEY`                  | yes      | Clerk secret key                                                                                              |
+| `UPLOADTHING_TOKEN`                 | yes      | UploadThing app token (`/api/uploadthing` must stay publicly reachable; auth is in the file-route middleware) |
+| `GOOGLE_SITE_VERIFICATION`          | no       | Google Search Console HTML-tag content                                                                        |
 
 Validation lives in [`src/env.js`](./src/env.js) (`@t3-oss/env-nextjs`). Skip it with `SKIP_ENV_VALIDATION=1` (CI / Docker builds).
 
@@ -141,11 +141,11 @@ Domains: `chirohouthulst.be` → 308 redirect to `www.chirohouthulst.be` (Vercel
 
 ### Clerk: Development vs Production
 
-| Where | Clerk instance | Keys |
-|---|---|---|
-| Local `.env` | Development | `pk_test_…` / `sk_test_…` |
-| Vercel **Preview** | Development | `pk_test_…` / `sk_test_…` |
-| Vercel **Production** | Production | `pk_live_…` / `sk_live_…` |
+| Where                 | Clerk instance | Keys                      |
+| --------------------- | -------------- | ------------------------- |
+| Local `.env`          | Development    | `pk_test_…` / `sk_test_…` |
+| Vercel **Preview**    | Development    | `pk_test_…` / `sk_test_…` |
+| Vercel **Production** | Production     | `pk_live_…` / `sk_live_…` |
 
 Allowed origins:
 
@@ -154,13 +154,13 @@ Allowed origins:
 
 Auth routes and redirects are set in code (`ClerkProvider` in `src/app/providers.tsx` and `clerkMiddleware` in `src/proxy.ts`), not env vars:
 
-| Flow | Destination |
-|---|---|
-| Sign-in / sign-up (no return URL) | `/beheer` |
+| Flow                                   | Destination                        |
+| -------------------------------------- | ---------------------------------- |
+| Sign-in / sign-up (no return URL)      | `/beheer`                          |
 | Sign-in after hitting a protected page | back to that page (`redirect_url`) |
-| Signed in, no `leiding`/`admin` role | `/unauthorized` |
-| Sign-out | `/` |
-| Legacy `/leidingsportaal/*` | permanent redirect → `/beheer` |
+| Signed in, no `leiding`/`admin` role   | `/unauthorized`                    |
+| Sign-out                               | `/`                                |
+| Legacy `/leidingsportaal/*`            | permanent redirect → `/beheer`     |
 
 Do **not** set `NEXT_PUBLIC_CLERK_*_FORCE_REDIRECT_URL` — that breaks return-to-page after login.
 
@@ -196,17 +196,19 @@ postgresql://postgres:password@localhost:5432/chiro-houthulst-website
 
 ## Available scripts
 
-| Script | Description |
-|---|---|
-| `pnpm dev` | Next.js dev server (Turbopack) |
-| `pnpm build` | Production build |
-| `pnpm start` | Start production server |
-| `pnpm preview` | Build + start |
-| `pnpm lint` / `pnpm lint:fix` | ESLint |
-| `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm check` | `lint` + `typecheck` (CI) |
-| `pnpm format:write` / `pnpm format:check` | Prettier |
-| `pnpm db:generate` / `db:migrate` / `db:push` / `db:studio` | Drizzle |
+| Script                                                      | Description                    |
+| ----------------------------------------------------------- | ------------------------------ |
+| `pnpm dev`                                                  | Next.js dev server             |
+| `pnpm build`                                                | Production build               |
+| `pnpm start`                                                | Start production server        |
+| `pnpm preview`                                              | Build + start                  |
+| `pnpm lint` / `pnpm lint:fix`                               | ESLint                         |
+| `pnpm typecheck`                                            | `tsc --noEmit`                 |
+| `pnpm check`                                                | lint + typecheck + format (CI) |
+| `pnpm format:write` / `pnpm format:check`                   | Prettier                       |
+| `pnpm db:generate` / `db:migrate` / `db:push` / `db:studio` | Drizzle                        |
+| `pnpm db:migrate:deploy`                                    | Production deploy migrations   |
+| `pnpm test:e2e`                                             | Playwright smoke tests         |
 
 ---
 
@@ -222,9 +224,11 @@ src/
 ├── features/            # Feature modules (home, calendar)
 ├── server/db/           # Drizzle client + schema
 ├── lib/                 # Auth helpers, site constants
-├── middleware.ts        # Clerk middleware
+├── proxy.ts             # Clerk middleware (Next 16 proxy)
 └── env.js               # Typed env validation
 drizzle/                 # SQL migrations + meta
+e2e/                     # Playwright smoke tests
+scripts/                 # Deploy-time scripts (migrations)
 ```
 
 ---
@@ -238,13 +242,11 @@ drizzle/                 # SQL migrations + meta
 
 ### Vercel env checklist
 
-| Variable | Production | Preview |
-|---|---|---|
-| `POSTGRES_URL` | Hosted production DB | Non-prod / shared preview DB |
-| Clerk keys | **Production** (`pk_live_` / `sk_live_`) | **Development** (`pk_test_` / `sk_test_`) |
-| Clerk path URLs | `/sign-in`, `/sign-up` | same |
-| Clerk fallback redirects | `/beheer` (no `FORCE_*`) | same |
-| `UPLOADTHING_TOKEN` | Production app | Dev / preview app |
+| Variable            | Production                               | Preview                                    |
+| ------------------- | ---------------------------------------- | ------------------------------------------ |
+| `POSTGRES_URL`      | Hosted production DB                     | **Same DB as production** (see Migrations) |
+| Clerk keys          | **Production** (`pk_live_` / `sk_live_`) | **Development** (`pk_test_` / `sk_test_`)  |
+| `UPLOADTHING_TOKEN` | Production app                           | Dev / preview app                          |
 
 CLI (optional):
 
@@ -253,10 +255,24 @@ npx vercel login
 npx vercel link   # once per clone; .vercel/ is gitignored
 ```
 
-CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) runs `pnpm check` on pushes and PRs to `main`.
+Clerk sign-in/sign-up routes and redirects are configured in code, not in Vercel.
+
+---
+
+## Repository setup
+
+| Area              | Setup                                                                                                                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI                | [`.github/workflows/ci.yml`](./.github/workflows/ci.yml): lint, typecheck, Prettier, Playwright smoke tests. Actions pinned to commit SHAs; shared setup in [`.github/actions/setup`](./.github/actions/setup/action.yml). |
+| Dependencies      | [Renovate](./renovate.json): weekly grouped PR, non-major updates auto-merge when CI is green. Dependabot alerts on. Overrides in `pnpm-workspace.yaml`.                                                                   |
+| Issues / PRs      | Issue forms and PR template in [`.github/`](./.github/); labels `type: *`, `area: *`, `dependencies`.                                                                                                                      |
+| Merging           | Squash only; PR title becomes the commit message. Branches are deleted after merge.                                                                                                                                        |
+| Branch protection | Not available on the free plan for private repos: CI is not enforced, so don't merge red PRs.                                                                                                                              |
+| Editors           | `.editorconfig`, `.vscode/` (format on save, ESLint fix, recommended extensions).                                                                                                                                          |
+| Security          | [`SECURITY.md`](./SECURITY.md); secrets only in `.env`, Vercel and GitHub Actions.                                                                                                                                         |
 
 ---
 
 ## License
 
-Private. All rights reserved — Chiro Sint-Jan Houthulst.
+Private (`UNLICENSED`). All rights reserved, Chiro Sint-Jan Houthulst.

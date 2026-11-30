@@ -1,0 +1,50 @@
+# AGENTS.md
+
+Guidance for coding agents (Claude Code, Cursor, Codex, …) working in this repo. Human docs live in [README.md](./README.md).
+
+## Project
+
+Next.js 16 (App Router) site for Chiro Sint-Jan Houthulst: public pages plus an authenticated `/beheer` area. Postgres via Drizzle, auth via Clerk, uploads via UploadThing, UI with HeroUI 3 + Tailwind 4. Deployed on Vercel.
+
+User-facing copy is **Dutch (Flemish)**. Code, comments, commits and PRs are English.
+
+## Commands
+
+```bash
+pnpm dev            # dev server
+pnpm check          # lint + typecheck + Prettier: run before every commit
+pnpm lint:fix       # ESLint autofix
+pnpm format:write   # Prettier
+pnpm build          # production build (needs Postgres: some pages prerender from the DB)
+pnpm test:e2e       # Playwright smoke tests (e2e/)
+pnpm db:generate    # create a migration after editing src/server/db/schema.ts
+pnpm db:migrate     # apply migrations locally
+```
+
+Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:up`.
+
+## Layout
+
+- `src/app/`: routes. Server actions live next to their route in `actions.ts`.
+- `src/app/beheer/`: authenticated admin area; `layout.tsx` gates access.
+- `src/features/`: feature-specific components (home, calendar).
+- `src/components/`: shared UI (`ui/`, `icons/`, `buttons/`).
+- `src/server/db/`: Drizzle schema and client (`server-only`).
+- `src/lib/`: auth helpers, site constants, utilities (`cn`).
+- `drizzle/`: generated SQL migrations and snapshots.
+- `e2e/`: Playwright smoke tests.
+
+## Rules
+
+- **Auth:** every server action that reads or writes beheer data starts with `requireBeheerAccess()` or `requireAdminAuth()` from `~/lib/auth`. Never rely on the UI or the proxy alone.
+- **Env:** add new variables to `src/env.js` (validated) and `.env.example`. Import `env` from `~/env`; don't read `process.env` directly.
+- **Database:** change `schema.ts`, then `pnpm db:generate`. Never hand-write a migration without its snapshot. Production deploys apply migrations automatically, and preview deployments share the production database, so migrations must be backwards compatible (expand, deploy, then contract).
+- **Drizzle:** `delete` and `update` must have a `where` (enforced by ESLint).
+- **Imports:** use the `~/` alias for `src/`; use `import type` for type-only imports.
+- **Styling:** Tailwind classes, merged with `cn()` from `~/lib/cn`. Prefer HeroUI components over hand-rolled ones.
+- **Dependencies:** pnpm only. Renovate manages updates; overrides live in `pnpm-workspace.yaml`.
+
+## Git
+
+- Branch from `main` as `feature/*`, `fix/*` or `chore/*`; open a PR. CI must be green.
+- PRs are squash-merged, so the PR title becomes the commit message: write it as a short imperative sentence.

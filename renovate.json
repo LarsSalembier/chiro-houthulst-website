@@ -1,16 +1,28 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":dependencyDashboard"],
+  "extends": [
+    "config:best-practices",
+    ":dependencyDashboard",
+    ":semanticCommitsDisabled"
+  ],
   "timezone": "Europe/Brussels",
   "schedule": ["before 7am on monday"],
   "minimumReleaseAge": "3 days",
   "rangeStrategy": "bump",
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 7am on the first day of the month"]
+  },
   "packageRules": [
     {
-      "description": "Batch all non-major npm updates into one weekly PR",
+      "description": "One weekly PR for all non-major npm updates; merged automatically once CI passes",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "non-major dependencies"
+      "groupName": "non-major dependencies",
+      "automerge": true,
+      "platformAutomerge": false
     },
     {
       "description": "Keep Next.js and its ESLint config in lockstep",
@@ -18,9 +30,42 @@
       "groupName": "next"
     },
     {
-      "description": "Batch GitHub Actions updates",
+      "description": "Node.js: .node-version, mise.toml, engines and @types/node move together",
+      "matchPackageNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "node"
+    },
+    {
+      "description": "Batch GitHub Actions updates (pinned to digests)",
       "matchManagers": ["github-actions"],
-      "groupName": "github actions"
+      "groupName": "github actions",
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "description": "typescript-eslint does not support TypeScript 7 yet",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "UploadThing is built on effect 3: stay on 3.x",
+      "matchPackageNames": ["effect"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "@effect/platform 0.x minors are breaking and must match UploadThing's effect version",
+      "matchPackageNames": ["@effect/platform"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "description": "Local/CI Postgres major must match production; bump manually",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
