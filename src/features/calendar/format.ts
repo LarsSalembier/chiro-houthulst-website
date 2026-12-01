@@ -18,6 +18,17 @@ const dayMonthYear = new Intl.DateTimeFormat("nl-BE", {
   year: "numeric",
   timeZone: TIME_ZONE,
 });
+const weekdayDay = new Intl.DateTimeFormat("nl-BE", {
+  weekday: "long",
+  day: "numeric",
+  timeZone: TIME_ZONE,
+});
+const dayKeyFormat = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: TIME_ZONE,
+});
 const shortDay = new Intl.DateTimeFormat("nl-BE", {
   day: "numeric",
   timeZone: TIME_ZONE,
@@ -36,6 +47,22 @@ const euro = new Intl.NumberFormat("nl-BE", {
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
+/**
+ * Server (Node) and browser ship different ICU data, which can differ in
+ * spacing. Normalise so server-rendered and hydrated text always match.
+ */
+const normalizeSpaces = (text: string) => text.replace(/[\u00a0\u202f]/g, " ");
+
+/** "2026-12-12" for the Brussels calendar day of a date. */
+export function brusselsDay(date: Date) {
+  return dayKeyFormat.format(date);
+}
+
+/** True when an event's last day is before today (Brussels). */
+export function isPastEvent(start: Date, end: Date | null) {
+  return brusselsDay(end ?? start) < brusselsDay(new Date());
+}
+
 /** "Zaterdag 12 december", or "Vrijdag 8 – zondag 10 januari" for multi-day. */
 export function formatEventDate(
   start: Date,
@@ -43,9 +70,14 @@ export function formatEventDate(
   { withYear = false } = {},
 ) {
   const format = withYear ? dayMonthYear : dayMonth;
-  return capitalize(
-    end ? format.formatRange(start, end) : format.format(start),
-  );
+  if (!end || brusselsDay(end) === brusselsDay(start)) {
+    return normalizeSpaces(capitalize(format.format(start)));
+  }
+  // Built from parts (not formatRange) so every runtime prints the same.
+  const sameMonth =
+    brusselsDay(start).slice(0, 7) === brusselsDay(end).slice(0, 7);
+  const from = sameMonth ? weekdayDay.format(start) : dayMonth.format(start);
+  return normalizeSpaces(capitalize(`${from} – ${format.format(end)}`));
 }
 
 /** Day and short month for the date tile on a card. */
@@ -63,7 +95,7 @@ export function formatLocation(location: string | null) {
 export function formatPrice(price: number | null) {
   if (price === null) return "Prijs volgt";
   if (price === 0) return "Gratis";
-  return euro.format(price);
+  return normalizeSpaces(euro.format(price));
 }
 
 export function formatSignUp(canSignUp: boolean, deadline: Date | null) {

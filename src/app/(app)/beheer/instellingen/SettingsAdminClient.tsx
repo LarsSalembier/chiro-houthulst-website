@@ -1,10 +1,10 @@
 "use client";
 
 import { errorToast } from "~/lib/error-toast";
+import { AdminSectionHeader } from "~/components/admin/admin-header";
 import { useState } from "react";
 import {
   Button,
-  Card,
   Input,
   Label,
   Modal,
@@ -181,108 +181,83 @@ export default function SettingsAdminClient({
         ? "VB bewerken"
         : "Nieuwe VB";
 
-  return (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">Hoofdleiding</h2>
-          {canEdit && (
-            <Button variant="primary" onPress={() => handleNew("mainLeader")}>
-              Nieuwe Hoofdleiding
-            </Button>
-          )}
-        </div>
-
-        {mainLeaders.length === 0 && (
-          <Card>
-            <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
-              <p className="text-gray-600">
-                Er staat nog geen hoofdleiding op de website.
-              </p>
-              {canEdit && (
+  const renderList = (
+    type: "mainLeader" | "vb",
+    people: (MainLeader | VB)[],
+    emptyText: string,
+    addLabel: string,
+  ) =>
+    people.length === 0 ? (
+      <div className="border-ink/10 flex flex-col items-start gap-4 border-y py-8">
+        <p className="text-ink-soft">{emptyText}</p>
+        {canEdit && (
+          <Button variant="primary" onPress={() => handleNew(type)}>
+            {addLabel}
+          </Button>
+        )}
+      </div>
+    ) : (
+      <ul className="divide-ink/10 border-ink/10 divide-y border-y">
+        {people.map((person) => (
+          <li
+            key={person.id}
+            className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-4 sm:grid-cols-[1fr_12rem_auto]"
+          >
+            <span className="font-medium">{person.name}</span>
+            <span className="text-ink-soft col-start-1 tabular-nums sm:col-start-auto">
+              {person.phone}
+            </span>
+            {canEdit && (
+              <span className="col-start-2 row-span-2 row-start-1 self-center sm:col-start-auto sm:row-span-1">
                 <Button
-                  variant="primary"
-                  onPress={() => handleNew("mainLeader")}
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => handleEdit(type, person)}
                 >
-                  Hoofdleiding toevoegen
+                  Bewerken
                 </Button>
-              )}
-            </Card.Content>
-          </Card>
-        )}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {mainLeaders.map((leader) => (
-            <Card key={leader.id} className="p-4">
-              <Card.Header className="pb-2">
-                <h3 className="text-lg font-medium">{leader.name}</h3>
-              </Card.Header>
-              <Card.Content className="pt-0">
-                <p className="mb-3 text-sm text-gray-600">{leader.phone}</p>
-                {canEdit && (
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="tertiary"
-                      onPress={() => handleEdit("mainLeader", leader)}
-                    >
-                      Bewerken
-                    </Button>
-                  </div>
-                )}
-              </Card.Content>
-            </Card>
-          ))}
-        </div>
-      </div>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">Volwassen begeleiders</h2>
-          {canEdit && (
-            <Button variant="primary" onPress={() => handleNew("vb")}>
-              Nieuwe VB
+  return (
+    <div>
+      <AdminSectionHeader
+        title="Hoofdleiding"
+        action={
+          canEdit && (
+            <Button variant="primary" onPress={() => handleNew("mainLeader")}>
+              Hoofdleiding toevoegen
             </Button>
-          )}
-        </div>
+          )
+        }
+      />
+      {renderList(
+        "mainLeader",
+        mainLeaders,
+        "Er staat nog geen hoofdleiding op de website.",
+        "Hoofdleiding toevoegen",
+      )}
 
-        {vbs.length === 0 && (
-          <Card>
-            <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
-              <p className="text-gray-600">
-                Er staat nog geen volwassen begeleider op de website.
-              </p>
-              {canEdit && (
-                <Button variant="primary" onPress={() => handleNew("vb")}>
-                  Volwassen begeleider toevoegen
-                </Button>
-              )}
-            </Card.Content>
-          </Card>
-        )}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {vbs.map((vb) => (
-            <Card key={vb.id} className="p-4">
-              <Card.Header className="pb-2">
-                <h3 className="text-lg font-medium">{vb.name}</h3>
-              </Card.Header>
-              <Card.Content className="pt-0">
-                <p className="mb-3 text-sm text-gray-600">{vb.phone}</p>
-                {canEdit && (
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="tertiary"
-                      onPress={() => handleEdit("vb", vb)}
-                    >
-                      Bewerken
-                    </Button>
-                  </div>
-                )}
-              </Card.Content>
-            </Card>
-          ))}
-        </div>
-      </div>
+      <AdminSectionHeader
+        title="Volwassen begeleiding"
+        action={
+          canEdit && (
+            <Button variant="primary" onPress={() => handleNew("vb")}>
+              Begeleider toevoegen
+            </Button>
+          )
+        }
+      />
+      {renderList(
+        "vb",
+        vbs,
+        "Er staat nog geen volwassen begeleider op de website.",
+        "Begeleider toevoegen",
+      )}
 
       <Modal state={modal}>
         <Modal.Backdrop variant="blur">

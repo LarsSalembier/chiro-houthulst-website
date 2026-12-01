@@ -1,116 +1,71 @@
-import { Tent, Shield, Calendar, Settings } from "lucide-react";
-import BlogText from "~/components/ui/blog-text";
-import LinkButton from "~/components/buttons/link-button";
-import { getLeidingUser, hasAdminRole } from "~/lib/auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminHeader } from "~/components/admin/admin-header";
+import { getLeidingUser, hasAdminRole } from "~/lib/auth";
 
 export default async function Beheer() {
   const session = await getLeidingUser();
   if (!session) redirect("/unauthorized");
   const isAdmin = hasAdminRole(session.user);
 
+  const sections = [
+    {
+      title: "Kalender",
+      href: "/beheer/kalender",
+      body: isAdmin
+        ? "Activiteiten toevoegen, aanpassen of verwijderen."
+        : "De geplande activiteiten bekijken.",
+    },
+    {
+      title: "Tenten",
+      href: "/beheer/tentverhuur",
+      body: isAdmin
+        ? "Tenten, prijzen en huurvoorwaarden bijhouden."
+        : "De tenten en huurvoorwaarden bekijken.",
+    },
+    {
+      title: "Contacten",
+      href: "/beheer/instellingen",
+      body: isAdmin
+        ? "De telefoonnummers van hoofdleiding en volwassen begeleiding op de website."
+        : "De telefoonnummers op de website bekijken.",
+    },
+    ...(isAdmin
+      ? [
+          {
+            title: "Gebruikers",
+            href: "/beheer/users",
+            body: "Leiding toegang geven en beheerders aanduiden.",
+          },
+        ]
+      : []),
+  ];
+
   return (
     <>
-      <BlogText className="pt-16" animate={false}>
-        <div className="mb-12">
-          <h1 className="mb-4 text-4xl font-bold">Beheer</h1>
-          <p className="max-w-2xl text-xl text-gray-600">
-            {isAdmin
-              ? "Beheer kalender, tentverhuur, contacten en gebruikers."
-              : "Bekijk kalender, tentverhuur en contactgegevens (alleen lezen)."}
-          </p>
-        </div>
-      </BlogText>
-
-      <div className="mx-auto max-w-6xl px-4 pb-16">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {isAdmin && (
-            <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
-              <div className="mb-4 flex items-center gap-3">
-                <div className="rounded-lg bg-red-100 p-3">
-                  <Shield className="h-8 w-8 text-red-600" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold">Gebruikersbeheer</h2>
-                  <p className="text-sm text-gray-600">
-                    Beheer gebruikers en rollen
-                  </p>
-                </div>
-              </div>
-              <p className="mb-4 flex-1 text-gray-700">
-                Maak gebruikers leiding (read-only) of administrator.
-              </p>
-              <LinkButton href="/beheer/users" variant="danger">
-                Gebruikersbeheer
-              </LinkButton>
-            </section>
-          )}
-
-          <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="rounded-lg bg-blue-100 p-3">
-                <Calendar className="h-8 w-8 text-blue-600" />
-              </div>
-              <div>
-                <h2 className="text-xl font-semibold">Kalender</h2>
-                <p className="text-sm text-gray-600">
-                  Evenementen en activiteiten
-                </p>
-              </div>
-            </div>
-            <p className="mb-4 flex-1 text-gray-700">
-              {isAdmin
-                ? "Voeg evenementen toe, bewerk of verwijder ze."
-                : "Bekijk de evenementen (wijzigen kan alleen een beheerder)."}
-            </p>
-            <LinkButton href="/beheer/kalender" variant="secondary">
-              Kalender
-            </LinkButton>
-          </section>
-
-          <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="rounded-lg bg-orange-100 p-3">
-                <Tent className="h-8 w-8 text-orange-600" />
-              </div>
-              <div>
-                <h2 className="text-xl font-semibold">Tentverhuur</h2>
-                <p className="text-sm text-gray-600">Tentencatalogus</p>
-              </div>
-            </div>
-            <p className="mb-4 flex-1 text-gray-700">
-              {isAdmin
-                ? "Beheer tenten, prijzen en voorwaarden."
-                : "Bekijk de tentencatalogus (wijzigen kan alleen een beheerder)."}
-            </p>
-            <LinkButton href="/beheer/tentverhuur" variant="secondary">
-              Tentverhuur
-            </LinkButton>
-          </section>
-
-          <section className="border-separator bg-surface flex flex-col rounded-xl border p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="rounded-lg bg-gray-100 p-3">
-                <Settings className="h-8 w-8 text-gray-600" />
-              </div>
-              <div>
-                <h2 className="text-xl font-semibold">Instellingen</h2>
-                <p className="text-sm text-gray-600">
-                  Hoofdleiding en VB&apos;s
-                </p>
-              </div>
-            </div>
-            <p className="mb-4 flex-1 text-gray-700">
-              {isAdmin
-                ? "Beheer contactgegevens van hoofdleiding en VB&apos;s."
-                : "Bekijk contactgegevens (wijzigen kan alleen een beheerder)."}
-            </p>
-            <LinkButton href="/beheer/instellingen" variant="secondary">
-              Instellingen
-            </LinkButton>
-          </section>
-        </div>
-      </div>
+      <AdminHeader
+        title="Overzicht"
+        description={
+          isAdmin
+            ? "Hier hou je de inhoud van de website bij."
+            : "Je kan alles bekijken. Aanpassen kan alleen een beheerder."
+        }
+      />
+      <ul className="divide-ink/10 border-ink/10 divide-y border-y">
+        {sections.map((section) => (
+          <li key={section.href}>
+            <Link
+              href={section.href}
+              className="group grid gap-1 py-6 sm:grid-cols-[12rem_1fr] sm:gap-8"
+            >
+              <span className="font-display decoration-bordeaux/40 text-xl leading-tight font-semibold underline-offset-4 group-hover:underline">
+                {section.title}
+              </span>
+              <span className="text-ink-soft">{section.body}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

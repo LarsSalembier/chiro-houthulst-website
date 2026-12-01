@@ -40,6 +40,35 @@
   --default-transition-timing-function: var(--ease-out);
 }
 
+/*
+ * HeroUI (admin area) on our palette, so dialogs, fields and buttons match
+ * the public site. Unlayered, so it wins over HeroUI's theme layer.
+ */
+:root,
+.light {
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --surface: oklch(1 0 0);
+  --surface-secondary: var(--color-paper-deep);
+  --surface-tertiary: oklch(0.94 0.009 265);
+  --overlay: oklch(1 0 0);
+  --muted: var(--color-ink-soft);
+  --default: var(--color-paper-deep);
+  --default-foreground: var(--color-ink);
+  --accent: var(--color-bordeaux);
+  --accent-foreground: oklch(0.985 0.008 7);
+  --focus: var(--color-bordeaux);
+  --link: var(--color-bordeaux);
+  --danger: oklch(0.55 0.19 25);
+  --danger-foreground: oklch(0.985 0.008 25);
+  --field-background: oklch(1 0 0);
+  --field-foreground: var(--color-ink);
+  --border: oklch(0.9 0.008 265);
+  --separator: oklch(0.92 0.007 265);
+  --backdrop: oklch(0.235 0.014 265 / 0.45);
+  --radius: 0.75rem;
+}
+
 /* Buttons shrink slightly while pressed, so they feel responsive. */
 @utility press {
   transition-property:

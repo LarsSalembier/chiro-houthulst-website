@@ -1,45 +1,36 @@
 "use client";
 
 import { Show, SignOutButton } from "@clerk/nextjs";
-import { Button } from "@heroui/react";
-import { Home } from "lucide-react";
-import BlogText from "~/components/ui/blog-text";
-import LinkButton from "~/components/buttons/link-button";
+import { ButtonLink } from "~/components/site/button-link";
 
 export default function UnauthorizedPage() {
   return (
-    <BlogText className="pt-16" animate={false}>
-      <h1>Geen toegang</h1>
-      <p>
-        Je bent wel ingelogd, maar hebt geen rechten voor Beheer. Vraag een
-        beheerder om je de rol <strong>leiding</strong> (alleen lezen) of{" "}
-        <strong>admin</strong> te geven.
+    <div className="flex min-h-[50vh] flex-col items-start justify-center py-16">
+      <h1 className="font-display text-5xl leading-none font-bold tracking-tight">
+        Nog geen toegang.
+      </h1>
+      <p className="text-ink-soft mt-6 max-w-md text-lg leading-relaxed">
+        Je bent ingelogd, maar je account heeft nog geen rol. Vraag een
+        beheerder om je toegang te geven als leiding.
       </p>
-
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <LinkButton href="/" variant="tertiary" className="w-full sm:w-auto">
-          <Home className="h-4 w-4" />
-          Naar homepage
-        </LinkButton>
-
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <ButtonLink href="/">Naar de homepage</ButtonLink>
         <Show when="signed-in">
           <SignOutButton redirectUrl="/">
-            <Button variant="secondary" className="w-full sm:w-auto">
+            <button
+              type="button"
+              className="press border-ink/15 hover:border-ink/40 inline-flex min-h-12 items-center rounded-full border px-6 font-semibold"
+            >
               Uitloggen
-            </Button>
+            </button>
           </SignOutButton>
         </Show>
-
         <Show when="signed-out">
-          <LinkButton
-            href="/sign-in"
-            variant="secondary"
-            className="w-full sm:w-auto"
-          >
+          <ButtonLink href="/sign-in" variant="secondary">
             Inloggen
-          </LinkButton>
+          </ButtonLink>
         </Show>
       </div>
-    </BlogText>
+    </div>
   );
 }

@@ -88,7 +88,7 @@ export default function DDMMYYYYDateInput({
     >
       <Label>{label}</Label>
       <Input placeholder={placeholder} />
-      <Description>Format: dd-mm-yyyy (bijvoorbeeld: 15-03-2024)</Description>
+      <Description>Bijvoorbeeld 15-03-2027</Description>
       {errorMessage ? <FieldError>{errorMessage}</FieldError> : null}
     </TextField>
   );

@@ -1,11 +1,16 @@
 "use client";
 
 import { errorToast } from "~/lib/error-toast";
+import { AdminSectionHeader } from "~/components/admin/admin-header";
+import {
+  formatTentDescription,
+  formatTentPrice,
+  tentPhoto,
+} from "~/features/tents/format";
 import { useState } from "react";
 import Image from "next/image";
 import {
   Button,
-  Card,
   Input,
   Label,
   Modal,
@@ -24,8 +29,6 @@ import {
   updateTentRentalTerm,
   deleteTentRentalTerm,
 } from "./actions";
-import CreateButton from "~/components/buttons/create-button";
-import EditButton from "~/components/buttons/edit-button";
 import { UploadButton } from "~/lib/uploadthing";
 
 type TentRental = {
@@ -232,143 +235,140 @@ export default function TentverhuurAdminClient({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Catalogus</h2>
-        {canEdit && (
-          <CreateButton onPress={handleCreate} content="Tent toevoegen" />
-        )}
-      </div>
-
+    <div>
+      <AdminSectionHeader
+        title="Tenten"
+        action={
+          canEdit && (
+            <Button variant="primary" onPress={handleCreate}>
+              Tent toevoegen
+            </Button>
+          )
+        }
+      />
       {tentRentals.length === 0 ? (
-        <Card>
-          <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
-            <p className="text-gray-600">Er staan nog geen tenten online.</p>
-            {canEdit && (
-              <Button variant="primary" onPress={handleCreate}>
-                Eerste tent toevoegen
-              </Button>
-            )}
-          </Card.Content>
-        </Card>
+        <div className="border-ink/10 flex flex-col items-start gap-4 border-y py-8">
+          <p className="text-ink-soft">Er staan nog geen tenten online.</p>
+          {canEdit && (
+            <Button variant="primary" onPress={handleCreate}>
+              Eerste tent toevoegen
+            </Button>
+          )}
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {tentRentals.map((tent) => (
-            <Card key={tent.id}>
-              <Card.Header className="p-0">
-                {tent.imageUrl ? (
-                  <Image
-                    src={tent.imageUrl}
-                    alt={tent.name}
-                    width={300}
-                    height={200}
-                    className="h-48 w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-48 w-full items-center justify-center bg-gray-200">
-                    <span className="text-gray-500">Geen foto</span>
-                  </div>
-                )}
-              </Card.Header>
-              <Card.Content className="p-4">
-                <div className="mb-2 flex items-start justify-between">
-                  <h3 className="font-semibold">{tent.name}</h3>
-                  {canEdit && (
-                    <EditButton
-                      onPress={() => handleEdit(tent)}
-                      isIconOnly
-                      content="Bewerken"
-                    />
-                  )}
-                </div>
-                {tent.description ? (
-                  <p className="mb-2 line-clamp-2 text-sm text-gray-600">
-                    {tent.description}
-                  </p>
-                ) : null}
-                <div className="flex items-center justify-between">
-                  <span className="text-accent font-bold">
-                    €{tent.price.toFixed(2)}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs ${
-                      tent.active
-                        ? "bg-green-100 text-green-800"
-                        : "bg-red-100 text-red-800"
-                    }`}
-                  >
-                    {tent.active ? "Actief" : "Inactief"}
-                  </span>
-                </div>
-              </Card.Content>
-            </Card>
-          ))}
+        <div className="-mx-5 overflow-x-auto sm:mx-0">
+          <table className="w-full table-fixed text-left">
+            <thead className="text-ink-soft border-ink/10 border-b text-sm">
+              <tr>
+                <th className="py-3 pr-4 pl-5 font-normal sm:pl-0">Tent</th>
+                <th className="w-28 py-3 pr-4 text-right font-normal">Prijs</th>
+                <th className="hidden w-36 py-3 pr-4 font-normal md:table-cell">
+                  Op de website
+                </th>
+                <th className="w-28 py-3 pr-5 sm:pr-0">
+                  <span className="sr-only">Acties</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-ink/10 divide-y">
+              {tentRentals.map((tent) => (
+                <tr key={tent.id} className="align-middle">
+                  <td className="py-4 pr-4 pl-5 sm:pl-0">
+                    <div className="flex items-center gap-4">
+                      <Image
+                        src={tentPhoto(tent.imageUrl)}
+                        alt=""
+                        width={96}
+                        height={72}
+                        className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
+                      />
+                      <div className="min-w-0">
+                        <span className="font-medium">{tent.name}</span>
+                        {!tent.active && (
+                          <span className="text-ink-soft text-sm md:hidden">
+                            {" "}
+                            (verborgen)
+                          </span>
+                        )}
+                        <span className="text-ink-soft mt-1 line-clamp-1 block text-sm">
+                          {formatTentDescription(tent.description)}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-4 pr-4 text-right tabular-nums">
+                    {formatTentPrice(tent.price)}
+                  </td>
+                  <td className="text-ink-soft hidden py-4 pr-4 md:table-cell">
+                    {tent.active ? "Zichtbaar" : "Verborgen"}
+                  </td>
+                  <td className="py-4 pr-5 text-right sm:pr-0">
+                    {canEdit && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onPress={() => handleEdit(tent)}
+                      >
+                        Bewerken
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">Algemene voorwaarden</h2>
+      <AdminSectionHeader
+        title="Huurvoorwaarden"
+        action={
+          canEdit && (
+            <Button variant="primary" onPress={handleCreateTerm}>
+              Voorwaarde toevoegen
+            </Button>
+          )
+        }
+      />
+      {tentRentalTerms.length === 0 ? (
+        <div className="border-ink/10 flex flex-col items-start gap-4 border-y py-8">
+          <p className="text-ink-soft">
+            Er staan nog geen huurvoorwaarden online.
+          </p>
           {canEdit && (
-            <CreateButton
-              onPress={handleCreateTerm}
-              content="Voorwaarde toevoegen"
-            />
+            <Button variant="primary" onPress={handleCreateTerm}>
+              Eerste voorwaarde toevoegen
+            </Button>
           )}
         </div>
-
-        {tentRentalTerms.length === 0 ? (
-          <Card>
-            <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
-              <p className="text-gray-600">
-                Er staan nog geen huurvoorwaarden online.
-              </p>
-              {canEdit && (
-                <Button variant="primary" onPress={handleCreateTerm}>
-                  Eerste voorwaarde toevoegen
-                </Button>
-              )}
-            </Card.Content>
-          </Card>
-        ) : (
-          <div className="space-y-2">
-            {tentRentalTerms.map((term) => (
-              <Card key={term.id}>
-                <Card.Content className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="mb-2 flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-500">
-                          #{term.order}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-1 text-xs ${
-                            term.active
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
-                          {term.active ? "Actief" : "Inactief"}
-                        </span>
-                      </div>
-                      <p className="text-gray-700">{term.text}</p>
-                    </div>
-                    {canEdit && (
-                      <div className="ml-4">
-                        <EditButton
-                          onPress={() => handleEditTerm(term)}
-                          content="Bewerken"
-                          isIconOnly
-                        />
-                      </div>
-                    )}
-                  </div>
-                </Card.Content>
-              </Card>
+      ) : (
+        <ol className="divide-ink/10 border-ink/10 divide-y border-y">
+          {[...tentRentalTerms]
+            .sort((a, b) => a.order - b.order)
+            .map((term, index) => (
+              <li key={term.id} className="flex items-baseline gap-4 py-4">
+                <span className="text-ink-soft w-6 shrink-0 text-right tabular-nums">
+                  {index + 1}.
+                </span>
+                <span className="flex-1">
+                  {term.text}
+                  {!term.active && (
+                    <span className="text-ink-soft"> (verborgen)</span>
+                  )}
+                </span>
+                {canEdit && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => handleEditTerm(term)}
+                  >
+                    Bewerken
+                  </Button>
+                )}
+              </li>
             ))}
-          </div>
-        )}
-      </div>
+        </ol>
+      )}
 
       <Modal state={tentModal}>
         <Modal.Backdrop variant="blur">
@@ -445,19 +445,27 @@ export default function TentverhuurAdminClient({
                           }
                         }}
                         onUploadError={(error) => {
+                          console.error(error);
                           toast.danger("Upload mislukt", {
-                            description: error.message,
+                            description:
+                              "Probeer het opnieuw, of kies een kleinere foto.",
                           });
                         }}
                         appearance={{
+                          container: "items-start",
                           button:
-                            "ut-ready:bg-accent ut-uploading:cursor-not-allowed rounded-r-none bg-accent px-4 py-2 text-sm font-medium text-white after:bg-accent",
-                          allowedContent: "text-xs text-gray-500",
+                            "bg-bordeaux! text-paper! h-10! w-auto! rounded-full! px-5! text-sm! font-semibold! after:bg-bordeaux-deep!",
+                          allowedContent: "text-xs text-ink-soft",
+                        }}
+                        content={{
+                          button: ({ isUploading }) =>
+                            isUploading ? "Bezig met uploaden…" : "Foto kiezen",
+                          allowedContent: "Een foto tot 4 MB",
                         }}
                       />
                       {uploadedImageUrl ? (
                         <div className="mt-2">
-                          <p className="mb-2 text-xs text-green-600">
+                          <p className="text-ink-soft mb-2 text-xs">
                             Foto geüpload!
                           </p>
                           <Image
@@ -481,7 +489,7 @@ export default function TentverhuurAdminClient({
                             <Switch.Control>
                               <Switch.Thumb />
                             </Switch.Control>
-                            Actief (zichtbaar op website)
+                            Zichtbaar op de website
                           </Switch.Content>
                         </Switch>
                       )}
@@ -575,7 +583,7 @@ export default function TentverhuurAdminClient({
                             <Switch.Control>
                               <Switch.Thumb />
                             </Switch.Control>
-                            Actief (zichtbaar op website)
+                            Zichtbaar op de website
                           </Switch.Content>
                         </Switch>
                       )}

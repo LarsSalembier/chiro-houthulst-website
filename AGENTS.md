@@ -29,8 +29,9 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 - `src/app/(app)/`: admin and sign-in routes (`beheer/` gates access in its `layout.tsx`); Clerk only loads here.
 - `src/content/site.ts`: all public-site copy and photos.
 - `src/components/site/`: public-site building blocks (header, footer, buttons, error states).
-- `src/components/`: other shared UI (`ui/`, `icons/`, `buttons/`), mostly used by the admin area.
-- `src/features/`: feature-specific components (calendar).
+- `src/components/admin/`: admin shell (navigation, page and section headers).
+- `src/components/`: other shared UI (`ui/`, `icons/`).
+- `src/features/`: per-feature queries, formatting and components (calendar, tents). Format fields only through each feature's `format.ts`, so every page shows them the same way.
 - `src/server/db/`: Drizzle schema and client (`server-only`).
 - `src/lib/`: auth helpers, site constants, utilities (`cn`).
 - `drizzle/`: generated SQL migrations and snapshots.

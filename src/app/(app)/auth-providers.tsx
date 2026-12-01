@@ -1,6 +1,6 @@
 "use client";
 
-import { ClerkProvider, Show, UserButton } from "@clerk/nextjs";
+import { ClerkProvider } from "@clerk/nextjs";
 import { nlNL } from "@clerk/localizations";
 
 /**
@@ -17,11 +17,6 @@ export function AuthProviders({ children }: { children: React.ReactNode }) {
       signUpFallbackRedirectUrl="/beheer"
       afterSignOutUrl="/"
     >
-      <Show when="signed-in">
-        <div className="flex justify-end">
-          <UserButton />
-        </div>
-      </Show>
       {children}
     </ClerkProvider>
   );

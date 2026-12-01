@@ -1,11 +1,17 @@
 "use client";
 
 import { errorToast } from "~/lib/error-toast";
+import { AdminSectionHeader } from "~/components/admin/admin-header";
+import {
+  formatEventDate,
+  formatLocation,
+  formatPrice,
+  isPastEvent,
+} from "~/features/calendar/format";
 import { useState } from "react";
 import Image from "next/image";
 import {
   Button,
-  Card,
   Checkbox,
   Input,
   Label,
@@ -148,79 +154,105 @@ export default function CalendarAdminClient({
     modal.open();
   };
 
-  const formatDate = (date: Date | null) => {
-    if (!date) return "";
-    return new Intl.DateTimeFormat("nl-BE", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(date);
-  };
+  const isPast = (event: AdminEvent) =>
+    isPastEvent(event.startDate, event.endDate);
+  const byDate = (a: AdminEvent, b: AdminEvent) =>
+    a.startDate.getTime() - b.startDate.getTime();
+  const upcoming = events.filter((e) => !isPast(e)).sort(byDate);
+  const past = events.filter(isPast).sort((a, b) => byDate(b, a));
+
+  const renderTable = (rows: AdminEvent[]) => (
+    <div className="-mx-5 overflow-x-auto sm:mx-0">
+      <table className="w-full table-fixed text-left">
+        <thead className="text-ink-soft border-ink/10 border-b text-sm">
+          <tr>
+            <th className="py-3 pr-4 pl-5 font-normal sm:pl-0">Activiteit</th>
+            <th className="hidden w-[24%] py-3 pr-4 font-normal md:table-cell">
+              Waar
+            </th>
+            <th className="w-28 py-3 pr-4 text-right font-normal">Prijs</th>
+            <th className="hidden w-32 py-3 pr-4 font-normal md:table-cell">
+              Inschrijven
+            </th>
+            <th className="w-28 py-3 pr-5 sm:pr-0">
+              <span className="sr-only">Acties</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-ink/10 divide-y">
+          {rows.map((event) => (
+            <tr key={event.id} className="align-baseline">
+              <td className="py-4 pr-4 pl-5 sm:pl-0">
+                <span className="font-medium">{event.title}</span>
+                <span className="text-ink-soft mt-1 block text-sm">
+                  {formatEventDate(event.startDate, event.endDate, {
+                    withYear: true,
+                  })}
+                </span>
+                <span className="text-ink-soft mt-1 block text-sm md:hidden">
+                  {formatLocation(event.location)}
+                </span>
+              </td>
+              <td className="text-ink-soft hidden py-4 pr-4 md:table-cell">
+                {formatLocation(event.location)}
+              </td>
+              <td className="py-4 pr-4 text-right tabular-nums">
+                {formatPrice(event.price)}
+              </td>
+              <td className="text-ink-soft hidden py-4 pr-4 md:table-cell">
+                {event.canSignUp ? "Verplicht" : "Niet nodig"}
+              </td>
+              <td className="py-4 pr-5 text-right sm:pr-0">
+                {canEdit && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => handleEdit(event)}
+                  >
+                    Bewerken
+                  </Button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">Evenementen</h2>
-        {canEdit && (
-          <Button variant="primary" onPress={handleNewEvent}>
-            Nieuw evenement
-          </Button>
-        )}
-      </div>
-
-      {events.length === 0 && (
-        <Card>
-          <Card.Content className="flex flex-col items-start gap-4 px-6 py-6">
-            <p className="text-gray-600">
-              Er staan nog geen evenementen in de kalender.
-            </p>
-            {canEdit && (
-              <Button variant="primary" onPress={handleNewEvent}>
-                Eerste evenement toevoegen
-              </Button>
-            )}
-          </Card.Content>
-        </Card>
+    <div>
+      <AdminSectionHeader
+        title="Gepland"
+        action={
+          canEdit && (
+            <Button variant="primary" onPress={handleNewEvent}>
+              Nieuw evenement
+            </Button>
+          )
+        }
+      />
+      {upcoming.length > 0 ? (
+        renderTable(upcoming)
+      ) : (
+        <div className="border-ink/10 flex flex-col items-start gap-4 border-y py-8">
+          <p className="text-ink-soft">
+            Er staan geen komende activiteiten in de kalender.
+          </p>
+          {canEdit && (
+            <Button variant="primary" onPress={handleNewEvent}>
+              Activiteit toevoegen
+            </Button>
+          )}
+        </div>
       )}
 
-      <div className="grid gap-4">
-        {events.map((event) => (
-          <Card key={event.id}>
-            <Card.Header className="flex items-start justify-between">
-              <div>
-                <h3 className="text-lg font-semibold">{event.title}</h3>
-                <p className="text-sm text-gray-600">
-                  {formatDate(event.startDate)}
-                  {event.endDate ? ` - ${formatDate(event.endDate)}` : ""}
-                </p>
-                {event.location && (
-                  <p className="text-sm text-gray-600">📍 {event.location}</p>
-                )}
-                {event.price && (
-                  <p className="text-sm text-gray-600">💰 €{event.price}</p>
-                )}
-                {event.canSignUp && (
-                  <p className="text-sm text-green-600">✓ Inschrijven nodig</p>
-                )}
-                {event.facebookEventUrl && (
-                  <p className="text-sm text-blue-600">
-                    📘 Facebook event beschikbaar
-                  </p>
-                )}
-              </div>
-              {canEdit && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => handleEdit(event)}
-                >
-                  Bewerken
-                </Button>
-              )}
-            </Card.Header>
-          </Card>
-        ))}
-      </div>
+      {past.length > 0 && (
+        <>
+          <AdminSectionHeader title="Voorbij" />
+          {renderTable(past)}
+        </>
+      )}
 
       <Modal state={modal}>
         <Modal.Backdrop variant="blur">
@@ -319,7 +351,7 @@ export default function CalendarAdminClient({
                               <Checkbox.Control>
                                 <Checkbox.Indicator />
                               </Checkbox.Control>
-                              Inschrijving mogelijk
+                              Inschrijven is verplicht
                             </Checkbox.Content>
                           </Checkbox>
                         )}
@@ -328,7 +360,7 @@ export default function CalendarAdminClient({
                       <form.Field name="signUpDeadline">
                         {(field) => (
                           <DDMMYYYYDateInput
-                            label="Inschrijvingsdeadline"
+                            label="Inschrijven ten laatste op"
                             value={field.state.value}
                             onChange={field.handleChange}
                           />
@@ -342,7 +374,7 @@ export default function CalendarAdminClient({
                           value={field.state.value}
                           onChange={field.handleChange}
                         >
-                          <Label>Facebook Event URL</Label>
+                          <Label>Link naar het Facebook-evenement</Label>
                           <Input placeholder="https://facebook.com/events/..." />
                         </TextField>
                       )}
@@ -361,20 +393,28 @@ export default function CalendarAdminClient({
                           }
                         }}
                         onUploadError={(error) => {
+                          console.error(error);
                           toast.danger("Upload mislukt", {
-                            description: error.message,
+                            description:
+                              "Probeer het opnieuw, of kies een kleinere foto.",
                           });
                         }}
                         appearance={{
+                          container: "items-start",
                           button:
-                            "ut-ready:bg-accent ut-uploading:cursor-not-allowed rounded-r-none bg-accent px-4 py-2 text-sm font-medium text-white after:bg-accent",
-                          allowedContent: "text-xs text-gray-500",
+                            "bg-bordeaux! text-paper! h-10! w-auto! rounded-full! px-5! text-sm! font-semibold! after:bg-bordeaux-deep!",
+                          allowedContent: "text-xs text-ink-soft",
+                        }}
+                        content={{
+                          button: ({ isUploading }) =>
+                            isUploading ? "Bezig met uploaden…" : "Foto kiezen",
+                          allowedContent: "Een foto tot 4 MB",
                         }}
                       />
                       {uploadedImageUrl ? (
                         <div className="mt-2">
-                          <p className="mb-2 text-xs text-green-600">
-                            Afbeelding geüpload!
+                          <p className="text-ink-soft mb-2 text-xs">
+                            Afbeelding geüpload.
                           </p>
                           <Image
                             src={uploadedImageUrl}
