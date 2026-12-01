@@ -8,6 +8,7 @@ Rules for building and reviewing UI in this project. Each rule says why it matte
 - **No eyebrow tags above titles.** A small uppercase label above a heading usually repeats the heading or the logo. Let the heading stand alone.
 - **Sentence case, not Title Case**, for headings, labels and buttons ("Nieuw evenement", not "Nieuw Evenement").
 - **Buttons say what they do.** "Evenement opslaan", not "Submit", "OK" or "Bijwerken".
+- **Show data the same way every time.** Every item of a kind shows the same fields in the same order; a missing value gets a clear fallback ("Locatie volgt", "Prijs volgt") instead of disappearing. Here: `src/features/calendar/format.ts`.
 - **Every empty state has a CTA.** "Nothing here yet" is a dead end; add the button that fixes it ("Eerste tent toevoegen", "Volg ons op Facebook").
 - **Copy lives in one place.** Public text and photos go in `src/content/site.ts`, not inline in components.
 

@@ -1,105 +1,94 @@
 import Image from "next/image";
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { CalendarDays, Euro, MapPin } from "lucide-react";
 import { photos } from "~/content/site";
+import {
+  formatDateTile,
+  formatEventDate,
+  formatLocation,
+  formatPrice,
+} from "./format";
+import { type UpcomingEvent } from "./queries";
 
-export type UpcomingEvent = {
-  id: number;
-  title: string;
-  startDate: Date;
-  location: string | null;
-  price: number | null;
-  coverImageUrl: string | null;
-  facebookEventUrl: string | null;
-};
-
-const TIME_ZONE = "Europe/Brussels";
-
-/** Used for events without their own cover photo. */
+/** Used for events without their own cover photo; same photo per event everywhere. */
 const FALLBACK_PHOTOS = [photos.zondag, photos.vuur, photos.spaghetti];
 
-const dayFormat = new Intl.DateTimeFormat("nl-BE", {
-  day: "numeric",
-  timeZone: TIME_ZONE,
-});
-const monthFormat = new Intl.DateTimeFormat("nl-BE", {
-  month: "short",
-  timeZone: TIME_ZONE,
-});
-const fullFormat = new Intl.DateTimeFormat("nl-BE", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: TIME_ZONE,
-});
-const priceFormat = new Intl.NumberFormat("nl-BE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0,
-});
+export function eventCover(event: {
+  id: number;
+  coverImageUrl: string | null;
+}) {
+  return (
+    event.coverImageUrl ??
+    FALLBACK_PHOTOS[event.id % FALLBACK_PHOTOS.length]!.src
+  );
+}
 
 export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
   return (
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-      {events.map((event, index) => (
-        <li key={event.id} className="flex flex-col">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
-            <Image
-              src={
-                event.coverImageUrl ??
-                FALLBACK_PHOTOS[index % FALLBACK_PHOTOS.length]!.src
-              }
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover"
-            />
-            <div className="bg-paper absolute top-4 left-4 flex flex-col items-center rounded-2xl px-3 py-2 leading-none shadow-sm">
-              <span className="font-display text-2xl font-bold">
-                {dayFormat.format(event.startDate)}
-              </span>
-              <span className="text-bordeaux text-xs font-semibold uppercase">
-                {monthFormat.format(event.startDate).replace(".", "")}
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-1 flex-col gap-2 pt-5">
-            <h3 className="font-display text-xl leading-tight font-semibold">
-              {event.title}
-            </h3>
-            <p className="text-ink-soft text-sm first-letter:uppercase">
-              {fullFormat.format(event.startDate)}
-            </p>
-            {event.location && (
-              <p className="text-ink-soft flex items-center gap-1.5 text-sm">
-                <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                {event.location}
-              </p>
-            )}
-            <div className="mt-auto flex items-baseline justify-between pt-3">
-              <span className="text-sm font-medium">
-                {event.price === null
-                  ? null
-                  : event.price === 0
-                    ? "Gratis"
-                    : priceFormat.format(event.price)}
-              </span>
-              {event.facebookEventUrl && (
-                <a
-                  href={event.facebookEventUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-bordeaux -m-2 inline-flex min-h-11 items-center p-2 text-sm font-medium hover:underline"
-                >
-                  Meer info op Facebook
-                </a>
-              )}
-            </div>
-          </div>
-        </li>
-      ))}
+      {events.map((event) => {
+        const tile = formatDateTile(event.startDate);
+        return (
+          <li key={event.id}>
+            <Link
+              href={`/kalender/${event.id}`}
+              className="group flex h-full flex-col rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+                <Image
+                  src={eventCover(event)}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                />
+                <div className="bg-paper absolute top-4 left-4 flex flex-col items-center rounded-xl px-3 py-2 leading-none">
+                  <span className="font-display text-2xl font-bold">
+                    {tile.day}
+                  </span>
+                  <span className="text-bordeaux mt-1 text-xs font-semibold">
+                    {tile.month}
+                  </span>
+                </div>
+              </div>
+              <h3 className="font-display decoration-bordeaux/40 mt-5 text-xl leading-tight font-semibold underline-offset-4 group-hover:underline">
+                {event.title}
+              </h3>
+              <dl className="text-ink-soft mt-3 space-y-1.5 text-sm">
+                <EventFact icon={CalendarDays} label="Wanneer">
+                  {formatEventDate(event.startDate, event.endDate)}
+                </EventFact>
+                <EventFact icon={MapPin} label="Waar">
+                  {formatLocation(event.location)}
+                </EventFact>
+                <EventFact icon={Euro} label="Prijs">
+                  {formatPrice(event.price)}
+                </EventFact>
+              </dl>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+function EventFact({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: typeof MapPin;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-2">
+      <dt className="mt-0.5">
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <span className="sr-only">{label}</span>
+      </dt>
+      <dd>{children}</dd>
+    </div>
   );
 }

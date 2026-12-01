@@ -10,7 +10,7 @@ import { settle } from "~/lib/settle";
 import { LoadError } from "~/components/site/load-error";
 import { UpcomingEvents } from "~/features/calendar/upcoming-events";
 import { getAllMainLeaders, getAllVBs } from "./contacts/actions";
-import { getUpcomingEvents } from "./actions";
+import { getUpcomingEvents } from "~/features/calendar/queries";
 
 function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
