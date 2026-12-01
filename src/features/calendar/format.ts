@@ -80,12 +80,47 @@ export function formatEventDate(
   return normalizeSpaces(capitalize(`${from} – ${format.format(end)}`));
 }
 
-/** Day and short month for the date tile on a card. */
-export function formatDateTile(start: Date) {
+/** Day (or "9–11" for multi-day in one month) and short month for the tile. */
+export function formatDateTile(start: Date, end: Date | null = null) {
+  const startDay = shortDay.format(start);
+  const sameMonth =
+    end !== null &&
+    brusselsDay(end) !== brusselsDay(start) &&
+    brusselsDay(start).slice(0, 7) === brusselsDay(end).slice(0, 7);
   return {
-    day: shortDay.format(start),
+    day: sameMonth ? `${startDay}–${shortDay.format(end)}` : startDay,
     month: shortMonth.format(start).replace(".", ""),
   };
+}
+
+function addDays(dayKey: string, days: number) {
+  const [y, m, d] = dayKey.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/**
+ * The date as people say it: "Vandaag, zaterdag 12 december",
+ * "Morgen, …" or "Nu bezig, tot zondag 10 januari"; otherwise the date.
+ */
+export function formatEventWhen(
+  start: Date,
+  end: Date | null,
+  { withYear = false } = {},
+) {
+  const today = brusselsDay(new Date());
+  const first = brusselsDay(start);
+  const last = brusselsDay(end ?? start);
+  const date = formatEventDate(start, end, { withYear });
+
+  if (first < today && last >= today && end) {
+    return normalizeSpaces(`Nu bezig, tot ${dayMonth.format(end)}`);
+  }
+  if (first === today)
+    return `Vandaag, ${date.charAt(0).toLowerCase()}${date.slice(1)}`;
+  if (first === addDays(today, 1)) {
+    return `Morgen, ${date.charAt(0).toLowerCase()}${date.slice(1)}`;
+  }
+  return date;
 }
 
 export function formatLocation(location: string | null) {
@@ -100,6 +135,9 @@ export function formatPrice(price: number | null) {
 
 export function formatSignUp(canSignUp: boolean, deadline: Date | null) {
   if (!canSignUp) return "Niet nodig, kom gewoon langs.";
+  if (deadline && brusselsDay(deadline) < brusselsDay(new Date())) {
+    return "Afgesloten.";
+  }
   if (deadline)
     return `Verplicht, ten laatste op ${dayMonthYear.format(deadline)}.`;
   return "Verplicht. Vraag het aan de leiding.";

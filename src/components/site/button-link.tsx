@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "~/lib/cn";
+import { ExternalMark } from "./external-link";
 
 type Variant = "primary" | "secondary" | "light" | "text";
 
@@ -51,6 +52,7 @@ export function ButtonLink({
         rel="noopener noreferrer"
       >
         {children}
+        <ExternalMark />
       </a>
     );
   }

@@ -4,14 +4,20 @@ import { CalendarDays, Euro, MapPin } from "lucide-react";
 import { photos } from "~/content/site";
 import {
   formatDateTile,
-  formatEventDate,
+  formatEventWhen,
   formatLocation,
   formatPrice,
 } from "./format";
 import { type UpcomingEvent } from "./queries";
 
 /** Used for events without their own cover photo; same photo per event everywhere. */
-const FALLBACK_PHOTOS = [photos.zondag, photos.vuur, photos.spaghetti];
+const FALLBACK_PHOTOS = [
+  photos.zondag,
+  photos.vuur,
+  photos.spaghetti,
+  photos.kampvuur,
+  photos.leiding,
+];
 
 export function eventCover(event: {
   id: number;
@@ -27,7 +33,7 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
   return (
     <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((event) => {
-        const tile = formatDateTile(event.startDate);
+        const tile = formatDateTile(event.startDate, event.endDate);
         return (
           <li key={event.id}>
             <Link
@@ -56,7 +62,7 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
               </h3>
               <dl className="text-ink-soft mt-3 space-y-1.5 text-sm">
                 <EventFact icon={CalendarDays} label="Wanneer">
-                  {formatEventDate(event.startDate, event.endDate)}
+                  {formatEventWhen(event.startDate, event.endDate)}
                 </EventFact>
                 <EventFact icon={MapPin} label="Waar">
                   {formatLocation(event.location)}

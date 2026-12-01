@@ -73,7 +73,13 @@ export const site = {
   ages: "vanaf 6 jaar",
   membershipFeeEur: 40,
   tshirtPriceEur: 20,
-  camp: { dates: "20 tot en met 30 juli", minimumSundays: 5 },
+  camp: {
+    dates: "20 tot en met 30 juli",
+    /** Same dates every year, as "MM-DD". Drives the countdown. */
+    start: "07-20",
+    end: "07-30",
+    minimumSundays: 5,
+  },
   uniformShop: { name: "de Banier", url: "https://www.debanier.be/" },
   medicalCertificateUrl: "/Geneeskundig Attest Chiro 2022.pdf",
 } as const;
@@ -91,17 +97,12 @@ export const home = {
   hero: {
     /** Rendered as: "{lead} {highlight}" with a brush stroke under the highlight, then a line break and {tail}. */
     title: { lead: "Elke", highlight: "zondag", tail: "Chiro." },
-    body: "Spelen, ravotten en vrienden maken, voor jongens en meisjes in Houthulst.",
+    body: "Spelen, ravotten en vrienden maken, van 14u tot 17u in ons Chiroheem in Houthulst.",
     primaryCta: { label: "Kom eens proberen", href: "/#zondag" },
     secondaryCta: { label: "Wat staat er gepland?", href: "/#kalender" },
     badge: { top: "vanaf", bottom: "6 jaar" },
     photo: photos.leiding,
   },
-  facts: [
-    { label: "Wanneer", value: "Zondag 14u – 17u" },
-    { label: "Waar", value: "Jonkershovestraat 101S" },
-    { label: "Lidgeld", value: `€${site.membershipFeeEur} per jaar` },
-  ],
   sunday: {
     title: "Een zondag in de Chiro",
     paragraphs: [
@@ -109,18 +110,22 @@ export const home = {
       "Ben je nieuw, kom dan gewoon langs. Je mag eerst een paar keer proberen voor je inschrijft.",
     ],
     photo: photos.zondag,
+    photosNote: "Foto's van onze zondagen en kampen staan op",
+    photosLink: "Instagram",
   },
   calendar: {
     title: "Wat staat er gepland",
     empty:
       "Er staan nog geen activiteiten gepland. Het laatste nieuws staat altijd eerst op Facebook.",
     emptyCta: "Volg ons op Facebook",
+    news: "Wijzigingen en het laatste nieuws staan altijd eerst op",
+    newsLink: "onze Facebookpagina",
     loadError: "De kalender kon niet geladen worden.",
   },
   camp: {
-    title: `Op kamp van ${site.camp.dates}`,
+    title: "Elke zomer op kamp",
     paragraphs: [
-      "Elf dagen spelen, kampvuren en samen leven: voor veel leden het hoogtepunt van het jaar.",
+      `Van ${site.camp.dates} zijn we samen weg, met grote spelen overdag en het kampvuur 's avonds: voor veel leden het hoogtepunt van het jaar.`,
       `Wie mee wil, komt tijdens het jaar minstens ${site.camp.minimumSundays} keer naar de Chiro. Zo leren de leiding en de andere leden je kennen.`,
     ],
     photo: photos.kampvuur,
@@ -131,7 +136,7 @@ export const home = {
       {
         id: "inschrijven",
         title: "Inschrijven",
-        body: "Je schrijft in op zondag bij de leiding. Vanaf dan ben je ook verzekerd.",
+        body: `Je schrijft in op zondag bij de leiding. Het lidgeld is €${site.membershipFeeEur} per jaar, en vanaf dan ben je ook verzekerd.`,
       },
       {
         id: "uniform",
@@ -152,7 +157,7 @@ export const home = {
   },
   tents: {
     title: "Tenten huren",
-    body: "Voor een feest, kamp of evenement verhuren we onze tenten ook aan verenigingen en particulieren.",
+    body: "We verhuren onze tenten aan zowel verenigingen als particulieren, voor een feest, kamp of evenement.",
     cta: { label: "Bekijk de tenten", href: "/tentverhuur" },
     photo: photos.tent,
   },
@@ -162,7 +167,6 @@ export const home = {
       "Met een vraag kan je ons op zondag aanspreken, een mail sturen of de hoofdleiding bellen.",
     mainLeadersTitle: "Hoofdleiding",
     vbsTitle: "Volwassen begeleiding",
-    vbsNote: "Bel hen voor verhuur en in noodgevallen.",
     routeLabel: "Route in Google Maps",
     loadError: "De telefoonnummers konden niet geladen worden.",
   },

@@ -1,8 +1,6 @@
 import { type Metadata } from "next";
-import Address from "~/components/ui/address";
+import { Mail, Phone } from "lucide-react";
 import { Prose } from "~/components/site/prose";
-import EmailAddress from "~/components/ui/email-address";
-import PhoneNumber from "~/components/ui/phone-number";
 
 export const metadata: Metadata = {
   title: "Privacyverklaring",
@@ -13,7 +11,7 @@ export default function Privacyverklaring() {
   return (
     <Prose>
       <h1>Privacyverklaring</h1>
-      <p>Laatst bijgewerkt op 21 maart 2025</p>
+      <p className="text-base">Laatst bijgewerkt op 21 maart 2025</p>
       <p>
         Chiro Sint-Jan Houthulst hecht belang aan de bescherming van uw
         persoonsgegevens en respecteert uw privacy.
@@ -66,34 +64,19 @@ export default function Privacyverklaring() {
         Als u vragen hebt over de verwerking van uw gegevens, dan kunt u contact
         opnemen via de onderstaande contactgegevens:
       </p>
-      <div className="flex flex-col gap-4 md:flex-row md:gap-16">
-        <div>
-          <h3>Chiro Sint-Jan Houthulst</h3>
-          <Address
-            addressLine1="Jonkershovestraat 101S"
-            postalCode="8650"
-            city="Houthulst"
-          />
-          <div className="flex flex-col gap-3 lg:gap-4">
-            <EmailAddress address="chirohouthulst@hotmail.com" />
-            <PhoneNumber number="0468 30 06 64" />
-          </div>
-        </div>
-        <div>
-          <h3>Chirojeugd Vlaanderen</h3>
-          <Address
-            addressLine1="Kipdorp 30"
-            postalCode="2000"
-            city="Antwerpen"
-          />
-          <div className="flex flex-col gap-3 lg:gap-4">
-            <EmailAddress
-              address="privacy@chiro.be
-"
-            />
-            <PhoneNumber number="03-231 07 95" />
-          </div>
-        </div>
+      <div className="not-prose my-10 grid gap-10 sm:grid-cols-2">
+        <PrivacyContact
+          name="Chiro Sint-Jan Houthulst"
+          lines={["Jonkershovestraat 101S", "8650 Houthulst"]}
+          email="chirohouthulst@hotmail.com"
+          phone="0468 30 06 64"
+        />
+        <PrivacyContact
+          name="Chirojeugd Vlaanderen"
+          lines={["Kipdorp 30", "2000 Antwerpen"]}
+          email="privacy@chiro.be"
+          phone="03 231 07 95"
+        />
       </div>
       <h2>Verwerking van persoonsgegevens</h2>
       <h3>Chiro Sint-Jan Houthulst</h3>
@@ -245,5 +228,52 @@ export default function Privacyverklaring() {
         persoonsgegevens te waarborgen.
       </p>
     </Prose>
+  );
+}
+
+function PrivacyContact({
+  name,
+  lines,
+  email,
+  phone,
+}: {
+  name: string;
+  lines: string[];
+  email: string;
+  phone: string;
+}) {
+  return (
+    <div>
+      <h3 className="font-display text-ink text-xl leading-tight font-semibold">
+        {name}
+      </h3>
+      <address className="text-ink-soft mt-3 not-italic">
+        {lines.map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
+      </address>
+      <ul className="mt-3 space-y-1">
+        <li>
+          <a
+            href={`mailto:${email}`}
+            className="text-bordeaux -my-1 inline-flex items-center gap-2 py-1 font-medium hover:underline"
+          >
+            <Mail className="size-4" aria-hidden="true" />
+            {email}
+          </a>
+        </li>
+        <li>
+          <a
+            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+            className="text-bordeaux -my-1 inline-flex items-center gap-2 py-1 font-medium hover:underline"
+          >
+            <Phone className="size-4" aria-hidden="true" />
+            {phone}
+          </a>
+        </li>
+      </ul>
+    </div>
   );
 }

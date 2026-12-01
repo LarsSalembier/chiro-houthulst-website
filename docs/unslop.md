@@ -15,16 +15,16 @@ The site should look made by people for this Chiro, not generated. These pattern
 
 ## Visual style
 
-| Avoid                                                 | Do instead                                                                            |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Cream or beige backgrounds                            | White and a cool light grey (`paper`, `paper-deep`), with bordeaux as the one colour. |
-| Blurry glows or gradient blobs behind the hero        | A real photo.                                                                         |
-| Dithering and grain effects                           | Clean photos and flat colour.                                                         |
-| Sparkle icons (✨) and other "AI" icons               | No icon, or one that means something concrete (phone, map pin).                       |
-| Pulsing green "live" dots                             | Plain text when something is open or happening.                                       |
-| Arrows on every button and link                       | Say what the button does; no arrow.                                                   |
-| Little dots between words ("Houthulst · Zondag · 6+") | A sentence, or separate lines.                                                        |
-| Sections fading or sliding in on scroll               | Content that is simply there. Motion only for direct feedback (see ui-guidelines.md). |
+| Avoid                                                 | Do instead                                                                                         |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Cream or beige backgrounds                            | White and a cool light grey (`paper`, `paper-deep`), with bordeaux as the one colour.              |
+| Blurry glows or gradient blobs behind the hero        | A real photo.                                                                                      |
+| Dithering and grain effects                           | Clean photos and flat colour.                                                                      |
+| Sparkle icons (✨) and other "AI" icons               | No icon, or one that means something concrete (phone, map pin).                                    |
+| Pulsing green "live" dots                             | Plain text when something is open or happening.                                                    |
+| Arrows on every button and link                       | Say what the button does; no arrow. Only links that leave the site get a small ↗ (`ExternalLink`). |
+| Little dots between words ("Houthulst · Zondag · 6+") | A sentence, or separate lines.                                                                     |
+| Sections fading or sliding in on scroll               | Content that is simply there. Motion only for direct feedback (see ui-guidelines.md).              |
 
 ## Type
 

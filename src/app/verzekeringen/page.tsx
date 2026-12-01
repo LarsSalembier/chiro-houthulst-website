@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import { Download } from "lucide-react";
 import { ButtonLink } from "~/components/site/button-link";
+import { ExternalLink } from "~/components/site/external-link";
 import { Container } from "~/components/site/container";
 import { site } from "~/content/site";
 
@@ -157,14 +158,9 @@ export default function Verzekeringen() {
           <ul className="mt-4 space-y-1 text-lg">
             {links.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-bordeaux decoration-bordeaux/40 hover:decoration-bordeaux inline-block py-2 font-medium underline underline-offset-4"
-                >
+                <ExternalLink href={link.href} className="inline-block py-2">
                   {link.label}
-                </a>
+                </ExternalLink>
               </li>
             ))}
           </ul>

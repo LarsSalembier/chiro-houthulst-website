@@ -12,7 +12,7 @@ export function Logo({ onClick }: { onClick?: () => void }) {
     >
       <ChiroHouthulstIcon size={36} color="var(--color-ink)" />
       <span className="font-display text-lg leading-none font-bold tracking-tight">
-        Chiro Houthulst
+        {site.name}
       </span>
     </Link>
   );

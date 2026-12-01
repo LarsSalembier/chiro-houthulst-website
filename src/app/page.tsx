@@ -3,12 +3,15 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { BrushUnderline } from "~/components/site/brush-underline";
 import { ButtonLink } from "~/components/site/button-link";
+import { ExternalLink } from "~/components/site/external-link";
 import { Container } from "~/components/site/container";
 import { home, site } from "~/content/site";
 import { cn } from "~/lib/cn";
 import { settle } from "~/lib/settle";
 import { LoadError } from "~/components/site/load-error";
 import { UpcomingEvents } from "~/features/calendar/upcoming-events";
+import { CampCountdown } from "~/features/camp/camp-countdown";
+import { campCountdown } from "~/features/camp/countdown";
 import { getAllMainLeaders, getAllVBs } from "./contacts/actions";
 import { getUpcomingEvents } from "~/features/calendar/queries";
 
@@ -44,8 +47,8 @@ export default async function Home() {
     settle(getAllMainLeaders(), "main leaders"),
     settle(getAllVBs(), "VBs"),
   ]);
-  const { hero, facts, sunday, calendar, camp, goodToKnow, tents, contact } =
-    home;
+  const { hero, sunday, calendar, camp, goodToKnow, tents, contact } = home;
+  const countdown = campCountdown();
 
   return (
     <>
@@ -58,14 +61,14 @@ export default async function Home() {
                 {hero.title.lead}{" "}
                 <span className="relative inline-block">
                   {hero.title.highlight}
-                  <BrushUnderline className="absolute -bottom-2 left-0 h-3 w-full sm:-bottom-3 sm:h-4" />
+                  <BrushUnderline className="absolute -bottom-[0.16em] -left-[3%] h-[0.3em] w-[106%]" />
                 </span>
               </span>
               <br />
               {hero.title.tail}
             </h1>
             <p
-              className="rise text-ink-soft mt-8 max-w-md text-lg leading-relaxed sm:text-xl"
+              className="rise text-ink-soft mt-8 max-w-[26rem] text-lg leading-relaxed text-pretty sm:text-xl"
               style={{ "--rise-delay": "60ms" } as React.CSSProperties}
             >
               {hero.body}
@@ -74,7 +77,7 @@ export default async function Home() {
               className="rise mt-9 flex flex-wrap items-center gap-x-4 gap-y-3"
               style={{ "--rise-delay": "120ms" } as React.CSSProperties}
             >
-              <ButtonLink href={hero.primaryCta.href} size="xl">
+              <ButtonLink href={hero.primaryCta.href} size="lg">
                 {hero.primaryCta.label}
               </ButtonLink>
               <ButtonLink
@@ -112,22 +115,6 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Facts */}
-      <section aria-label="Praktisch">
-        <Container>
-          <dl className="border-ink/15 grid gap-x-6 gap-y-6 border-y py-8 sm:grid-cols-3">
-            {facts.map((fact) => (
-              <div key={fact.label}>
-                <dt className="text-ink-soft text-sm">{fact.label}</dt>
-                <dd className="font-display mt-1 text-lg leading-snug font-semibold sm:text-xl">
-                  {fact.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-
       {/* Sunday */}
       <section id="zondag" className="py-20 sm:py-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -145,6 +132,13 @@ export default async function Home() {
               {sunday.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
+              <p>
+                {sunday.photosNote}{" "}
+                <ExternalLink href={site.socials.instagram}>
+                  {sunday.photosLink}
+                </ExternalLink>
+                .
+              </p>
             </div>
           </div>
         </Container>
@@ -157,7 +151,16 @@ export default async function Home() {
           {!events.ok ? (
             <LoadError message={calendar.loadError} />
           ) : events.data.length > 0 ? (
-            <UpcomingEvents events={events.data} />
+            <>
+              <UpcomingEvents events={events.data} />
+              <p className="text-ink-soft mt-12 text-lg">
+                {calendar.news}{" "}
+                <ExternalLink href={site.socials.facebook}>
+                  {calendar.newsLink}
+                </ExternalLink>
+                .
+              </p>
+            </>
           ) : (
             <div className="flex flex-col items-start gap-6">
               <p className="text-ink-soft max-w-xl text-lg">{calendar.empty}</p>
@@ -186,10 +189,19 @@ export default async function Home() {
             />
           </div>
           <div>
-            <h2 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
-              {camp.title}
-            </h2>
-            <div className="text-bordeaux-soft/85 mt-6 space-y-4 text-lg leading-relaxed">
+            <h2 className="sr-only">{camp.title}</h2>
+            {countdown.kind === "during" ? (
+              <p className="font-display text-4xl leading-tight font-bold sm:text-5xl">
+                We zijn nu op kamp.
+              </p>
+            ) : (
+              <CampCountdown
+                start={countdown.start.toISOString()}
+                serverNow={countdown.now}
+                days={countdown.days}
+              />
+            )}
+            <div className="text-bordeaux-soft/85 mt-10 space-y-4 text-lg leading-relaxed">
               {camp.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -214,17 +226,19 @@ export default async function Home() {
                 </dt>
                 <dd className="text-ink-soft max-w-2xl text-lg leading-relaxed">
                   {item.body}{" "}
-                  {"link" in item && (
-                    <Link
-                      href={item.link.href}
-                      {...(item.link.href.startsWith("http")
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                      className="text-bordeaux decoration-bordeaux/40 hover:decoration-bordeaux font-medium underline underline-offset-4"
-                    >
-                      {item.link.label}
-                    </Link>
-                  )}
+                  {"link" in item &&
+                    (item.link.href.startsWith("http") ? (
+                      <ExternalLink href={item.link.href}>
+                        {item.link.label}
+                      </ExternalLink>
+                    ) : (
+                      <Link
+                        href={item.link.href}
+                        className="text-bordeaux decoration-bordeaux/40 hover:decoration-bordeaux font-medium underline underline-offset-4"
+                      >
+                        {item.link.label}
+                      </Link>
+                    ))}
                 </dd>
               </div>
             ))}
@@ -311,11 +325,7 @@ export default async function Home() {
                   />
                 )}
                 {vbs.data.length > 0 && (
-                  <PeopleList
-                    title={contact.vbsTitle}
-                    note={contact.vbsNote}
-                    people={vbs.data}
-                  />
+                  <PeopleList title={contact.vbsTitle} people={vbs.data} />
                 )}
               </>
             )}

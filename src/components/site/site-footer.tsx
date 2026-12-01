@@ -33,7 +33,7 @@ export function SiteFooter() {
               href={site.socials.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chiro Houthulst op Facebook"
+              aria-label="Chiro Houthulst op Facebook (opent in een nieuw tabblad)"
               className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
             >
               <FacebookIcon size={20} />
@@ -42,7 +42,7 @@ export function SiteFooter() {
               href={site.socials.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chiro Houthulst op Instagram"
+              aria-label="Chiro Houthulst op Instagram (opent in een nieuw tabblad)"
               className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
             >
               <InstagramIcon size={20} />

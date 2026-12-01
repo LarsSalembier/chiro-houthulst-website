@@ -7,6 +7,7 @@ import { Container } from "~/components/site/container";
 import { site } from "~/content/site";
 import {
   formatEventDate,
+  formatEventWhen,
   formatLocation,
   formatPrice,
   formatSignUp,
@@ -42,7 +43,7 @@ export default async function EventPage({ params }: Props) {
   const facts = [
     {
       label: "Wanneer",
-      value: formatEventDate(event.startDate, event.endDate, {
+      value: formatEventWhen(event.startDate, event.endDate, {
         withYear: true,
       }),
     },
@@ -84,9 +85,11 @@ export default async function EventPage({ params }: Props) {
           />
           <div className="text-ink-soft mt-8 max-w-2xl space-y-4 text-lg leading-relaxed">
             {event.description?.trim() ? (
-              event.description
-                .split(/\n{2,}/)
-                .map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+              event.description.split(/\n{2,}/).map((paragraph) => (
+                <p key={paragraph} className="whitespace-pre-line">
+                  {paragraph}
+                </p>
+              ))
             ) : (
               <p>
                 Meer uitleg volgt. Het laatste nieuws staat altijd eerst op
