@@ -1,6 +1,6 @@
 # UI guidelines
 
-Rules for building and reviewing UI in this project. Each rule says why it matters; where this repo already has a helper or token for it, it is named.
+Rules for building and reviewing UI in this project. Each rule says why it matters; where this repo already has a helper or token for it, it is named. Also read [unslop.md](./unslop.md): the patterns that make a site look AI-generated.
 
 ## Content
 
@@ -24,7 +24,7 @@ Rules for building and reviewing UI in this project. Each rule says why it matte
 
 Tokens live in `src/styles/globals.css`, in OKLCH.
 
-- **Same hue across every shade of a colour.** Only lightness and chroma change (bordeaux is always hue 7, paper and sand hue 83).
+- **Same hue across every shade of a colour.** Only lightness and chroma change (bordeaux is always hue 7, the greys and `paper` backgrounds hue 265).
 - **Tint greys slightly blue.** Pure grey looks dull (`ink` and `ink-soft` sit at hue 265).
 - **On coloured backgrounds, tint the text** toward the background (`text-bordeaux-soft` on bordeaux) instead of using black or pure white.
 - **In dark mode, tone down brand colours.** Saturated brand colours glare on dark backgrounds; lower their chroma and lightness.
@@ -80,7 +80,7 @@ Utilities in `src/styles/globals.css`: `press`, `rise` (stagger with `--rise-del
 
 **Interactions**
 
-- **Hover the parent, move the child.** Put `group` on the link or card and move the icon with `group-hover:`. Moving the hovered element itself makes the hover flicker.
+- **Hover the parent, move the child.** Put `group` on the link or card and change the child with `group-hover:`. Moving the hovered element itself makes the hover flicker.
 - **Origin-aware popovers.** A popover grows from the element that opened it.
 
 **Choreography**

@@ -44,7 +44,7 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 - **Drizzle:** `delete` and `update` must have a `where` (enforced by ESLint).
 - **Imports:** use the `~/` alias for `src/`; use `import type` for type-only imports.
 - **Styling:** Tailwind classes, merged with `cn()` from `~/lib/cn`. The public site uses the brand tokens in `src/styles/globals.css` and `src/components/site/`; the admin area uses HeroUI.
-- **UI:** follow [docs/ui-guidelines.md](./docs/ui-guidelines.md) (content, type, colour, buttons, forms, errors, motion).
+- **UI:** follow [docs/ui-guidelines.md](./docs/ui-guidelines.md) (content, type, colour, buttons, forms, errors, motion) and avoid the patterns in [docs/unslop.md](./docs/unslop.md).
 - **Dependencies:** pnpm only. Renovate manages updates; overrides live in `pnpm-workspace.yaml`.
 
 ## Git

@@ -5,7 +5,7 @@ import { Container } from "~/components/site/container";
 export default function NotFound() {
   return (
     <Container className="flex min-h-[60vh] flex-col items-start justify-center py-20">
-      <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">
+      <h1 className="font-display text-5xl leading-none font-bold tracking-tight sm:text-6xl">
         Deze pagina is{" "}
         <span className="relative inline-block">
           zoek

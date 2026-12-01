@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { BrushUnderline } from "~/components/site/brush-underline";
 import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
@@ -53,7 +53,7 @@ export default async function Home() {
       <section>
         <Container className="grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-24">
           <div>
-            <h1 className="rise font-display text-[clamp(3.25rem,13vw,4.75rem)] leading-[0.95] font-extrabold tracking-tight lg:text-[5.25rem] xl:text-[5.75rem]">
+            <h1 className="rise font-display text-[clamp(3.25rem,13vw,4.75rem)] leading-[0.95] font-bold tracking-tight lg:text-[5.25rem] xl:text-[5.75rem]">
               <span className="whitespace-nowrap">
                 {hero.title.lead}{" "}
                 <span className="relative inline-block">
@@ -83,10 +83,6 @@ export default async function Home() {
                 size="lg"
               >
                 {hero.secondaryCta.label}
-                <ArrowRight
-                  className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
               </ButtonLink>
             </div>
           </div>
@@ -202,76 +198,67 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Good to know */}
+      {/* Good to know: plain rows, not a grid of cards */}
       <section id="goed-om-te-weten" className="py-20 sm:py-28">
         <Container>
           <SectionTitle className="mb-10">{goodToKnow.title}</SectionTitle>
-          <div className="grid gap-6 md:grid-cols-3">
+          <dl className="divide-ink/10 border-ink/10 divide-y border-y">
             {goodToKnow.items.map((item) => (
-              <article
+              <div
                 key={item.id}
                 id={item.id}
-                className="border-ink/10 flex flex-col rounded-3xl border bg-white/70 px-7 py-6"
+                className="grid gap-x-12 gap-y-2 py-8 md:grid-cols-[14rem_1fr]"
               >
-                <h3 className="font-display text-2xl leading-tight font-semibold">
+                <dt className="font-display text-2xl leading-tight font-semibold">
                   {item.title}
-                </h3>
-                <p className="text-ink-soft mt-2.5 leading-relaxed">
-                  {item.body}
-                </p>
-                {"link" in item && (
-                  <Link
-                    href={item.link.href}
-                    {...(item.link.href.startsWith("http")
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                    className="group text-bordeaux mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 font-medium hover:underline"
-                  >
-                    {item.link.label}
-                    <ArrowRight
-                      className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                )}
-              </article>
+                </dt>
+                <dd className="text-ink-soft max-w-2xl text-lg leading-relaxed">
+                  {item.body}{" "}
+                  {"link" in item && (
+                    <Link
+                      href={item.link.href}
+                      {...(item.link.href.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                      className="text-bordeaux decoration-bordeaux/40 hover:decoration-bordeaux font-medium underline underline-offset-4"
+                    >
+                      {item.link.label}
+                    </Link>
+                  )}
+                </dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </Container>
       </section>
 
       {/* Tents */}
       <section aria-labelledby="tenten-titel" className="pb-20 sm:pb-28">
-        <Container>
-          <div className="bg-paper-deep grid overflow-hidden rounded-[2rem] lg:grid-cols-2">
-            <Image
-              src={tents.photo.src}
-              alt={tents.photo.alt}
-              width={tents.photo.width}
-              height={tents.photo.height}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
-            />
-            <div className="flex flex-col justify-center px-8 py-8 sm:px-12 sm:py-10">
-              <h2
-                id="tenten-titel"
-                className="font-display text-4xl font-bold tracking-tight sm:text-5xl"
-              >
-                {tents.title}
-              </h2>
-              <p className="text-ink-soft mt-5 text-lg leading-relaxed">
-                {tents.body}
-              </p>
-              <div className="mt-8">
-                <ButtonLink href={tents.cta.href}>{tents.cta.label}</ButtonLink>
-              </div>
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Image
+            src={tents.photo.src}
+            alt={tents.photo.alt}
+            width={tents.photo.width}
+            height={tents.photo.height}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
+          />
+          <div>
+            <SectionTitle>
+              <span id="tenten-titel">{tents.title}</span>
+            </SectionTitle>
+            <p className="text-ink-soft mt-6 text-lg leading-relaxed">
+              {tents.body}
+            </p>
+            <div className="mt-8">
+              <ButtonLink href={tents.cta.href}>{tents.cta.label}</ButtonLink>
             </div>
           </div>
         </Container>
       </section>
 
       {/* Contact */}
-      <section id="contact" className="border-ink/10 border-t py-20 sm:py-28">
+      <section id="contact" className="bg-paper-deep py-20 sm:py-28">
         <Container className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
           <div>
             <SectionTitle>{contact.title}</SectionTitle>
@@ -308,27 +295,23 @@ export default async function Home() {
             <div className="mt-8">
               <ButtonLink href={site.address.mapsUrl} variant="secondary">
                 {contact.routeLabel}
-                <ArrowRight
-                  className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
               </ButtonLink>
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-10">
             {!mainLeaders.ok || !vbs.ok ? (
               <LoadError message={contact.loadError} />
             ) : (
               <>
                 {mainLeaders.data.length > 0 && (
-                  <ContactCard
+                  <PeopleList
                     title={contact.mainLeadersTitle}
                     people={mainLeaders.data}
                   />
                 )}
                 {vbs.data.length > 0 && (
-                  <ContactCard
+                  <PeopleList
                     title={contact.vbsTitle}
                     note={contact.vbsNote}
                     people={vbs.data}
@@ -343,7 +326,7 @@ export default async function Home() {
   );
 }
 
-function ContactCard({
+function PeopleList({
   title,
   note,
   people,
@@ -353,16 +336,16 @@ function ContactCard({
   people: { id: number; name: string; phone: string }[];
 }) {
   return (
-    <div className="border-ink/10 rounded-3xl border bg-white/70 px-7 py-6">
+    <div>
       <h3 className="font-display text-xl leading-tight font-semibold">
         {title}
       </h3>
       {note && <p className="text-ink-soft mt-1.5 text-sm">{note}</p>}
-      <ul className="divide-ink/10 mt-4 divide-y">
+      <ul className="divide-ink/10 border-ink/10 mt-4 divide-y border-y">
         {people.map((person) => (
           <li
             key={person.id}
-            className="flex items-center justify-between gap-4 py-3"
+            className="flex items-center justify-between gap-4 py-2"
           >
             <span>{person.name}</span>
             <a

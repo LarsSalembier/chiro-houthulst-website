@@ -13,7 +13,7 @@ export function Prose({
     <Container className="py-14 sm:py-20">
       <article
         className={cn(
-          "prose prose-lg prose-stone prose-headings:text-ink prose-lead:text-ink-soft prose-headings:font-display prose-headings:tracking-tight prose-h1:text-5xl prose-h1:font-extrabold prose-h2:font-bold prose-a:text-bordeaux prose-a:font-semibold prose-strong:text-ink prose-li:marker:text-bordeaux text-ink-soft mx-auto max-w-3xl",
+          "prose prose-lg prose-stone prose-headings:text-ink prose-lead:text-ink-soft prose-headings:font-display prose-headings:tracking-tight prose-h1:text-5xl prose-h1:font-bold prose-h2:font-bold prose-a:text-bordeaux prose-a:font-semibold prose-strong:text-ink prose-li:marker:text-bordeaux text-ink-soft mx-auto max-w-3xl",
           className,
         )}
       >

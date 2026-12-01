@@ -1,4 +1,4 @@
-import { ArrowRight, Tent, Shield, Calendar, Settings } from "lucide-react";
+import { Tent, Shield, Calendar, Settings } from "lucide-react";
 import BlogText from "~/components/ui/blog-text";
 import LinkButton from "~/components/buttons/link-button";
 import { getLeidingUser, hasAdminRole } from "~/lib/auth";
@@ -42,7 +42,6 @@ export default async function Beheer() {
               </p>
               <LinkButton href="/beheer/users" variant="danger">
                 Gebruikersbeheer
-                <ArrowRight className="h-4 w-4" />
               </LinkButton>
             </section>
           )}
@@ -66,7 +65,6 @@ export default async function Beheer() {
             </p>
             <LinkButton href="/beheer/kalender" variant="secondary">
               Kalender
-              <ArrowRight className="h-4 w-4" />
             </LinkButton>
           </section>
 
@@ -87,7 +85,6 @@ export default async function Beheer() {
             </p>
             <LinkButton href="/beheer/tentverhuur" variant="secondary">
               Tentverhuur
-              <ArrowRight className="h-4 w-4" />
             </LinkButton>
           </section>
 
@@ -110,7 +107,6 @@ export default async function Beheer() {
             </p>
             <LinkButton href="/beheer/instellingen" variant="secondary">
               Instellingen
-              <ArrowRight className="h-4 w-4" />
             </LinkButton>
           </section>
         </div>

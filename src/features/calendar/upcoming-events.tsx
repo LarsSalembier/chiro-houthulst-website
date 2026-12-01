@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { photos } from "~/content/site";
 
 export type UpcomingEvent = {
@@ -42,13 +42,10 @@ const priceFormat = new Intl.NumberFormat("nl-BE", {
 
 export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((event, index) => (
-        <li
-          key={event.id}
-          className="border-ink/10 flex flex-col overflow-hidden rounded-3xl border bg-white/70"
-        >
-          <div className="relative aspect-[16/10]">
+        <li key={event.id} className="flex flex-col">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
             <Image
               src={
                 event.coverImageUrl ??
@@ -68,7 +65,7 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
               </span>
             </div>
           </div>
-          <div className="flex flex-1 flex-col gap-2 px-6 py-5">
+          <div className="flex flex-1 flex-col gap-2 pt-5">
             <h3 className="font-display text-xl leading-tight font-semibold">
               {event.title}
             </h3>
@@ -81,7 +78,7 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
                 {event.location}
               </p>
             )}
-            <div className="mt-auto flex items-baseline justify-between pt-4">
+            <div className="mt-auto flex items-baseline justify-between pt-3">
               <span className="text-sm font-medium">
                 {event.price === null
                   ? null
@@ -94,13 +91,9 @@ export function UpcomingEvents({ events }: { events: UpcomingEvent[] }) {
                   href={event.facebookEventUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group text-bordeaux -m-2 inline-flex min-h-11 items-center gap-1 p-2 text-sm font-medium hover:underline"
+                  className="text-bordeaux -m-2 inline-flex min-h-11 items-center p-2 text-sm font-medium hover:underline"
                 >
-                  Meer info
-                  <ArrowUpRight
-                    className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
+                  Meer info op Facebook
                 </a>
               )}
             </div>

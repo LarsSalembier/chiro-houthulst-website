@@ -9,13 +9,13 @@ export const contentType = "image/png";
 
 const fontDir = join(
   process.cwd(),
-  "node_modules/@fontsource/bricolage-grotesque/files",
+  "node_modules/@fontsource/apfel-grotezk/files",
 );
 
 export default async function OpenGraphImage() {
   const [bold, regular] = await Promise.all([
-    readFile(join(fontDir, "bricolage-grotesque-latin-800-normal.woff")),
-    readFile(join(fontDir, "bricolage-grotesque-latin-400-normal.woff")),
+    readFile(join(fontDir, "apfel-grotezk-latin-700-normal.woff")),
+    readFile(join(fontDir, "apfel-grotezk-latin-400-normal.woff")),
   ]);
 
   return new ImageResponse(
@@ -24,8 +24,8 @@ export default async function OpenGraphImage() {
         display: "flex",
         width: "100%",
         height: "100%",
-        background: "#f8f4ec",
-        fontFamily: "Bricolage",
+        background: "#fcfcfe",
+        fontFamily: "Apfel Grotezk",
       }}
     >
       <div
@@ -36,7 +36,7 @@ export default async function OpenGraphImage() {
           width: 560,
           padding: "64px 56px",
           background: "#7a1e3a",
-          color: "#f8f4ec",
+          color: "#f6e4e8",
         }}
       >
         <div style={{ fontSize: 30, fontWeight: 400, opacity: 0.85 }}>
@@ -47,7 +47,7 @@ export default async function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             fontSize: 104,
-            fontWeight: 800,
+            fontWeight: 700,
             lineHeight: 0.95,
             letterSpacing: -3,
           }}
@@ -70,8 +70,8 @@ export default async function OpenGraphImage() {
     {
       ...size,
       fonts: [
-        { name: "Bricolage", data: bold, weight: 800, style: "normal" },
-        { name: "Bricolage", data: regular, weight: 400, style: "normal" },
+        { name: "Apfel Grotezk", data: bold, weight: 700, style: "normal" },
+        { name: "Apfel Grotezk", data: regular, weight: 400, style: "normal" },
       ],
     },
   );

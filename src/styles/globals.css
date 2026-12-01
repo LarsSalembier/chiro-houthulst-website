@@ -6,18 +6,18 @@
 @source "../../node_modules/@uploadthing/react/dist";
 
 /*
- * Brand: taken from our own photos — bordeaux Chiro-truien, khaki/zand,
- * warm paper. Display type is Bricolage Grotesque, body is Inter.
+ * Brand: bordeaux from the leiding's Chiro sweaters, on white with
+ * blue-tinted greys. See docs/ui-guidelines.md and docs/unslop.md.
  */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+    var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
 
-  /* One hue per family, so every shade belongs together. */
-  --color-paper: oklch(0.968 0.011 83);
-  --color-paper-deep: oklch(0.928 0.023 83);
-  --color-sand: oklch(0.843 0.051 83);
+  /* One hue per family, so every shade belongs together. No cream: white and
+     a cool light grey, with bordeaux as the only colour. */
+  --color-paper: oklch(0.995 0.002 265);
+  --color-paper-deep: oklch(0.965 0.007 265);
   --color-bordeaux: oklch(0.394 0.127 7);
   --color-bordeaux-deep: oklch(0.318 0.102 7);
   --color-bordeaux-soft: oklch(0.928 0.022 7);

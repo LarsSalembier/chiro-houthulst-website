@@ -29,7 +29,8 @@ export default async function UserManagementPage() {
                 Gebruikersbeheer
               </h1>
               <p className="mt-1 !mb-0 !pb-0 text-base text-gray-600">
-                Beheer gebruikers en hun rollen • {users.length} gebruikers
+                {users.length} gebruikers. Geef hier leiding en beheerders hun
+                rol.
               </p>
             </div>
           </div>

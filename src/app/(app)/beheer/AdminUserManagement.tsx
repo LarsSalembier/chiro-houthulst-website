@@ -132,10 +132,11 @@ export default function AdminUserManagement({
                       <p className="font-medium">
                         {user.firstName} {user.lastName}
                       </p>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Mail className="h-3 w-3" />
-                        <span>{user.emailAddresses[0]?.emailAddress}</span>
-                        <span className="text-gray-400">•</span>
+                      <div className="flex flex-col gap-1 text-sm text-gray-600 sm:flex-row sm:items-center sm:gap-4">
+                        <span className="flex items-center gap-2">
+                          <Mail className="h-3 w-3" />
+                          {user.emailAddresses[0]?.emailAddress}
+                        </span>
                         <span>
                           Lid sinds {user.createdAt.toLocaleDateString("nl-BE")}
                         </span>
@@ -202,10 +203,11 @@ export default function AdminUserManagement({
                       <p className="font-medium">
                         {user.firstName} {user.lastName}
                       </p>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Mail className="h-3 w-3" />
-                        <span>{user.emailAddresses[0]?.emailAddress}</span>
-                        <span className="text-gray-400">•</span>
+                      <div className="flex flex-col gap-1 text-sm text-gray-600 sm:flex-row sm:items-center sm:gap-4">
+                        <span className="flex items-center gap-2">
+                          <Mail className="h-3 w-3" />
+                          {user.emailAddresses[0]?.emailAddress}
+                        </span>
                         <span>
                           Lid sinds {user.createdAt.toLocaleDateString("nl-BE")}
                         </span>
@@ -270,10 +272,11 @@ export default function AdminUserManagement({
                       <p className="font-medium">
                         {user.firstName} {user.lastName}
                       </p>
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Mail className="h-3 w-3" />
-                        <span>{user.emailAddresses[0]?.emailAddress}</span>
-                        <span className="text-gray-400">•</span>
+                      <div className="flex flex-col gap-1 text-sm text-gray-600 sm:flex-row sm:items-center sm:gap-4">
+                        <span className="flex items-center gap-2">
+                          <Mail className="h-3 w-3" />
+                          {user.emailAddresses[0]?.emailAddress}
+                        </span>
                         <span>
                           Lid sinds {user.createdAt.toLocaleDateString("nl-BE")}
                         </span>

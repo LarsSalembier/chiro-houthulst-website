@@ -22,7 +22,7 @@ export default function Error({
 
   return (
     <Container className="flex min-h-[60vh] flex-col items-start justify-center py-20">
-      <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">
+      <h1 className="font-display text-5xl leading-none font-bold tracking-tight sm:text-6xl">
         Er liep iets mis.
       </h1>
       <p className="text-ink-soft mt-6 max-w-md text-lg">

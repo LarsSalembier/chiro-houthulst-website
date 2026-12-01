@@ -44,7 +44,7 @@ export default async function Tentverhuur() {
       <section>
         <Container className="grid items-center gap-12 pt-10 pb-16 sm:pt-16 lg:grid-cols-2 lg:gap-20 lg:pb-24">
           <div>
-            <h1 className="font-display text-5xl leading-[1] font-extrabold tracking-tight sm:text-6xl">
+            <h1 className="font-display text-5xl leading-[1] font-bold tracking-tight sm:text-6xl">
               Tenten huren
             </h1>
             <p className="text-ink-soft mt-6 max-w-md text-lg leading-relaxed">
@@ -75,14 +75,11 @@ export default async function Tentverhuur() {
           {!tents.ok ? (
             <LoadError message="De tenten konden niet geladen worden." />
           ) : tents.data.length > 0 ? (
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {tents.data.map((tent) => (
-                <li
-                  key={tent.id}
-                  className="border-ink/10 flex flex-col overflow-hidden rounded-3xl border bg-white/70"
-                >
+                <li key={tent.id} className="flex flex-col">
                   {tent.imageUrl ? (
-                    <div className="relative aspect-[4/3]">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                       <Image
                         src={tent.imageUrl}
                         alt={tent.name}
@@ -92,11 +89,11 @@ export default async function Tentverhuur() {
                       />
                     </div>
                   ) : (
-                    <div className="bg-sand/40 text-ink-soft grid aspect-[4/3] place-items-center">
+                    <div className="bg-paper text-ink-soft grid aspect-[4/3] place-items-center rounded-2xl">
                       <Tent className="size-12" aria-hidden="true" />
                     </div>
                   )}
-                  <div className="flex flex-1 flex-col px-6 py-5">
+                  <div className="flex flex-1 flex-col pt-5">
                     <h3 className="font-display text-xl leading-tight font-semibold">
                       {tent.name}
                     </h3>
@@ -105,7 +102,7 @@ export default async function Tentverhuur() {
                         {tent.description}
                       </p>
                     )}
-                    <p className="text-bordeaux mt-auto pt-4 text-lg font-bold">
+                    <p className="text-bordeaux mt-auto pt-3 text-lg font-bold">
                       {priceFormat.format(tent.price)}
                     </p>
                   </div>
@@ -149,11 +146,11 @@ export default async function Tentverhuur() {
               />
             ) : (
               mainLeaders.data.length > 0 && (
-                <ul className="divide-ink/10 border-ink/10 mt-6 divide-y rounded-3xl border bg-white/70 px-6">
+                <ul className="divide-ink/10 border-ink/10 mt-6 divide-y border-y">
                   {mainLeaders.data.map((leader) => (
                     <li
                       key={leader.id}
-                      className="flex items-center justify-between gap-4 py-4"
+                      className="flex items-center justify-between gap-4 py-2"
                     >
                       <span>{leader.name}</span>
                       <a

@@ -1,21 +1,33 @@
 import "~/styles/globals.css";
 import { type Metadata, type Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Familjen_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "./providers";
 import { SiteHeader } from "~/components/site/site-header";
 import { SiteFooter } from "~/components/site/site-footer";
 import { env } from "~/env";
 import { SITE_URL } from "~/lib/site";
 
-const inter = Inter({
+/** Body text: Familjen Grotesk (SIL OFL). */
+const body = Familjen_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-body",
   display: "swap",
 });
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
+/** Headings: Apfel Grotezk by Collletttivo (SIL OFL), via Fontsource. */
+const heading = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/apfel-grotezk/files/apfel-grotezk-latin-400-normal.woff2",
+      weight: "400",
+    },
+    {
+      path: "../../node_modules/@fontsource/apfel-grotezk/files/apfel-grotezk-latin-700-normal.woff2",
+      weight: "700",
+    },
+  ],
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -80,7 +92,7 @@ export const metadata: Metadata = {
 
 /** Sent in the initial HTML, so the browser paints the right colours at once. */
 export const viewport: Viewport = {
-  themeColor: "#f8f4ec",
+  themeColor: "#fcfcfe",
   colorScheme: "light",
 };
 
@@ -90,10 +102,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="nl-BE"
-      className={`light ${inter.variable} ${bricolage.variable}`}
-    >
+    <html lang="nl-BE" className={`light ${body.variable} ${heading.variable}`}>
       <body>
         <Providers>
           <a
