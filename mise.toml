@@ -47,6 +47,11 @@ description = "Apply Drizzle migrations"
 run = "pnpm db:migrate"
 depends = ["install"]
 
+[tasks."db:seed"]
+description = "Fill the local database with a realistic calendar"
+run = "pnpm db:seed"
+depends = ["install"]
+
 [tasks."db:studio"]
 description = "Open Drizzle Studio"
 run = "pnpm db:studio"

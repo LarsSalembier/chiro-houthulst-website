@@ -78,6 +78,13 @@ jobs:
       - name: Apply migrations (same script Vercel production runs)
         run: pnpm db:migrate:deploy --force
 
+      # Previews migrate a separate "preview" schema with rewritten SQL; make
+      # sure every migration still applies there.
+      - name: Apply migrations to the preview schema
+        run: pnpm db:migrate:deploy
+        env:
+          VERCEL_ENV: preview
+
       - name: Run smoke tests
         run: pnpm test:e2e
 

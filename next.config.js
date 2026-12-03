@@ -8,6 +8,41 @@ const config = {
   async redirects() {
     return [
       {
+        source: "/beheer/users",
+        destination: "/beheer/leiding",
+        permanent: true,
+      },
+      {
+        source: "/beheer/contactpersonen",
+        destination: "/beheer/leiding",
+        permanent: true,
+      },
+      {
+        source: "/beheer/locaties",
+        destination: "/beheer/algemeen",
+        permanent: false,
+      },
+      {
+        source: "/beheer/fotos",
+        destination: "/beheer/galerij",
+        permanent: true,
+      },
+      {
+        source: "/beheer/groepen",
+        destination: "/beheer/afdelingen",
+        permanent: true,
+      },
+      {
+        source: "/beheer/lidmaatschap",
+        destination: "/beheer/homepage",
+        permanent: true,
+      },
+      {
+        source: "/beheer/instellingen",
+        destination: "/beheer/algemeen",
+        permanent: true,
+      },
+      {
         source: "/leidingsportaal",
         destination: "/beheer",
         permanent: true,

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sleepsHeadline, sleepsUntil } from "./countdown";
 
 type Parts = { days: number; hours: number; minutes: number; seconds: number };
 
@@ -17,9 +18,9 @@ function partsUntil(target: number, now: number): Parts {
 /** One digit that rolls to its new value instead of swapping. */
 function Digit({ value }: { value: number }) {
   return (
-    <span className="relative inline-block h-[1em] w-[0.6em] overflow-hidden">
+    <span className="relative inline-block h-[1em] w-[0.6em] overflow-hidden select-none">
       <span
-        className="absolute inset-x-0 top-0 flex flex-col transition-transform duration-300 ease-in-out will-change-transform"
+        className="absolute inset-x-0 top-0 flex flex-col transition-transform duration-300 ease-in-out will-change-transform motion-reduce:transition-none"
         style={{ transform: `translateY(-${value}em)` }}
       >
         {Array.from({ length: 10 }, (_, digit) => (
@@ -54,26 +55,47 @@ function Unit({
   );
 }
 
+const STORAGE_KEY = "kamp-keer-slapen";
+
+function fireConfetti() {
+  void import("canvas-confetti").then(({ default: confetti }) => {
+    const colors = ["#f2b800", "#2e9a48", "#1f6fc5", "#d1312f", "#ffffff"];
+    confetti({
+      particleCount: 70,
+      angle: 60,
+      spread: 60,
+      origin: { x: 0, y: 0.75 },
+      colors,
+    });
+    confetti({
+      particleCount: 70,
+      angle: 120,
+      spread: 60,
+      origin: { x: 1, y: 0.75 },
+      colors,
+    });
+  });
+}
+
 /**
- * Live countdown to camp, ticking every second. The server renders the first
- * frame (so there is no jump and it works without JavaScript); the browser
- * takes over after hydration.
+ * The camp countdown: a headline in "keer slapen" that gets more excited as
+ * camp comes closer, and a live clock (days, hours, minutes, seconds). The
+ * days on the clock and the sleeps are the same number. Confetti the first
+ * time you see a new number, and whenever you tap the clock.
  */
 export function CampCountdown({
   start,
   serverNow,
-  days,
 }: {
   start: string;
   serverNow: number;
-  days: number;
 }) {
   const target = new Date(start).getTime();
   const [now, setNow] = useState(serverNow);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
-    // First tick right after hydration, then every second.
     const first = window.setTimeout(tick, 0);
     const id = window.setInterval(tick, 1000);
     return () => {
@@ -82,10 +104,41 @@ export function CampCountdown({
     };
   }, []);
 
+  const sleeps = sleepsUntil(new Date(target), new Date(now));
+
+  // Confetti once per new number, when the countdown comes into view.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    let seen: string | null = null;
+    try {
+      seen = window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (seen === String(sleeps)) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        try {
+          window.localStorage.setItem(STORAGE_KEY, String(sleeps));
+        } catch {
+          // Without storage it just celebrates every visit.
+        }
+        fireConfetti();
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [sleeps]);
+
   if (now >= target) {
     return (
       <p className="font-display text-4xl leading-tight font-bold sm:text-5xl">
-        We zijn nu op kamp.
+        We zijn op kamp!
       </p>
     );
   }
@@ -93,16 +146,31 @@ export function CampCountdown({
   const parts = partsUntil(target, now);
 
   return (
-    <div role="timer" aria-live="off">
-      <p className="sr-only">
-        Nog {days} {days === 1 ? "dag" : "dagen"} tot kamp.
-      </p>
-      <div aria-hidden="true" className="flex gap-x-5 sm:gap-x-8">
-        <Unit value={parts.days} minDigits={1} label="dagen" />
-        <Unit value={parts.hours} minDigits={2} label="uren" />
-        <Unit value={parts.minutes} minDigits={2} label="minuten" />
-        <Unit value={parts.seconds} minDigits={2} label="seconden" />
-      </div>
+    <div ref={ref}>
+      <h2 className="font-display text-3xl leading-tight font-bold text-balance sm:text-4xl">
+        {sleepsHeadline(sleeps)}
+      </h2>
+      <button
+        type="button"
+        onClick={fireConfetti}
+        aria-label={`Nog ${parts.days} dagen, ${parts.hours} uur en ${parts.minutes} minuten tot vertrek`}
+        className="mt-8 block rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        <span
+          role="timer"
+          aria-hidden="true"
+          className="flex gap-x-5 sm:gap-x-8"
+        >
+          <Unit
+            value={parts.days}
+            minDigits={1}
+            label={parts.days === 1 ? "dag" : "dagen"}
+          />
+          <Unit value={parts.hours} minDigits={2} label="uren" />
+          <Unit value={parts.minutes} minDigits={2} label="minuten" />
+          <Unit value={parts.seconds} minDigits={2} label="seconden" />
+        </span>
+      </button>
     </div>
   );
 }

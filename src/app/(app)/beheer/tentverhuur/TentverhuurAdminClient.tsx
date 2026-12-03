@@ -3,9 +3,11 @@
 import { errorToast } from "~/lib/error-toast";
 import { AdminSectionHeader } from "~/components/admin/admin-header";
 import {
+  CATEGORY_LABELS,
   formatTentDescription,
   formatTentPrice,
   tentPhoto,
+  type RentalCategory,
 } from "~/features/tents/format";
 import { useState } from "react";
 import Image from "next/image";
@@ -13,7 +15,10 @@ import {
   Button,
   Input,
   Label,
+  ListBox,
   Modal,
+  NumberField,
+  Select,
   Switch,
   TextArea,
   TextField,
@@ -35,7 +40,12 @@ type TentRental = {
   id: number;
   name: string;
   description: string | null;
+  category: RentalCategory;
   price: number;
+  priceUnit: string | null;
+  deposit: number | null;
+  size: string | null;
+  capacity: number | null;
   imageUrl: string | null;
   active: boolean;
   createdAt: Date;
@@ -80,6 +90,11 @@ export default function TentverhuurAdminClient({
       name: "",
       description: "",
       price: 0,
+      priceUnit: "",
+      deposit: 0,
+      size: "",
+      capacity: 0,
+      category: "tent" as RentalCategory,
       imageUrl: "",
       active: true,
     },
@@ -87,6 +102,10 @@ export default function TentverhuurAdminClient({
       try {
         const formData = {
           ...value,
+          priceUnit: value.priceUnit.trim() || null,
+          size: value.size.trim() || null,
+          deposit: value.deposit > 0 ? value.deposit : null,
+          capacity: value.capacity > 0 ? Math.round(value.capacity) : null,
           imageUrl: uploadedImageUrl || value.imageUrl,
         };
 
@@ -170,6 +189,11 @@ export default function TentverhuurAdminClient({
     form.setFieldValue("name", tentRental.name);
     form.setFieldValue("description", tentRental.description ?? "");
     form.setFieldValue("price", tentRental.price);
+    form.setFieldValue("priceUnit", tentRental.priceUnit ?? "");
+    form.setFieldValue("deposit", tentRental.deposit ?? 0);
+    form.setFieldValue("size", tentRental.size ?? "");
+    form.setFieldValue("capacity", tentRental.capacity ?? 0);
+    form.setFieldValue("category", tentRental.category);
     form.setFieldValue("imageUrl", tentRental.imageUrl ?? "");
     form.setFieldValue("active", tentRental.active);
     tentModal.open();
@@ -416,21 +440,120 @@ export default function TentverhuurAdminClient({
                       )}
                     </form.Field>
 
-                    <form.Field name="price">
+                    <form.Field name="category">
                       {(field) => (
-                        <TextField
-                          isRequired
-                          type="number"
-                          value={field.state.value.toString()}
-                          onChange={(value) =>
-                            field.handleChange(parseFloat(value) || 0)
+                        <Select
+                          value={field.state.value}
+                          onChange={(key) =>
+                            key && field.handleChange(key as RentalCategory)
                           }
                         >
-                          <Label>Prijs (€)</Label>
-                          <Input step="0.01" min="0" placeholder="0.00" />
-                        </TextField>
+                          <Label>Soort</Label>
+                          <Select.Trigger>
+                            <Select.Value />
+                            <Select.Indicator />
+                          </Select.Trigger>
+                          <Select.Popover>
+                            <ListBox>
+                              {(
+                                Object.keys(CATEGORY_LABELS) as RentalCategory[]
+                              ).map((c) => (
+                                <ListBox.Item
+                                  key={c}
+                                  id={c}
+                                  textValue={CATEGORY_LABELS[c].one}
+                                >
+                                  {CATEGORY_LABELS[c].one}
+                                  <ListBox.ItemIndicator />
+                                </ListBox.Item>
+                              ))}
+                            </ListBox>
+                          </Select.Popover>
+                        </Select>
                       )}
                     </form.Field>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <form.Field name="price">
+                        {(field) => (
+                          <NumberField
+                            isRequired
+                            value={field.state.value}
+                            onChange={(v) =>
+                              field.handleChange(Number.isFinite(v) ? v : 0)
+                            }
+                            minValue={0}
+                            formatOptions={{
+                              style: "currency",
+                              currency: "EUR",
+                            }}
+                          >
+                            <Label>Prijs</Label>
+                            <NumberField.Group>
+                              <NumberField.Input />
+                            </NumberField.Group>
+                          </NumberField>
+                        )}
+                      </form.Field>
+                      <form.Field name="priceUnit">
+                        {(field) => (
+                          <TextField
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                          >
+                            <Label>Per</Label>
+                            <Input placeholder="per weekend" />
+                          </TextField>
+                        )}
+                      </form.Field>
+                      <form.Field name="size">
+                        {(field) => (
+                          <TextField
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                          >
+                            <Label>Afmetingen</Label>
+                            <Input placeholder="6 × 12 m" />
+                          </TextField>
+                        )}
+                      </form.Field>
+                      <form.Field name="capacity">
+                        {(field) => (
+                          <NumberField
+                            value={field.state.value || NaN}
+                            onChange={(v) =>
+                              field.handleChange(Number.isFinite(v) ? v : 0)
+                            }
+                            minValue={0}
+                          >
+                            <Label>Plaats voor (personen)</Label>
+                            <NumberField.Group>
+                              <NumberField.Input />
+                            </NumberField.Group>
+                          </NumberField>
+                        )}
+                      </form.Field>
+                      <form.Field name="deposit">
+                        {(field) => (
+                          <NumberField
+                            value={field.state.value || NaN}
+                            onChange={(v) =>
+                              field.handleChange(Number.isFinite(v) ? v : 0)
+                            }
+                            minValue={0}
+                            formatOptions={{
+                              style: "currency",
+                              currency: "EUR",
+                            }}
+                          >
+                            <Label>Waarborg</Label>
+                            <NumberField.Group>
+                              <NumberField.Input />
+                            </NumberField.Group>
+                          </NumberField>
+                        )}
+                      </form.Field>
+                    </div>
 
                     <div className="space-y-2">
                       <p className="text-sm font-medium">Foto</p>

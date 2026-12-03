@@ -1,24 +1,14 @@
-import { Phone } from "lucide-react";
+import { ContactPeople } from "~/features/people/contact-people";
 import { Container } from "~/components/site/container";
 import { LoadError } from "~/components/site/load-error";
-import { site } from "~/content/site";
 import { type Settled } from "~/lib/settle";
+import { getSiteSettings } from "~/features/settings/queries";
 
-type Leader = { id: number; name: string; phone: string };
 type Term = { id: number; text: string };
 
-function telHref(phone: string) {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
-}
-
 /** Reservation contacts and rental terms, shared by the tent pages. */
-export function BookingInfo({
-  leaders,
-  terms,
-}: {
-  leaders: Settled<Leader[]>;
-  terms: Settled<Term[]>;
-}) {
+export async function BookingInfo({ terms }: { terms: Settled<Term[]> }) {
+  const { email, rentalsRoles } = await getSiteSettings();
   return (
     <section id="reserveren" className="py-20">
       <Container className="grid gap-16 lg:grid-cols-2 lg:gap-20">
@@ -27,41 +17,18 @@ export function BookingInfo({
             Reserveren
           </h2>
           <p className="text-ink-soft mt-4 text-lg">
-            Bel of stuur een bericht naar de hoofdleiding, of mail naar{" "}
+            Bel of stuur een bericht, of mail naar{" "}
             <a
-              href={`mailto:${site.email}`}
+              href={`mailto:${email}`}
               className="text-bordeaux font-medium hover:underline"
             >
-              {site.email}
+              {email}
             </a>
             .
           </p>
-          {!leaders.ok ? (
-            <LoadError
-              className="mt-6"
-              message="De telefoonnummers konden niet geladen worden."
-            />
-          ) : (
-            leaders.data.length > 0 && (
-              <ul className="divide-ink/10 border-ink/10 mt-6 divide-y border-y">
-                {leaders.data.map((leader) => (
-                  <li
-                    key={leader.id}
-                    className="flex items-center justify-between gap-4 py-2"
-                  >
-                    <span>{leader.name}</span>
-                    <a
-                      href={telHref(leader.phone)}
-                      className="text-bordeaux inline-flex min-h-11 items-center gap-2 font-medium whitespace-nowrap hover:underline"
-                    >
-                      <Phone className="size-4" aria-hidden="true" />
-                      {leader.phone}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )
-          )}
+          <div className="mt-8">
+            <ContactPeople roles={rentalsRoles} />
+          </div>
         </div>
 
         <div>

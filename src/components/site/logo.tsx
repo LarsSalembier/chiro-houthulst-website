@@ -11,8 +11,10 @@ export function Logo({ onClick }: { onClick?: () => void }) {
       aria-label={`${site.shortName}, naar de homepage`}
     >
       <ChiroHouthulstIcon size={36} color="var(--color-ink)" />
-      <span className="font-display text-lg leading-none font-bold tracking-tight">
-        {site.name}
+      {/* The short name where the menu needs the room (1024–1280px). */}
+      <span className="font-display text-lg leading-none font-bold tracking-tight whitespace-nowrap">
+        <span className="lg:hidden xl:inline">{site.name}</span>
+        <span className="hidden lg:inline xl:hidden">{site.shortName}</span>
       </span>
     </Link>
   );

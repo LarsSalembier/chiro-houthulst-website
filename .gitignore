@@ -36,3 +36,6 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 *.pem
+
+# Seed data with real people: kept out of git (the repo is public)
+/seed-data/

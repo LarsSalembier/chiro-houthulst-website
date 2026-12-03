@@ -1,10 +1,11 @@
 "use server";
 
+import { refreshSite } from "~/server/cache";
 import { db } from "~/server/db/db";
 import { tentRentals, tentRentalTerms } from "~/server/db/schema";
 import { eq, asc } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
-import { requireAdminAuth, requireLeidingAuth } from "~/lib/auth";
+import { requireCapability, requireLeidingAuth } from "~/lib/auth";
+import type { RentalCategory } from "~/features/tents/format";
 
 export async function getAllTentRentals() {
   await requireLeidingAuth();
@@ -15,10 +16,15 @@ export async function createTentRental(data: {
   name: string;
   description?: string;
   price: number;
+  priceUnit?: string | null;
+  deposit?: number | null;
+  size?: string | null;
+  capacity?: number | null;
+  category?: RentalCategory;
   imageUrl?: string;
   active?: boolean;
 }) {
-  await requireAdminAuth();
+  await requireCapability("rentals");
 
   const [tentRental] = await db
     .insert(tentRentals)
@@ -26,13 +32,17 @@ export async function createTentRental(data: {
       name: data.name,
       description: data.description ?? "",
       price: data.price,
+      priceUnit: data.priceUnit ?? null,
+      deposit: data.deposit ?? null,
+      size: data.size ?? null,
+      capacity: data.capacity ?? null,
+      category: data.category ?? "tent",
       imageUrl: data.imageUrl ?? "",
       active: data.active ?? true,
     })
     .returning();
 
-  revalidatePath("/tentverhuur");
-  revalidatePath("/beheer/tentverhuur");
+  refreshSite();
 
   return tentRental;
 }
@@ -43,11 +53,16 @@ export async function updateTentRental(
     name?: string;
     description?: string;
     price?: number;
+    priceUnit?: string | null;
+    deposit?: number | null;
+    size?: string | null;
+    capacity?: number | null;
+    category?: RentalCategory;
     imageUrl?: string;
     active?: boolean;
   },
 ) {
-  await requireAdminAuth();
+  await requireCapability("rentals");
 
   const [tentRental] = await db
     .update(tentRentals)
@@ -58,19 +73,17 @@ export async function updateTentRental(
     .where(eq(tentRentals.id, id))
     .returning();
 
-  revalidatePath("/tentverhuur");
-  revalidatePath("/beheer/tentverhuur");
+  refreshSite();
 
   return tentRental;
 }
 
 export async function deleteTentRental(id: number) {
-  await requireAdminAuth();
+  await requireCapability("rentals");
 
   await db.delete(tentRentals).where(eq(tentRentals.id, id));
 
-  revalidatePath("/tentverhuur");
-  revalidatePath("/beheer/tentverhuur");
+  refreshSite();
 }
 
 export async function getAllTentRentalTerms() {
@@ -86,7 +99,7 @@ export async function createTentRentalTerm(data: {
   order?: number;
   active?: boolean;
 }) {
-  await requireAdminAuth();
+  await requireCapability("rentals");
 
   const [term] = await db
     .insert(tentRentalTerms)
@@ -97,8 +110,7 @@ export async function createTentRentalTerm(data: {
     })
     .returning();
 
-  revalidatePath("/tentverhuur");
-  revalidatePath("/beheer/tentverhuur");
+  refreshSite();
 
   return term;
 }
@@ -111,7 +123,7 @@ export async function updateTentRentalTerm(
     active?: boolean;
   },
 ) {
-  await requireAdminAuth();
+  await requireCapability("rentals");
 
   const [term] = await db
     .update(tentRentalTerms)
@@ -122,17 +134,15 @@ export async function updateTentRentalTerm(
     .where(eq(tentRentalTerms.id, id))
     .returning();
 
-  revalidatePath("/tentverhuur");
-  revalidatePath("/beheer/tentverhuur");
+  refreshSite();
 
   return term;
 }
 
 export async function deleteTentRentalTerm(id: number) {
-  await requireAdminAuth();
+  await requireCapability("rentals");
 
   await db.delete(tentRentalTerms).where(eq(tentRentalTerms.id, id));
 
-  revalidatePath("/tentverhuur");
-  revalidatePath("/beheer/tentverhuur");
+  refreshSite();
 }

@@ -2,6 +2,7 @@
 
 import { ClerkProvider } from "@clerk/nextjs";
 import { nlNL } from "@clerk/localizations";
+import { I18nProvider } from "@heroui/react";
 
 /**
  * Clerk only loads on the admin and sign-in pages, so public visitors
@@ -17,7 +18,8 @@ export function AuthProviders({ children }: { children: React.ReactNode }) {
       signUpFallbackRedirectUrl="/beheer"
       afterSignOutUrl="/"
     >
-      {children}
+      {/* Date and time fields in Belgian order: dd/mm/jjjj, 24 uur. */}
+      <I18nProvider locale="nl-BE">{children}</I18nProvider>
     </ClerkProvider>
   );
 }

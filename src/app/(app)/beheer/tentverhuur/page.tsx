@@ -1,13 +1,13 @@
 import { AdminHeader } from "~/components/admin/admin-header";
 import { redirect } from "next/navigation";
-import { getLeidingUser, hasAdminRole } from "~/lib/auth";
+import { getLeidingUser } from "~/lib/auth";
 import { getAllTentRentals, getAllTentRentalTerms } from "./actions";
 import TentverhuurAdminClient from "./TentverhuurAdminClient";
 
 export default async function TentverhuurAdminPage() {
   const session = await getLeidingUser();
   if (!session) redirect("/unauthorized");
-  const canEdit = hasAdminRole(session.user);
+  const canEdit = session.isAdmin;
 
   const [tentRentals, tentRentalTerms] = await Promise.all([
     getAllTentRentals(),

@@ -1,25 +1,36 @@
-import { BrushUnderline } from "~/components/site/brush-underline";
 import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
+import { SiteFooter } from "~/components/site/site-footer";
+import { SiteHeader } from "~/components/site/site-header";
+import { StatusPage } from "~/components/site/status-page";
 
+/** Unknown URLs render outside the (site) layout, so this brings its own. */
 export default function NotFound() {
   return (
-    <Container className="flex min-h-[60vh] flex-col items-start justify-center py-20">
-      <h1 className="font-display text-5xl leading-none font-bold tracking-tight sm:text-6xl">
-        Deze pagina is{" "}
-        <span className="relative inline-block">
-          zoek
-          <BrushUnderline className="absolute -bottom-2 left-0 h-3 w-full" />
-        </span>
-        .
-      </h1>
-      <p className="text-ink-soft mt-6 max-w-md text-lg">
-        Misschien verhuisd, misschien nooit bestaan. Op de homepage vind je
-        alles terug.
-      </p>
-      <div className="mt-8">
-        <ButtonLink href="/">Naar de homepage</ButtonLink>
-      </div>
-    </Container>
+    <div className="flex min-h-svh flex-col">
+      <SiteHeader />
+      <main id="inhoud" className="flex-1">
+        <Container>
+          <StatusPage
+            lead="Deze pagina is"
+            highlight="zoek"
+            actions={
+              <>
+                <ButtonLink href="/">Naar de homepage</ButtonLink>
+                <ButtonLink href="/kalender" variant="secondary">
+                  Naar de kalender
+                </ButtonLink>
+              </>
+            }
+          >
+            <p>
+              Misschien is ze verhuisd, of is de activiteit voorbij en
+              verwijderd. Op de homepage en in de kalender vind je alles terug.
+            </p>
+          </StatusPage>
+        </Container>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

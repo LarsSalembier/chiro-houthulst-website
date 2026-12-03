@@ -2,35 +2,38 @@ import Link from "next/link";
 import FacebookIcon from "~/components/icons/facebook-icon";
 import InstagramIcon from "~/components/icons/instagram-icon";
 import { site } from "~/content/site";
+import { getSiteSettings } from "~/features/settings/queries";
 import { Container } from "./container";
+import { LeidingLink } from "./leiding-link";
 import { Logo } from "./logo";
 
 const legalLinks = [
   { label: "Verzekering", href: "/verzekeringen" },
   { label: "Privacyverklaring", href: "/privacyverklaring" },
   { label: "Cookiebeleid", href: "/cookie-policy" },
-  { label: "Inloggen voor leiding", href: "/beheer" },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const settings = await getSiteSettings();
+  const { home } = settings;
   return (
     <footer className="border-ink/10 bg-paper-deep border-t">
       <Container className="flex flex-col gap-10 py-12 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-4">
           <Logo />
           <address className="text-ink-soft text-sm leading-relaxed not-italic">
-            {site.address.street}, {site.address.postalCode} {site.address.city}
+            {home.street}, {home.postalCode} {home.city}
             <br />
             <a
-              href={`mailto:${site.email}`}
+              href={`mailto:${settings.email}`}
               className="hover:text-ink underline"
             >
-              {site.email}
+              {settings.email}
             </a>
           </address>
           <div className="flex gap-2">
             <a
-              href={site.socials.facebook}
+              href={settings.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chiro Houthulst op Facebook (opent in een nieuw tabblad)"
@@ -39,7 +42,7 @@ export function SiteFooter() {
               <FacebookIcon size={20} />
             </a>
             <a
-              href={site.socials.instagram}
+              href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chiro Houthulst op Instagram (opent in een nieuw tabblad)"
@@ -62,6 +65,9 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <LeidingLink className="text-ink-soft hover:text-ink block py-3 transition-colors" />
+            </li>
           </ul>
         </nav>
       </Container>

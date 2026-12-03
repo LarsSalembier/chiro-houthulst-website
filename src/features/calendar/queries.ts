@@ -1,52 +1,296 @@
 import "server-only";
 
-import { eq, gte, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
+import { cache } from "react";
+import {
+  compareGroups,
+  gradeAge,
+  sortGroups,
+} from "~/features/age-groups/chiro";
+import { cachedContent } from "~/server/cache";
 import { db } from "~/server/db/db";
-import { events } from "~/server/db/schema";
+import { ageGroups, events, locations } from "~/server/db/schema";
+import {
+  expandEvents,
+  eventSlug,
+  isForAgeGroup,
+  type AgeGroupRecord,
+  type EventRecord,
+  type PlaceRecord,
+} from "./occurrences";
+import { addDays, addMonths, brusselsDay, brusselsTime, today } from "./time";
 
 /**
- * Events are entered as dates (no time), stored as midnight Brussels time.
- * "Upcoming" therefore means: ends (or starts) today or later in Brussels,
- * so an activity stays visible for the whole day it happens.
+ * Events are few (dozens to hundreds), so every view loads them all and
+ * expands series in memory. That keeps recurrence logic in one pure module.
  */
-const startOfTodayBrussels = sql`(date_trunc('day', now() at time zone 'Europe/Brussels') at time zone 'Europe/Brussels')`;
-const lastDay = sql`coalesce(${events.endDate}, ${events.startDate})`;
 
-const eventFields = {
-  id: events.id,
-  title: events.title,
-  description: events.description,
-  startDate: events.startDate,
-  endDate: events.endDate,
-  location: events.location,
-  coverImageUrl: events.coverImageUrl,
-  facebookEventUrl: events.facebookEventUrl,
-  price: events.price,
-  canSignUp: events.canSignUp,
-  signUpDeadline: events.signUpDeadline,
-};
+const placeColumns = {
+  id: true,
+  name: true,
+  street: true,
+  postalCode: true,
+  city: true,
+  directions: true,
+  description: true,
+  mapsUrl: true,
+  isHome: true,
+} as const;
 
-export type UpcomingEvent = Awaited<
-  ReturnType<typeof getUpcomingEvents>
->[number];
+async function loadEvents(where?: { publishedOnly: boolean }) {
+  const rows = await db.query.events.findMany({
+    where: where?.publishedOnly ? eq(events.isPublished, true) : undefined,
+    orderBy: [asc(events.startDate)],
+    with: {
+      savedLocation: { columns: placeColumns },
+      ageGroups: { with: { ageGroup: true } },
+      exceptions: { with: { savedLocation: { columns: placeColumns } } },
+    },
+  });
 
-export async function getUpcomingEvents() {
-  return await db
-    .select(eventFields)
-    .from(events)
-    .where(gte(lastDay, startOfTodayBrussels))
-    .orderBy(events.startDate)
-    .limit(20);
+  return rows.map((row): EventRecord => ({
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    startDate: row.startDate,
+    endDate: row.endDate,
+    allDay: row.allDay,
+    recurrence: row.recurrence,
+    yieldsToEvents: row.yieldsToEvents,
+    replacesRecurring: row.replacesRecurring,
+    replacesWeekend: row.replacesWeekend,
+    status: row.status,
+    isPublished: row.isPublished,
+    locationId: row.locationId,
+    location: row.location,
+    savedLocation: row.savedLocation,
+    prices: row.prices,
+    registration: row.registration,
+    registrationInfo: row.registrationInfo,
+    registrationUrl: row.registrationUrl,
+    signUpDeadline: row.signUpDeadline,
+    capacity: row.capacity,
+    isFull: row.isFull,
+    links: row.links,
+    groupTimes: row.groupTimes,
+    coverImageUrl: row.coverImageUrl,
+    showCover: row.showCover,
+    isCamp: row.isCamp,
+    ageGroups: row.ageGroups
+      .map((link) => toAgeGroupRecord(link.ageGroup))
+      .sort(compareGroups),
+    exceptions: row.exceptions.map((e) => ({
+      date: e.date,
+      cancelled: e.cancelled,
+      excludedAgeGroupIds: e.excludedAgeGroupIds,
+      note: e.note,
+      title: e.title,
+      startTime: e.startTime,
+      endTime: e.endTime,
+      locationId: e.locationId,
+      location: e.location,
+      savedLocation: e.savedLocation,
+    })),
+  }));
 }
 
-export async function getEventById(id: number) {
-  const [event] = await db
-    .select({
-      ...eventFields,
-      isPast: sql<boolean>`${lastDay} < ${startOfTodayBrussels}`,
+function toAgeGroupRecord(
+  group: typeof ageGroups.$inferSelect,
+): AgeGroupRecord {
+  return {
+    id: group.id,
+    name: group.name,
+    color: group.color,
+    afdeling: group.afdeling,
+    firstGrade: group.firstGrade,
+    lastGrade: group.lastGrade,
+    description: group.description,
+    infoUrl: group.infoUrl,
+    photoUrl: group.photoUrl,
+    leidingPhotoUrl: group.leidingPhotoUrl,
+    badgeUrl: group.badgeUrl,
+    mascotName: group.mascotName,
+    mascotImageUrl: group.mascotImageUrl,
+    leaders: group.leaders,
+    active: group.active,
+    gender: group.gender,
+    parentId: group.parentId,
+    order: group.order,
+  };
+}
+
+/** Published events only; cached until something changes in beheer. */
+export const getPublishedEvents = cache(
+  cachedContent("events:published", () => loadEvents({ publishedOnly: true })),
+);
+
+/** Everything, drafts included, for beheer. */
+export function getAllEventRecords() {
+  return loadEvents();
+}
+
+/** Every group, active or not (beheer). */
+export const getAgeGroups = cache(
+  cachedContent("age-groups", async () => {
+    const rows = await db
+      .select()
+      .from(ageGroups)
+      .orderBy(asc(ageGroups.order), asc(ageGroups.id));
+    return sortGroups(rows.map(toAgeGroupRecord));
+  }),
+);
+
+export const getLocations = cachedContent(
+  "locations",
+  async (): Promise<PlaceRecord[]> =>
+    db
+      .select({
+        id: locations.id,
+        name: locations.name,
+        street: locations.street,
+        postalCode: locations.postalCode,
+        city: locations.city,
+        directions: locations.directions,
+        description: locations.description,
+        mapsUrl: locations.mapsUrl,
+        isHome: locations.isHome,
+      })
+      .from(locations)
+      .orderBy(asc(locations.order), asc(locations.name)),
+);
+
+/** The public agenda: everything from today for the coming months. */
+export async function getAgenda({
+  months = 6,
+  group,
+}: { months?: number; group?: AgeGroupRecord } = {}) {
+  const all = await getPublishedEvents();
+  const from = today();
+  return expandEvents(all, { from, to: addMonths(from, months) }).filter(
+    (o) =>
+      // A replaced Chirozondag is shown by the event that replaces it.
+      !o.replacedBy && (!group || isForAgeGroup(o, group)),
+  );
+}
+
+/** One event, or one date of a series, plus the series' next dates. */
+/**
+ * One event, or one date of a series, plus the series' next dates. Found by
+ * slug ("al-dente-2027-02-27"); an old numeric id still resolves, so links
+ * shared before slugs keep working (the page redirects them).
+ */
+export async function getOccurrence(slugOrId: string, date?: string) {
+  const all = await getPublishedEvents();
+  const event = /^\d+$/.test(slugOrId)
+    ? all.find((e) => e.id === Number(slugOrId))
+    : all.find((e) => eventSlug(e) === slugOrId);
+  if (!event) return null;
+  const id = event.id;
+
+  if (!event.recurrence) {
+    const [occurrence] = expandEvents(all, {
+      from: brusselsDay(event.startDate),
+      to: brusselsDay(event.endDate ?? event.startDate),
+    }).filter((o) => o.event.id === id);
+    return occurrence ? { occurrence, upcoming: [] } : null;
+  }
+
+  const from = today();
+  const upcoming = expandEvents(all, { from, to: addMonths(from, 12) }).filter(
+    (o) => o.event.id === id,
+  );
+  if (date) {
+    const [occurrence] = expandEvents(all, { from: date, to: date }).filter(
+      (o) => o.event.id === id && o.date === date,
+    );
+    if (!occurrence) return null;
+    return { occurrence, upcoming };
+  }
+  // Without a date, show the next one (or the last one, once the series ended).
+  const next =
+    upcoming.find((o) => !o.cancelled && !o.replacedBy) ??
+    upcoming[0] ??
+    expandEvents(all, {
+      from: addDays(from, -366),
+      to: from,
     })
-    .from(events)
-    .where(eq(events.id, id))
-    .limit(1);
-  return event ?? null;
+      .filter((o) => o.event.id === id)
+      .at(-1);
+  return next ? { occurrence: next, upcoming } : null;
+}
+
+/**
+ * The next regular Sunday (any published series that yields to other
+ * events) and the dates in the coming weeks that differ from it.
+ */
+export async function getSundayUpdate(weeks = 5) {
+  const all = await getPublishedEvents();
+  const from = today();
+  const dates = expandEvents(all, {
+    from,
+    to: addDays(from, weeks * 7),
+  }).filter((o) => o.isRecurring && o.event.yieldsToEvents);
+  return {
+    next: dates.find((o) => !o.cancelled && !o.replacedBy) ?? null,
+    changes: dates.filter(
+      (o) => o.cancelled || o.replacedBy || o.note || o.excluded.ids.length > 0,
+    ),
+  };
+}
+
+/** The groups running this Chirojaar, for the public filter. */
+export async function getActiveAgeGroups() {
+  return (await getAgeGroups()).filter((g) => g.active);
+}
+
+/** The Sunday hours, from the first published series that yields (the Chirozondag). */
+export async function getSundayHours() {
+  try {
+    const all = await getPublishedEvents();
+    const series = all.find(
+      (e) => e.recurrence && e.yieldsToEvents && !e.allDay,
+    );
+    if (!series) return null;
+    return {
+      start: brusselsTime(series.startDate),
+      end: series.endDate ? brusselsTime(series.endDate) : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** "Vanaf 5 jaar": the age of the youngest group running this year. */
+export async function getMinimumAge() {
+  try {
+    const grades = (await getAgeGroups())
+      .filter((g) => g.active && g.firstGrade !== null)
+      .map((g) => g.firstGrade!);
+    return grades.length > 0 ? gradeAge(Math.min(...grades)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The next (or current) camp in the calendar, for the countdown. */
+export async function getNextCamp() {
+  try {
+    const now = Date.now();
+    const camps = (await getPublishedEvents())
+      .filter((e) => e.isCamp && e.status !== "cancelled")
+      .filter((e) => (e.endDate ?? e.startDate).getTime() >= now - 86400000)
+      .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+    const camp = camps[0];
+    if (!camp) return null;
+    return {
+      start: camp.startDate,
+      end: camp.endDate ?? camp.startDate,
+      firstDay: brusselsDay(camp.startDate),
+      lastDay: brusselsDay(camp.endDate ?? camp.startDate),
+      href: `/kalender/${eventSlug(camp)}`,
+      description: camp.description,
+    };
+  } catch {
+    return null;
+  }
 }

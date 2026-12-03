@@ -19,6 +19,7 @@ pnpm build          # production build (needs Postgres: some pages prerender fro
 pnpm test:e2e       # Playwright smoke tests (e2e/)
 pnpm db:generate    # create a migration after editing src/server/db/schema.ts
 pnpm db:migrate     # apply migrations locally
+pnpm db:seed        # reset local data to the seed (localhost only); production: see docs/seeding.md
 ```
 
 Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:up`.
@@ -41,7 +42,7 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 
 - **Auth:** every server action that reads or writes admin data starts with `requireBeheerAccess()` or `requireAdminAuth()` from `~/lib/auth`. Never rely on the UI or the proxy alone.
 - **Env:** add new variables to `src/env.js` (validated) and `.env.example`. Import `env` from `~/env`; don't read `process.env` directly.
-- **Database:** change `schema.ts`, then `pnpm db:generate`. Never hand-write a migration without its snapshot. Production deploys apply migrations automatically, and preview deployments share the production database, so migrations must be backwards compatible (expand, deploy, then contract).
+- **Database:** change `schema.ts`, then `pnpm db:generate`. Never hand-write a migration without its snapshot. Deploys apply migrations automatically: production to the `public` schema, previews to a shared `preview` schema in the same database (`src/server/db/schema-name.ts`), so previews never touch production data. Migrations are generated for `public`; the deploy script rewrites them for `preview`, so never reference another schema by hand. Keep migrations backwards compatible (expand, deploy, then contract), because the old production build keeps serving until the new one is live.
 - **Drizzle:** `delete` and `update` must have a `where` (enforced by ESLint).
 - **Imports:** use the `~/` alias for `src/`; use `import type` for type-only imports.
 - **Styling:** Tailwind classes, merged with `cn()` from `~/lib/cn`. The public site uses the brand tokens in `src/styles/globals.css` and `src/components/site/`; the admin area uses HeroUI.

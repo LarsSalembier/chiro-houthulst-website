@@ -3,10 +3,12 @@ import { type Metadata, type Viewport } from "next";
 import { Familjen_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "./providers";
-import { SiteHeader } from "~/components/site/site-header";
-import { SiteFooter } from "~/components/site/site-footer";
 import { env } from "~/env";
+import { brandStyle } from "~/features/settings/brand";
+import { getSiteSettings } from "~/features/settings/queries";
 import { SITE_URL } from "~/lib/site";
+import { formatSundayHours } from "~/content/site";
+import { getMinimumAge, getSundayHours } from "~/features/calendar/queries";
 
 /** Body text: Familjen Grotesk (SIL OFL). */
 const body = Familjen_Grotesk({
@@ -31,64 +33,68 @@ const heading = localFont({
   display: "swap",
 });
 
-const description =
-  "Chiro Sint-Jan Houthulst: elke zondag van 14u tot 17u spelen voor jongens en meisjes vanaf 6 jaar.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Chiro Sint-Jan Houthulst",
-    template: "%s | Chiro Houthulst",
-  },
-  description,
-  keywords: [
-    "Chiro",
-    "Houthulst",
-    "jeugdbeweging",
-    "jeugdvereniging",
-    "jeugd",
-    "spel",
-    "activiteiten",
-  ],
-  authors: [
-    { name: "Chiro Houthulst", url: SITE_URL },
-    { name: "Lars Salembier", url: "https://github.com/larssalembier" },
-  ],
-  creator: "Chiro Houthulst",
-  publisher: "Chiro Houthulst",
-  formatDetection: {
-    email: true,
-    address: true,
-    telephone: true,
-  },
-  openGraph: {
-    type: "website",
-    locale: "nl_BE",
-    url: SITE_URL,
-    siteName: "Chiro Houthulst",
-    title: "Chiro Houthulst",
+export async function generateMetadata(): Promise<Metadata> {
+  const [hours, minimumAge] = await Promise.all([
+    getSundayHours(),
+    getMinimumAge(),
+  ]);
+  const description = `Chiro Sint-Jan Houthulst: elke zondag ${formatSundayHours(hours)} spelen voor jongens en meisjes${minimumAge ? ` vanaf ${minimumAge} jaar` : ""}.`;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: "Chiro Sint-Jan Houthulst",
+      template: "%s | Chiro Houthulst",
+    },
     description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Chiro Houthulst",
-    description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    keywords: [
+      "Chiro",
+      "Houthulst",
+      "jeugdbeweging",
+      "jeugdvereniging",
+      "jeugd",
+      "spel",
+      "activiteiten",
+    ],
+    authors: [
+      { name: "Chiro Houthulst", url: SITE_URL },
+      { name: "Lars Salembier", url: "https://github.com/larssalembier" },
+    ],
+    creator: "Chiro Houthulst",
+    publisher: "Chiro Houthulst",
+    formatDetection: {
+      email: true,
+      address: true,
+      telephone: true,
+    },
+    openGraph: {
+      type: "website",
+      locale: "nl_BE",
+      url: SITE_URL,
+      siteName: "Chiro Houthulst",
+      title: "Chiro Houthulst",
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Chiro Houthulst",
+      description,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  ...(env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
-};
+    ...(env.GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: env.GOOGLE_SITE_VERIFICATION } }
+      : {}),
+  };
+}
 
 /** Sent in the initial HTML, so the browser paints the right colours at once. */
 export const viewport: Viewport = {
@@ -96,13 +102,23 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { brandColor } = await getSiteSettings();
   return (
-    <html lang="nl-BE" className={`light ${body.variable} ${heading.variable}`}>
+    <html
+      lang="nl-BE"
+      className={`light ${body.variable} ${heading.variable}`}
+      // Smooth scrolling for anchors only, not when Next.js changes page.
+      data-scroll-behavior="smooth"
+    >
+      <head>
+        {/* The theme colour from Websitebeheer → Algemeen. */}
+        <style>{brandStyle(brandColor)}</style>
+      </head>
       <body>
         <Providers>
           <a
@@ -111,13 +127,7 @@ export default function RootLayout({
           >
             Naar de inhoud
           </a>
-          <div className="flex min-h-svh flex-col">
-            <SiteHeader />
-            <main id="inhoud" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
+          {children}
         </Providers>
       </body>
     </html>

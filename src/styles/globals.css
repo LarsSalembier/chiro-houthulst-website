@@ -67,6 +67,28 @@
   --separator: oklch(0.92 0.007 265);
   --backdrop: oklch(0.235 0.014 265 / 0.45);
   --radius: 0.75rem;
+  /* Fields get a visible edge, also on white dialogs (contrast). */
+  --border-width-field: 1px;
+  --field-border: oklch(0.235 0.014 265 / 0.2);
+  --field-border-hover: oklch(0.235 0.014 265 / 0.38);
+  --field-placeholder: oklch(0.55 0.018 265);
+}
+
+/*
+ * Our dialogs wrap header, body and footer in a <form> (so Enter submits).
+ * Keep the form a flex column, so a long body scrolls inside the dialog
+ * instead of running off the screen.
+ */
+.modal__dialog > form,
+.drawer__dialog > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.modal__dialog > form > .modal__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Buttons shrink slightly while pressed, so they feel responsive. */

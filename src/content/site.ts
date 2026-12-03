@@ -1,3 +1,6 @@
+import { DEFAULT_CAMP } from "~/features/camp/countdown";
+import type { SiteSettings } from "~/features/settings/schema";
+
 /**
  * All public-site copy and photos in one place.
  *
@@ -53,65 +56,101 @@ export const photos = {
   },
 } satisfies Record<string, Photo>;
 
+/**
+ * Fixed identity. Contact details, prices, camp dates and the Chiroheem's
+ * address are editable in beheer: see `getSiteSettings()`.
+ */
 export const site = {
   name: "Chiro Sint-Jan Houthulst",
   shortName: "Chiro Houthulst",
-  email: "chirohouthulst@hotmail.com",
-  address: {
-    street: "Jonkershovestraat 101S",
-    postalCode: "8650",
-    city: "Houthulst",
-    directions: "De ingang is rechts van de Carrefour.",
-    mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=Chiro+Houthulst+Jonkershovestraat+101S+8650+Houthulst",
-  },
-  socials: {
-    facebook: "https://www.facebook.com/chirohouthulst",
-    instagram: "https://www.instagram.com/chirohouthulst",
-  },
-  sunday: { day: "Elke zondag", hours: "14u – 17u" },
-  ages: "vanaf 6 jaar",
-  membershipFeeEur: 40,
-  tshirtPriceEur: 20,
-  camp: {
-    dates: "20 tot en met 30 juli",
-    /** Same dates every year, as "MM-DD". Drives the countdown. */
-    start: "07-20",
-    end: "07-30",
-    minimumSundays: 5,
-  },
-  uniformShop: { name: "de Banier", url: "https://www.debanier.be/" },
-  medicalCertificateUrl: "/Geneeskundig Attest Chiro 2022.pdf",
 } as const;
+
+/** An editable photo: known photos keep their size, uploads get 4:3. */
+function photoOf(src: string, alt: string): Photo {
+  const known = Object.values(photos).find((p) => p.src === src);
+  return {
+    src,
+    alt: alt || known?.alt || "",
+    width: known?.width ?? 1440,
+    height: known?.height ?? 1080,
+  };
+}
+
+const campMonth = new Intl.DateTimeFormat("nl-BE", {
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** "20 tot en met 30 juli", from "07-20" and "07-30". */
+export function formatCampDates(start: string, end: string) {
+  const date = (md: string) => new Date(`2000-${md}T12:00:00Z`);
+  const day = (md: string) => Number(md.slice(3, 5));
+  const sameMonth = start.slice(0, 2) === end.slice(0, 2);
+  return sameMonth
+    ? `${day(start)} tot en met ${day(end)} ${campMonth.format(date(end))}`
+    : `${day(start)} ${campMonth.format(date(start))} tot en met ${day(end)} ${campMonth.format(date(end))}`;
+}
+
+/** "14u", "14u30" from "14:30". */
+export function formatHour(time: string) {
+  const [h, m] = time.split(":") as [string, string];
+  return `${Number(h)}u${m === "00" ? "" : m}`;
+}
+
+/** The settings and derived facts the homepage copy depends on. */
+type CopySettings = SiteSettings & {
+  /** From the Chirozondag series; null without one. */
+  sundayHours: { start: string; end: string | null } | null;
+  /** From the youngest group running this year. */
+  minimumAge: number | null;
+  /** First and last day ("MM-DD") of the camp in the calendar, if any. */
+  camp: { start: string; end: string; description: string | null } | null;
+};
+
+/** "van 14u tot 17u", or "elke zondag" when the hours aren't known. */
+export function formatSundayHours(hours: CopySettings["sundayHours"]) {
+  if (!hours) return "elke zondag";
+  return hours.end
+    ? `van ${formatHour(hours.start)} tot ${formatHour(hours.end)}`
+    : `vanaf ${formatHour(hours.start)}`;
+}
+
+const paragraphs = (text: string) =>
+  text
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
 export const navigation = [
   { label: "Zondag", href: "/#zondag" },
-  { label: "Kalender", href: "/#kalender" },
+  { label: "Afdelingen", href: "/afdelingen" },
+  { label: "Kalender", href: "/kalender" },
   { label: "Kamp", href: "/#kamp" },
-  { label: "Inschrijven", href: "/#inschrijven" },
-  { label: "Tenten huren", href: "/tentverhuur" },
+  { label: "Verzekering", href: "/verzekeringen" },
+  { label: "Verhuur", href: "/tentverhuur" },
   { label: "Contact", href: "/#contact" },
 ] as const;
 
-export const home = {
+export const homeCopy = (settings: CopySettings) => ({
   hero: {
     /** Rendered as: "{lead} {highlight}" with a brush stroke under the highlight, then a line break and {tail}. */
-    title: { lead: "Elke", highlight: "zondag", tail: "Chiro." },
-    body: "Spelen, ravotten en vrienden maken, van 14u tot 17u in ons Chiroheem in Houthulst.",
+    title: {
+      lead: settings.heroLead,
+      highlight: settings.heroHighlight,
+      tail: settings.heroTail,
+    },
+    body: settings.heroBody.replaceAll(
+      "{uren}",
+      formatSundayHours(settings.sundayHours),
+    ),
     primaryCta: { label: "Kom eens proberen", href: "/#zondag" },
-    secondaryCta: { label: "Wat staat er gepland?", href: "/#kalender" },
-    badge: { top: "vanaf", bottom: "6 jaar" },
-    photo: photos.leiding,
+    secondaryCta: { label: "Kalender", href: "/kalender" },
+    photo: photoOf(settings.heroPhoto, settings.heroPhotoAlt),
   },
   sunday: {
-    title: "Een zondag in de Chiro",
-    paragraphs: [
-      "We spelen in groepen per leeftijd: grote spelen op het veld, knutselen, sport. Elke week is anders.",
-      "Ben je nieuw, kom dan gewoon langs. Je mag eerst een paar keer proberen voor je inschrijft.",
-    ],
-    photo: photos.zondag,
-    photosNote: "Foto's van onze zondagen en kampen staan op",
-    photosLink: "Instagram",
+    title: settings.sundayTitle,
+    paragraphs: paragraphs(settings.sundayText),
+    photo: photoOf(settings.sundayPhoto, settings.sundayPhotoAlt),
   },
   calendar: {
     title: "Wat staat er gepland",
@@ -121,14 +160,26 @@ export const home = {
     news: "Wijzigingen en het laatste nieuws staan altijd eerst op",
     newsLink: "onze Facebookpagina",
     loadError: "De kalender kon niet geladen worden.",
+    fullCalendar: "Bekijk de volledige kalender",
   },
   camp: {
-    title: "Elke zomer op kamp",
+    title: settings.campTitle,
     paragraphs: [
-      `Van ${site.camp.dates} zijn we samen weg, met grote spelen overdag en het kampvuur 's avonds: voor veel leden het hoogtepunt van het jaar.`,
-      `Wie mee wil, komt tijdens het jaar minstens ${site.camp.minimumSundays} keer naar de Chiro. Zo leren de leiding en de andere leden je kennen.`,
-    ],
-    photo: photos.kampvuur,
+      ...paragraphs(
+        settings.campText.replaceAll(
+          "{kampdata}",
+          settings.camp
+            ? formatCampDates(settings.camp.start, settings.camp.end)
+            : formatCampDates(
+                DEFAULT_CAMP.startMonthDay,
+                DEFAULT_CAMP.endMonthDay,
+              ),
+        ),
+      ),
+    ].filter(Boolean),
+    /** The camp activity's own description (who may come along…). */
+    more: paragraphs(settings.camp?.description ?? ""),
+    photo: photoOf(settings.campPhoto, settings.campPhotoAlt),
   },
   goodToKnow: {
     title: "Goed om te weten",
@@ -136,38 +187,40 @@ export const home = {
       {
         id: "inschrijven",
         title: "Inschrijven",
-        body: `Je schrijft in op zondag bij de leiding. Het lidgeld is €${site.membershipFeeEur} per jaar, en vanaf dan ben je ook verzekerd.`,
+        field: "knowSignUp" as const,
+        body: settings.knowSignUp,
       },
       {
         id: "uniform",
         title: "Uniform",
-        body: `Vanaf de Rakwi's draag je een Chiro-uniform. Dat koop je bij ${site.uniformShop.name} (dichtste winkel: Roeselare). Onze eigen T-shirt kost €${site.tshirtPriceEur} en koop je op zondag bij de leiding.`,
+        field: "knowUniform" as const,
+        body: settings.knowUniform,
         link: {
-          label: "Naar de website van de Banier",
-          href: site.uniformShop.url,
+          label: `Naar de website van ${settings.uniformShopName}`,
+          href: settings.uniformShopUrl,
         },
       },
       {
         id: "verzekering",
         title: "Verzekering",
-        body: "Leden en leiding zijn verzekerd tijdens elke Chiro-activiteit, en ook onderweg naar de Chiro en terug naar huis.",
+        field: "knowInsurance" as const,
+        body: settings.knowInsurance,
         link: { label: "Lees wat de verzekering dekt", href: "/verzekeringen" },
       },
     ],
   },
   tents: {
-    title: "Tenten huren",
-    body: "We verhuren onze tenten aan zowel verenigingen als particulieren, voor een feest, kamp of evenement.",
-    cta: { label: "Bekijk de tenten", href: "/tentverhuur" },
-    photo: photos.tent,
+    title: settings.tentsTitle,
+    body: settings.tentsText,
+    cta: { label: "Bekijk het aanbod", href: "/tentverhuur" },
+    photo: photoOf(settings.tentsPhoto, settings.tentsPhotoAlt),
   },
   contact: {
     title: "Contact",
-    intro:
-      "Met een vraag kan je ons op zondag aanspreken, een mail sturen of de hoofdleiding bellen.",
+    intro: settings.contactIntro,
     mainLeadersTitle: "Hoofdleiding",
     vbsTitle: "Volwassen begeleiding",
     routeLabel: "Route in Google Maps",
     loadError: "De telefoonnummers konden niet geladen worden.",
   },
-} as const;
+});

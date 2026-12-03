@@ -1,33 +1,38 @@
 import "server-only";
 
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
+import { slugify } from "~/lib/slug";
+import { cachedContent } from "~/server/cache";
 import { db } from "~/server/db/db";
 import { tentRentals, tentRentalTerms } from "~/server/db/schema";
 
-export async function getActiveTents() {
-  return await db
+export const getActiveTents = cachedContent("tents", () =>
+  db
     .select()
     .from(tentRentals)
     .where(eq(tentRentals.active, true))
-    .orderBy(asc(tentRentals.name));
-}
+    .orderBy(asc(tentRentals.name)),
+);
 
 export type Tent = Awaited<ReturnType<typeof getActiveTents>>[number];
 
-/** Only active tents have a public page. */
-export async function getActiveTentById(id: number) {
-  const [tent] = await db
-    .select()
-    .from(tentRentals)
-    .where(and(eq(tentRentals.id, id), eq(tentRentals.active, true)))
-    .limit(1);
-  return tent ?? null;
+/** "grote-tent": a tent's part of the URL. */
+export const tentSlug = (tent: { name: string }) => slugify(tent.name);
+
+/** Only active tents have a public page; old numeric links still resolve. */
+export async function getActiveTentBySlug(slug: string) {
+  const tents = await getActiveTents();
+  return (
+    (/^\d+$/.test(slug)
+      ? tents.find((t) => t.id === Number(slug))
+      : tents.find((t) => tentSlug(t) === slug)) ?? null
+  );
 }
 
-export async function getActiveTerms() {
-  return await db
+export const getActiveTerms = cachedContent("tent-terms", () =>
+  db
     .select()
     .from(tentRentalTerms)
     .where(eq(tentRentalTerms.active, true))
-    .orderBy(asc(tentRentalTerms.order));
-}
+    .orderBy(asc(tentRentalTerms.order)),
+);
