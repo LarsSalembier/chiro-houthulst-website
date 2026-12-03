@@ -49,6 +49,7 @@ mise run dev          # http://localhost:3000
 | `pnpm test:e2e`     | Playwright smoke tests (needs Postgres)        |
 | `pnpm db:generate`  | Create a migration from changes in `schema.ts` |
 | `pnpm db:migrate`   | Apply migrations                               |
+| `pnpm db:seed`      | Fill the local database (see docs/seeding.md)  |
 | `pnpm db:studio`    | Browse the database                            |
 | `mise run db:up`    | Start local Postgres (`db:down` to stop)       |
 
@@ -86,7 +87,10 @@ scripts/          # Deploy scripts
 
 Vercel deploys `main` to production and every PR to a preview.
 
-Production deploys apply pending database migrations before building ([`scripts/migrate-on-deploy.mjs`](./scripts/migrate-on-deploy.mjs)). Preview deployments use the production database but never migrate it, so keep migrations backwards compatible.
+Every deploy applies pending database migrations before building ([`scripts/migrate-on-deploy.mjs`](./scripts/migrate-on-deploy.mjs)). Production uses the `public` schema. Preview deployments use the same database but keep their own data in a `preview` schema ([`src/server/db/schema-name.ts`](./src/server/db/schema-name.ts)), so testing a PR never touches the real site. All previews share that one schema.
+
+- **Fill the preview data:** open `/beheer/onderhoud` on a preview and run the seed (see [docs/seeding.md](./docs/seeding.md)).
+- **Reset the preview data:** run `DROP SCHEMA preview CASCADE;` on the production database, then redeploy a preview. It recreates the schema from the migrations.
 
 ## Contributing
 
@@ -95,3 +99,7 @@ Branch from `main`, open a PR and make sure CI is green. PRs are squash-merged. 
 ## License
 
 Copyright © 2024–2026 Lars Salembier. All rights reserved. See [LICENSE](./LICENSE).
+
+## Seed data
+
+How to fill a database with the afdelingen, leiding, calendar and other starting data, locally and on production: [docs/seeding.md](./docs/seeding.md).

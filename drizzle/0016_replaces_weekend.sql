@@ -1,0 +1,1 @@
+ALTER TABLE "chirohouthulst-website_events" ADD COLUMN "replaces_weekend" boolean DEFAULT false NOT NULL;

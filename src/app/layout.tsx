@@ -1,99 +1,133 @@
 import "~/styles/globals.css";
-import Navbar from "./navbar";
-import DotPattern from "~/components/ui/dot-pattern";
+import { type Metadata, type Viewport } from "next";
+import { Familjen_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "./providers";
-import { type Metadata } from "next";
-import { FooterWrapper } from "./footer-wrapper";
 import { env } from "~/env";
+import { brandStyle } from "~/features/settings/brand";
+import { getSiteSettings } from "~/features/settings/queries";
 import { SITE_URL } from "~/lib/site";
+import { formatSundayHours } from "~/content/site";
+import { getMinimumAge, getSundayHours } from "~/features/calendar/queries";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Chiro Sint-Jan Houthulst",
-    template: "%s | Chiro Houthulst",
-  },
-  description:
-    "De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar in Houthulst. Elke zondag van 14u tot 17u is er Chiro.",
-  keywords: [
-    "Chiro",
-    "Houthulst",
-    "jeugdbeweging",
-    "jeugdvereniging",
-    "jeugd",
-    "spel",
-    "activiteiten",
+/** Body text: Familjen Grotesk (SIL OFL). */
+const body = Familjen_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+/** Headings: Apfel Grotezk by Collletttivo (SIL OFL), via Fontsource. */
+const heading = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/apfel-grotezk/files/apfel-grotezk-latin-400-normal.woff2",
+      weight: "400",
+    },
+    {
+      path: "../../node_modules/@fontsource/apfel-grotezk/files/apfel-grotezk-latin-700-normal.woff2",
+      weight: "700",
+    },
   ],
-  authors: [
-    { name: "Chiro Houthulst", url: SITE_URL },
-    { name: "Lars Salembier", url: "https://github.com/larssalembier" },
-  ],
-  creator: "Chiro Houthulst",
-  publisher: "Chiro Houthulst",
-  formatDetection: {
-    email: true,
-    address: true,
-    telephone: true,
-  },
-  openGraph: {
-    type: "website",
-    locale: "nl_BE",
-    url: SITE_URL,
-    siteName: "Chiro Houthulst",
-    title: "Chiro Houthulst",
-    description:
-      "De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar in Houthulst.",
-    images: [
-      {
-        url: "https://utfs.io/f/9igZHUjyeBOxaBH6J4oXDhskiH8OxmF37l2ceQIw5LuRqYWZ",
-        width: 500,
-        height: 250,
-        alt: "De openingsformatie bij Chiro Houthulst",
-      },
+  variable: "--font-heading",
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [hours, minimumAge] = await Promise.all([
+    getSundayHours(),
+    getMinimumAge(),
+  ]);
+  const description = `Chiro Sint-Jan Houthulst: elke zondag ${formatSundayHours(hours)} spelen voor jongens en meisjes${minimumAge ? ` vanaf ${minimumAge} jaar` : ""}.`;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: "Chiro Sint-Jan Houthulst",
+      template: "%s | Chiro Houthulst",
+    },
+    description,
+    keywords: [
+      "Chiro",
+      "Houthulst",
+      "jeugdbeweging",
+      "jeugdvereniging",
+      "jeugd",
+      "spel",
+      "activiteiten",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Chiro Houthulst",
-    description:
-      "De Chiro is een jeugdbeweging voor jongens en meisjes van 6 tot 18 jaar in Houthulst.",
-    images: [
-      "https://utfs.io/f/9igZHUjyeBOxaBH6J4oXDhskiH8OxmF37l2ceQIw5LuRqYWZ",
+    authors: [
+      { name: "Chiro Houthulst", url: SITE_URL },
+      { name: "Lars Salembier", url: "https://github.com/larssalembier" },
     ],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    creator: "Chiro Houthulst",
+    publisher: "Chiro Houthulst",
+    formatDetection: {
+      email: true,
+      address: true,
+      telephone: true,
+    },
+    openGraph: {
+      type: "website",
+      locale: "nl_BE",
+      url: SITE_URL,
+      siteName: "Chiro Houthulst",
+      title: "Chiro Houthulst",
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Chiro Houthulst",
+      description,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  ...(env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
+    ...(env.GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: env.GOOGLE_SITE_VERIFICATION } }
+      : {}),
+  };
+}
+
+/** Sent in the initial HTML, so the browser paints the right colours at once. */
+export const viewport: Viewport = {
+  themeColor: "#fcfcfe",
+  colorScheme: "light",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { brandColor } = await getSiteSettings();
   return (
-    <html lang="nl" className="light">
+    <html
+      lang="nl-BE"
+      className={`light ${body.variable} ${heading.variable}`}
+      // Smooth scrolling for anchors only, not when Next.js changes page.
+      data-scroll-behavior="smooth"
+    >
+      <head>
+        {/* The theme colour from Websitebeheer → Algemeen. */}
+        <style>{brandStyle(brandColor)}</style>
+      </head>
       <body>
         <Providers>
-          <div className="min-h-screen w-full">
-            <Navbar />
-            <DotPattern className="[mask-image:radial-gradient(50vw_circle_at_center,white,transparent)]" />
-            <main className="container mx-auto min-h-svh w-full px-4 pt-12 pb-8 sm:pb-8 md:px-16 md:pt-16 lg:pt-0 xl:px-32">
-              {children}
-            </main>
-            <FooterWrapper />
-          </div>
+          <a
+            href="#inhoud"
+            className="bg-bordeaux text-paper sr-only z-[60] rounded-full px-5 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          >
+            Naar de inhoud
+          </a>
+          {children}
         </Providers>
       </body>
     </html>

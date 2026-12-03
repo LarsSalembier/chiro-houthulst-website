@@ -12,7 +12,7 @@ test("medical certificate download on /verzekeringen resolves", async ({
   request,
 }) => {
   await page.goto("/verzekeringen");
-  const link = page.getByRole("link", { name: /geneeskundig getuigschrift/i });
+  const link = page.getByRole("link", { name: /getuigschrift downloaden/i });
   const href = await link.getAttribute("href");
   expect(href).toBeTruthy();
 
@@ -26,4 +26,20 @@ test("admin area redirects signed-out visitors to sign-in", async ({
 }) => {
   await page.goto("/beheer");
   await expect(page).toHaveURL(/\/sign-in/);
+});
+
+test("calendar page renders with a subscribable feed", async ({
+  page,
+  request,
+}) => {
+  const response = await page.goto("/kalender");
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Kalender" }),
+  ).toBeVisible();
+
+  const feed = await request.get("/kalender/agenda.ics");
+  expect(feed.status()).toBe(200);
+  expect(feed.headers()["content-type"]).toContain("text/calendar");
+  expect(await feed.text()).toContain("BEGIN:VCALENDAR");
 });

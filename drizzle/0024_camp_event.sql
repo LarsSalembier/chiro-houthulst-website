@@ -1,0 +1,1 @@
+ALTER TABLE "chirohouthulst-website_events" ADD COLUMN "is_camp" boolean DEFAULT false NOT NULL;
