@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ButtonLink } from "~/components/site/button-link";
@@ -108,7 +108,7 @@ export default async function EventPage(props: Props) {
             date={occurrence.date}
           />
           {cover && (
-            <Image
+            <Photo
               src={cover}
               alt=""
               width={1440}

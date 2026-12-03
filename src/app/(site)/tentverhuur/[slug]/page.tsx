@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ButtonLink } from "~/components/site/button-link";
@@ -65,7 +65,7 @@ export default async function TentPage({ params }: Props) {
             <h1 className="font-display text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
               {tent.name}
             </h1>
-            <Image
+            <Photo
               src={tentPhoto(tent.imageUrl)}
               alt={tent.name}
               width={1440}

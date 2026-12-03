@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { coverFor, type GalleryItem } from "~/features/gallery/cover";
 import { cn } from "~/lib/cn";
@@ -125,7 +125,7 @@ function Row({
           )}
         </span>
         {cover && (
-          <Image
+          <Photo
             src={cover}
             alt=""
             width={160}

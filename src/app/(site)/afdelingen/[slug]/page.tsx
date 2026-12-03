@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ButtonLink } from "~/components/site/button-link";
@@ -100,7 +100,7 @@ export default async function AfdelingPage({ params }: Props) {
           )}
         </div>
         {picture?.badge && (
-          <Image
+          <Photo
             src={picture.src}
             alt={`Afdelingskenteken van de ${group.name}`}
             width={160}
@@ -129,7 +129,7 @@ export default async function AfdelingPage({ params }: Props) {
         ) : (
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
             {(group.leidingPhotoUrl || (picture && !picture.badge)) && (
-              <Image
+              <Photo
                 src={group.leidingPhotoUrl ?? picture!.src}
                 alt={`De leiding van de ${group.name}`}
                 width={972}
@@ -179,11 +179,8 @@ export default async function AfdelingPage({ params }: Props) {
           </ul>
         )}
         <div className="mt-6">
-          <ButtonLink
-            href={`/kalender?afdeling=${groupSlug(group)}`}
-            variant="secondary"
-          >
-            Kalender van de {group.name}
+          <ButtonLink href="/kalender" variant="secondary">
+            Volledige kalender
           </ButtonLink>
         </div>
       </section>
@@ -192,7 +189,7 @@ export default async function AfdelingPage({ params }: Props) {
       {(extras.length > 0 || group.infoUrl || group.mascotImageUrl) && (
         <aside className="border-ink/10 text-ink-soft mt-20 flex flex-wrap items-center gap-x-10 gap-y-4 border-t pt-8 text-sm">
           {group.mascotImageUrl && (
-            <Image
+            <Photo
               src={group.mascotImageUrl}
               alt={mascot ? `${mascot}, de mascotte` : "De mascotte"}
               width={96}

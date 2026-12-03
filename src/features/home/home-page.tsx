@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { CalendarDays, Mail, MapPin, Phone } from "lucide-react";
 import { BrushUnderline } from "~/components/site/brush-underline";
@@ -158,7 +158,7 @@ export async function HomePage() {
             style={{ "--rise-delay": "90ms" } as React.CSSProperties}
           >
             <EditPhoto field="heroPhoto" initial={settings.heroPhoto}>
-              <Image
+              <Photo
                 src={hero.photo.src}
                 alt={hero.photo.alt}
                 width={hero.photo.width}
@@ -180,7 +180,7 @@ export async function HomePage() {
             initial={settings.sundayPhoto}
             className="hidden lg:block"
           >
-            <Image
+            <Photo
               src={sunday.photo.src}
               alt={sunday.photo.alt}
               width={sunday.photo.width}
@@ -270,7 +270,7 @@ export async function HomePage() {
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="lg:order-2">
             <EditPhoto field="campPhoto" initial={settings.campPhoto}>
-              <Image
+              <Photo
                 src={camp.photo.src}
                 alt={camp.photo.alt}
                 width={camp.photo.width}
@@ -373,7 +373,7 @@ export async function HomePage() {
       <section aria-labelledby="tenten-titel" className="pb-20 sm:pb-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <EditPhoto field="tentsPhoto" initial={settings.tentsPhoto}>
-            <Image
+            <Photo
               src={tents.photo.src}
               alt={tents.photo.alt}
               width={tents.photo.width}

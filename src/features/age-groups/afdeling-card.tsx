@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import {
   afdelingName,
@@ -56,7 +56,7 @@ export function AfdelingCard({ group }: { group: AgeGroupRecord }) {
         }
       >
         {picture && (
-          <Image
+          <Photo
             src={picture.src}
             alt=""
             fill

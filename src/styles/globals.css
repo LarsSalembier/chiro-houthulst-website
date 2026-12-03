@@ -116,6 +116,29 @@
   animation-delay: var(--rise-delay, 0ms);
 }
 
+/*
+ * Photos (components/site/photo.tsx): a tint in the photo's shape while it
+ * loads, with the half-loaded image kept out of view, then a short fade-in.
+ */
+.photo {
+  background-color: color-mix(in oklch, var(--color-ink) 6%, transparent);
+
+  &:not([data-loaded]) {
+    object-position: -100000px 0;
+  }
+
+  &[data-loaded] {
+    background-color: transparent;
+    animation: photo-in 320ms var(--ease-out);
+  }
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0.35;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

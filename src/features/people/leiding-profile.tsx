@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import type { Person } from "~/server/db/schema";
 import { profileFacts } from "./profile";
 
@@ -8,7 +8,7 @@ export function LeidingProfile({ person }: { person: Person }) {
   return (
     <article className="grid grid-cols-[6.5rem_1fr] gap-5 sm:grid-cols-[8rem_1fr]">
       {person.photoUrl ? (
-        <Image
+        <Photo
           src={person.photoUrl}
           alt=""
           width={256}

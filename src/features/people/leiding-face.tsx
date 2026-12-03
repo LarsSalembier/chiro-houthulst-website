@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import { cn } from "~/lib/cn";
 
 /** A person as a photo (or initial) with their name under it. */
@@ -15,7 +15,7 @@ export function LeidingFace({
   return (
     <figure className="flex w-28 flex-col items-center text-center sm:w-32">
       {photoUrl ? (
-        <Image
+        <Photo
           src={photoUrl}
           alt=""
           width={256}

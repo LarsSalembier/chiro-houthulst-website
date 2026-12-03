@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import useEmblaCarousel from "embla-carousel-react";
 import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -70,7 +70,7 @@ export function PhotoStrip({
               key={photo.id}
               className="min-w-0 shrink-0 grow-0 basis-[82%] pl-4 sm:basis-1/2 lg:basis-1/3"
             >
-              <Image
+              <Photo
                 src={photo.url}
                 alt={photo.alt}
                 width={960}

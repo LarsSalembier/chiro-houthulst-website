@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import Image from "next/image";
+import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
@@ -51,7 +51,7 @@ export default async function Tentverhuur() {
               Een feest, een kamp of een evenement? Onze tenten staan klaar.
             </p>
           </div>
-          <Image
+          <Photo
             src={photos.tent.src}
             alt={photos.tent.alt}
             width={photos.tent.width}
@@ -82,7 +82,7 @@ export default async function Tentverhuur() {
                     className="group flex h-full flex-col rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                      <Image
+                      <Photo
                         src={tentPhoto(tent.imageUrl)}
                         alt=""
                         fill
