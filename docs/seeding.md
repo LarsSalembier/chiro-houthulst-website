@@ -7,16 +7,16 @@ je er één keer (of na een nieuw Chirojaar) alles mee klaar.
 
 ## Wat zit waar
 
-| Wat                                                                            | Bestand                                                 | In git? |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ------- |
-| Afdelingen, splitsingen, kleuren                                               | `src/server/seed/calendar.ts` (`AGE_GROUPS`)            | ja      |
-| Locaties (Chiroheem, …)                                                        | `src/server/seed/calendar.ts` (`LOCATIONS`)             | ja      |
-| Galerij (vaste foto's)                                                         | `src/server/seed/calendar.ts` (`GALLERY`)               | ja      |
-| Kalender: Chirozondagen, vakanties, activiteiten, kamp                         | `src/server/seed/calendar.ts` (`calendarSeed`)          | ja      |
-| Officiële kentekens en mascottes                                               | `src/features/age-groups/official.ts` + `public/chiro/` | ja      |
-| Leiding: namen, functies, afdelingen, telefoon, foto's, kaartjes, groepsfoto's | `seed-data/leiding.json`                                | **nee** |
-| Algemene gegevens (e-mail, socials, teksten, kleur)                            | standaardwaarden in `src/features/settings/schema.ts`   | ja      |
-| Algemeen telefoonnummer                                                        | `seed-data/leiding.json` (`phone`)                      | **nee** |
+| Wat                                                                                | Bestand                                                 | In git? |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------- | ------- |
+| Afdelingen, splitsingen, kleuren                                                   | `src/server/seed/calendar.ts` (`AGE_GROUPS`)            | ja      |
+| Locaties (Chiroheem, …)                                                            | `src/server/seed/calendar.ts` (`LOCATIONS`)             | ja      |
+| Galerij (vaste foto's)                                                             | `src/server/seed/calendar.ts` (`GALLERY`)               | ja      |
+| Kalender: Chirozondagen, vakanties, activiteiten, kamp                             | `src/server/seed/calendar.ts` (`calendarSeed`)          | ja      |
+| Officiële kentekens en mascottes                                                   | `src/features/age-groups/official.ts` + `public/chiro/` | ja      |
+| Leiding: namen, functies, afdelingen, telefoon, foto's, kaartjes, groepsfoto's     | `seed-data/leiding.json`                                | **nee** |
+| Algemene gegevens (e-mail, socials, teksten en foto's van homepage en verzekering) | `src/server/seed/settings.ts`                           | ja      |
+| Algemeen telefoonnummer                                                            | `seed-data/leiding.json` (`phone`)                      | **nee** |
 
 `seed-data/leiding.json` bevat echte gegevens van echte mensen (ook
 minderjarigen) en staat daarom niet in git: de code is openbaar. **Bewaar een
@@ -26,8 +26,9 @@ bestand kan de seed de leiding niet aanvullen; de rest werkt wel.
 De foto's in dat bestand zijn links naar UploadThing (dezelfde opslag als de
 uploads op de site). Ze staan daar al: er moet niets meer geüpload worden.
 
-De algemene gegevens hoeven niet geseed te worden: wat nooit in Websitebeheer
-werd aangepast, gebruikt vanzelf de standaardwaarden uit de code.
+De code heeft zelf geen standaardwaarden voor de algemene gegevens: een site
+die niet geseed is, toont die velden gewoon niet. Alles komt dus uit de seed
+(of uit Websitebeheer).
 
 ## Lokaal
 
@@ -72,7 +73,8 @@ invulde blijft staan.
 4. **Open de onderhoudspagina**: `/beheer/onderhoud`. Ze staat niet in het
    menu; onderaan Websitebeheer → Algemeen staat een klein linkje "Onderhoud",
    alleen zichtbaar voor de websitebeheerder.
-5. **Kies wat je wil** (afdelingen, leiding, locaties, galerij, kalender).
+5. **Kies wat je wil** (algemeen, afdelingen, leiding, locaties, galerij,
+   kalender). Bij een nieuwe site: alles.
 6. **Kies bij "Leiding" het bestand** `seed-data/leiding.json` van je
    computer.
 7. **Typ `seed`** en klik op "Seed uitvoeren". Onderaan zie je wat er
@@ -80,6 +82,9 @@ invulde blijft staan.
 
 Wat de productieseed doet, per deel:
 
+- **Algemeen**: e-mail, socials, de teksten en foto's van de homepage en de
+  verzekeringspagina, en het algemene telefoonnummer (uit het
+  leidingsbestand). Vult enkel lege velden in.
 - **Afdelingen**: zet welke afdelingen dit jaar lopen (en hoe ze gesplitst
   zijn), met leerjaren en volgorde. Teksten, foto's, kenteken en mascotte
   vult hij enkel aan waar ze nog leeg zijn.
@@ -89,8 +94,8 @@ Wat de productieseed doet, per deel:
   verwijderd). VB blijven ongemoeid.
 - **Locaties**: voegt ontbrekende toe; het Chiroheem wordt het adres van de
   Chiro als er nog geen is.
-- **Galerij**: voegt ontbrekende foto's toe, ook de groepsfoto's van de
-  leiding.
+- **Galerij**: voegt ontbrekende foto's toe. De groepsfoto's van de leiding
+  komen in de galerij om uit te kiezen, niet in de carrousel.
 - **Kalender**: voegt de activiteiten van het lopende Chirojaar toe. Wat er al
   staat (zelfde titel op dezelfde dag, of een Chirozondag-reeks) wordt
   overgeslagen.

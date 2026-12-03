@@ -45,7 +45,7 @@ export const leidingSeedSchema = z.object({
   /** Group photo of each afdeling's leiding, by afdeling name. */
   teamPhotos: z.record(z.string(), url),
   hoofdleidingPhoto: url.optional(),
-  /** Team photos that also go into the gallery. */
+  /** Team photos for the gallery library (not the carousel). */
   teamGallery: z.array(z.object({ url, alt: text })).max(50),
 });
 

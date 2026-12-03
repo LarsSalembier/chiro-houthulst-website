@@ -100,15 +100,20 @@ export function PublicCalendar({
           hrefFor={hrefFor}
           empty={
             <>
-              Er staat nog niets gepland. Het laatste nieuws staat altijd eerst
-              op{" "}
-              <a
-                href={facebookUrl}
-                className="text-bordeaux font-medium underline underline-offset-4"
-              >
-                onze Facebookpagina
-              </a>
-              .
+              Er staat nog niets gepland.
+              {facebookUrl && (
+                <>
+                  {" "}
+                  Het laatste nieuws staat altijd eerst op{" "}
+                  <a
+                    href={facebookUrl}
+                    className="text-bordeaux font-medium underline underline-offset-4"
+                  >
+                    onze Facebookpagina
+                  </a>
+                  .
+                </>
+              )}
             </>
           }
         />

@@ -89,10 +89,12 @@ export async function InsurancePage({
               </EditText>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href={medicalCertificateUrl}>
-                <Download className="size-5" aria-hidden="true" />
-                Getuigschrift downloaden
-              </ButtonLink>
+              {medicalCertificateUrl && (
+                <ButtonLink href={medicalCertificateUrl}>
+                  <Download className="size-5" aria-hidden="true" />
+                  Getuigschrift downloaden
+                </ButtonLink>
+              )}
               <EditCertificate />
             </div>
           </section>

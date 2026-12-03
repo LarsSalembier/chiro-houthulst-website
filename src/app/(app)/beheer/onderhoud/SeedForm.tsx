@@ -16,6 +16,12 @@ import { seedProduction } from "./actions";
 
 const PARTS: { id: SeedPart; label: string; description: string }[] = [
   {
+    id: "algemeen",
+    label: "Algemeen",
+    description:
+      "E-mail, telefoon (uit het leidingsbestand), socials, de teksten en foto's van de homepage en de verzekeringspagina. Vult enkel lege velden in.",
+  },
+  {
     id: "afdelingen",
     label: "Afdelingen",
     description:
@@ -35,7 +41,8 @@ const PARTS: { id: SeedPart; label: string; description: string }[] = [
   {
     id: "galerij",
     label: "Galerij",
-    description: "De vaste foto's en de groepsfoto's van de leiding.",
+    description:
+      "De vaste foto's voor de carrousel. Groepsfoto's van de leiding komen enkel in de galerij om uit te kiezen, niet in de carrousel.",
   },
   {
     id: "kalender",

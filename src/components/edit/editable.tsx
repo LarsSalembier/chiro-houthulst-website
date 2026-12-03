@@ -285,3 +285,13 @@ function AddButton({
     </button>
   );
 }
+
+/**
+ * Where a photo goes when none is set: nothing on the public site, a tinted
+ * box in the photo's shape in the editor, so it can still be picked.
+ */
+export function PhotoPlaceholder({ className }: { className?: string }) {
+  const edit = usePageEdit();
+  if (!edit) return null;
+  return <div className={cn("bg-ink/[0.06]", className)} aria-hidden="true" />;
+}

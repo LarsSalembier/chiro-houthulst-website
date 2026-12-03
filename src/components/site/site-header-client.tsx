@@ -62,25 +62,29 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
           </nav>
 
           {/* News goes on Facebook first; Instagram has the photos. */}
-          <div className="border-ink/10 hidden shrink-0 items-center gap-1 border-l pl-3 lg:flex xl:pl-4">
-            <a
-              href={socials.facebook}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Facebook (opent in een nieuw tabblad)"
-              className="press text-ink hover:bg-paper-deep grid size-10 place-items-center rounded-full"
-            >
-              <FacebookIcon size={22} />
-            </a>
-            <a
-              href={socials.instagram}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram (opent in een nieuw tabblad)"
-              className="press text-ink-soft hover:text-ink hover:bg-paper-deep hidden size-10 place-items-center rounded-full xl:grid"
-            >
-              <InstagramIcon size={20} />
-            </a>
+          <div className="border-ink/10 hidden shrink-0 items-center gap-1 border-l pl-3 empty:hidden lg:flex xl:pl-4">
+            {socials.facebook && (
+              <a
+                href={socials.facebook}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook (opent in een nieuw tabblad)"
+                className="press text-ink hover:bg-paper-deep grid size-10 place-items-center rounded-full"
+              >
+                <FacebookIcon size={22} />
+              </a>
+            )}
+            {socials.instagram && (
+              <a
+                href={socials.instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram (opent in een nieuw tabblad)"
+                className="press text-ink-soft hover:text-ink hover:bg-paper-deep hidden size-10 place-items-center rounded-full xl:grid"
+              >
+                <InstagramIcon size={20} />
+              </a>
+            )}
           </div>
 
           <button
@@ -134,24 +138,28 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-10">
-              <a
-                href={socials.facebook}
-                target="_blank"
-                rel="noreferrer"
-                className="press bg-ink text-paper inline-flex min-h-12 items-center gap-2.5 rounded-full px-5 font-semibold"
-              >
-                <FacebookIcon size={20} />
-                Volg ons op Facebook
-              </a>
-              <a
-                href={socials.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="text-ink-soft hover:text-ink inline-flex min-h-12 items-center gap-2 font-medium"
-              >
-                <InstagramIcon size={18} />
-                Instagram
-              </a>
+              {socials.facebook && (
+                <a
+                  href={socials.facebook}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="press bg-ink text-paper inline-flex min-h-12 items-center gap-2.5 rounded-full px-5 font-semibold"
+                >
+                  <FacebookIcon size={20} />
+                  Volg ons op Facebook
+                </a>
+              )}
+              {socials.instagram && (
+                <a
+                  href={socials.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-ink-soft hover:text-ink inline-flex min-h-12 items-center gap-2 font-medium"
+                >
+                  <InstagramIcon size={18} />
+                  Instagram
+                </a>
+              )}
             </div>
           </Container>
         </nav>

@@ -5,6 +5,7 @@ import { BrushUnderline } from "~/components/site/brush-underline";
 import { ButtonLink } from "~/components/site/button-link";
 import { telHref } from "~/components/site/contact-list";
 import { ExternalLink } from "~/components/site/external-link";
+import { NavigateMenu } from "~/components/site/navigate-menu";
 import { Container } from "~/components/site/container";
 import { formatCampDates, homeCopy } from "~/content/site";
 import { cn } from "~/lib/cn";
@@ -30,7 +31,11 @@ import { SundayUpdate } from "~/features/calendar/sunday-update";
 import { getSiteSettings } from "~/features/settings/queries";
 import { getGallery } from "~/features/gallery/queries";
 import { PhotoStrip } from "~/components/site/photo-strip";
-import { EditPhoto, EditText } from "~/components/edit/editable";
+import {
+  EditPhoto,
+  EditText,
+  PhotoPlaceholder,
+} from "~/components/edit/editable";
 
 function SectionTitle({
   children,
@@ -65,6 +70,7 @@ export async function HomePage() {
       getMinimumAge(),
     ]);
   const [gallery, nextCamp] = await Promise.all([getGallery(), getNextCamp()]);
+  const { home } = settings;
   const { hero, sunday, calendar, camp, goodToKnow, tents, contact } = homeCopy(
     {
       ...settings,
@@ -158,15 +164,19 @@ export async function HomePage() {
             style={{ "--rise-delay": "90ms" } as React.CSSProperties}
           >
             <EditPhoto field="heroPhoto" initial={settings.heroPhoto}>
-              <Photo
-                src={hero.photo.src}
-                alt={hero.photo.alt}
-                width={hero.photo.width}
-                height={hero.photo.height}
-                priority
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="shadow-photo relative aspect-[4/3] w-full rounded-[2rem] object-cover"
-              />
+              {hero.photo ? (
+                <Photo
+                  src={hero.photo.src}
+                  alt={hero.photo.alt}
+                  width={hero.photo.width}
+                  height={hero.photo.height}
+                  priority
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="shadow-photo relative aspect-[4/3] w-full rounded-[2rem] object-cover"
+                />
+              ) : (
+                <PhotoPlaceholder className="shadow-photo relative aspect-[4/3] w-full rounded-[2rem]" />
+              )}
             </EditPhoto>
           </div>
         </Container>
@@ -180,14 +190,18 @@ export async function HomePage() {
             initial={settings.sundayPhoto}
             className="hidden lg:block"
           >
-            <Photo
-              src={sunday.photo.src}
-              alt={sunday.photo.alt}
-              width={sunday.photo.width}
-              height={sunday.photo.height}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="shadow-photo hidden aspect-[4/3] w-full rounded-[2rem] object-cover lg:block"
-            />
+            {sunday.photo ? (
+              <Photo
+                src={sunday.photo.src}
+                alt={sunday.photo.alt}
+                width={sunday.photo.width}
+                height={sunday.photo.height}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="shadow-photo hidden aspect-[4/3] w-full rounded-[2rem] object-cover lg:block"
+              />
+            ) : (
+              <PhotoPlaceholder className="shadow-photo hidden aspect-[4/3] w-full rounded-[2rem] lg:block" />
+            )}
           </EditPhoto>
           <div>
             <SectionTitle>
@@ -238,13 +252,15 @@ export async function HomePage() {
               <ButtonLink href="/kalender" variant="secondary">
                 {calendar.fullCalendar}
               </ButtonLink>
-              <p className="text-ink-soft mt-6">
-                {calendar.news}{" "}
-                <ExternalLink href={settings.facebookUrl}>
-                  {calendar.newsLink}
-                </ExternalLink>
-                .
-              </p>
+              {settings.facebookUrl && (
+                <p className="text-ink-soft mt-6">
+                  {calendar.news}{" "}
+                  <ExternalLink href={settings.facebookUrl}>
+                    {calendar.newsLink}
+                  </ExternalLink>
+                  .
+                </p>
+              )}
             </HomeAgenda>
           ) : (
             <div className="flex flex-col items-start gap-6">
@@ -253,9 +269,11 @@ export async function HomePage() {
                 <ButtonLink href="/kalender">
                   {calendar.fullCalendar}
                 </ButtonLink>
-                <ButtonLink href={settings.facebookUrl} variant="secondary">
-                  {calendar.emptyCta}
-                </ButtonLink>
+                {settings.facebookUrl && (
+                  <ButtonLink href={settings.facebookUrl} variant="secondary">
+                    {calendar.emptyCta}
+                  </ButtonLink>
+                )}
               </div>
             </div>
           )}
@@ -270,14 +288,18 @@ export async function HomePage() {
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="lg:order-2">
             <EditPhoto field="campPhoto" initial={settings.campPhoto}>
-              <Photo
-                src={camp.photo.src}
-                alt={camp.photo.alt}
-                width={camp.photo.width}
-                height={camp.photo.height}
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="aspect-[4/3] w-full rounded-[2rem] object-cover"
-              />
+              {camp.photo ? (
+                <Photo
+                  src={camp.photo.src}
+                  alt={camp.photo.alt}
+                  width={camp.photo.width}
+                  height={camp.photo.height}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+                />
+              ) : (
+                <PhotoPlaceholder className="aspect-[4/3] w-full rounded-[2rem]" />
+              )}
             </EditPhoto>
           </div>
           <div>
@@ -373,14 +395,18 @@ export async function HomePage() {
       <section aria-labelledby="tenten-titel" className="pb-20 sm:pb-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <EditPhoto field="tentsPhoto" initial={settings.tentsPhoto}>
-            <Photo
-              src={tents.photo.src}
-              alt={tents.photo.alt}
-              width={tents.photo.width}
-              height={tents.photo.height}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
-            />
+            {tents.photo ? (
+              <Photo
+                src={tents.photo.src}
+                alt={tents.photo.alt}
+                width={tents.photo.width}
+                height={tents.photo.height}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
+              />
+            ) : (
+              <PhotoPlaceholder className="shadow-photo aspect-[4/3] w-full rounded-[2rem]" />
+            )}
           </EditPhoto>
           <div>
             <SectionTitle>
@@ -417,18 +443,20 @@ export async function HomePage() {
               </EditText>
             </p>
             <ul className="mt-8 space-y-4 text-lg">
-              <li className="flex items-start gap-3">
-                <Mail
-                  className="text-bordeaux mt-1 size-5 shrink-0"
-                  aria-hidden="true"
-                />
-                <a
-                  href={`mailto:${settings.email}`}
-                  className="-my-2 inline-block py-2 hover:underline"
-                >
-                  {settings.email}
-                </a>
-              </li>
+              {settings.email && (
+                <li className="flex items-start gap-3">
+                  <Mail
+                    className="text-bordeaux mt-1 size-5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="-my-2 inline-block py-2 hover:underline"
+                  >
+                    {settings.email}
+                  </a>
+                </li>
+              )}
               {settings.phone && (
                 <li className="flex items-start gap-3">
                   <Phone
@@ -443,27 +471,28 @@ export async function HomePage() {
                   </a>
                 </li>
               )}
-              <li className="flex items-start gap-3">
-                <MapPin
-                  className="text-bordeaux mt-1 size-5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  {settings.home.street}, {settings.home.postalCode}{" "}
-                  {settings.home.city}
-                  {settings.home.directions && (
-                    <span className="text-ink-soft block text-base">
-                      {settings.home.directions}
-                    </span>
-                  )}
-                </span>
-              </li>
+              {home && (
+                <li className="flex items-start gap-3">
+                  <MapPin
+                    className="text-bordeaux mt-1 size-5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {home.street}, {home.postalCode} {home.city}
+                    {home.directions && (
+                      <span className="text-ink-soft block text-base">
+                        {home.directions}
+                      </span>
+                    )}
+                    <NavigateMenu
+                      className="mt-3 block"
+                      address={`${home.street}, ${home.postalCode} ${home.city}`}
+                      googleUrl={home.mapsUrl}
+                    />
+                  </span>
+                </li>
+              )}
             </ul>
-            <div className="mt-8">
-              <ButtonLink href={settings.home.mapsUrl} variant="secondary">
-                {contact.routeLabel}
-              </ButtonLink>
-            </div>
           </div>
 
           <div className="space-y-10">

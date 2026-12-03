@@ -6,7 +6,6 @@ import { cachedContent } from "~/server/cache";
 import { db } from "~/server/db/db";
 import { locations, siteSettings } from "~/server/db/schema";
 import {
-  defaultHomeAddress,
   defaultSiteSettings,
   mergeSettings,
   type HomeAddress,
@@ -37,7 +36,7 @@ const loadSettings = cachedContent("settings", async () => {
 });
 
 export const getSiteSettings = cache(
-  async (): Promise<SiteSettings & { home: HomeAddress }> => {
+  async (): Promise<SiteSettings & { home: HomeAddress | null }> => {
     try {
       const { row, home } = await loadSettings();
       return {
@@ -57,11 +56,11 @@ export const getSiteSettings = cache(
                     .join(" "),
                 )}`,
             }
-          : defaultHomeAddress,
+          : null,
       };
     } catch (error) {
-      console.error("Loading site settings failed, using defaults:", error);
-      return { ...defaultSiteSettings, home: defaultHomeAddress };
+      console.error("Loading site settings failed, showing none:", error);
+      return { ...defaultSiteSettings, home: null };
     }
   },
 );

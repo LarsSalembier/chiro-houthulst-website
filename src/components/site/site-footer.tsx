@@ -21,35 +21,47 @@ export async function SiteFooter() {
       <Container className="flex flex-col gap-10 py-12 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-4">
           <Logo />
-          <address className="text-ink-soft text-sm leading-relaxed not-italic">
-            {home.street}, {home.postalCode} {home.city}
-            <br />
-            <a
-              href={`mailto:${settings.email}`}
-              className="hover:text-ink underline"
-            >
-              {settings.email}
-            </a>
-          </address>
+          {(home || settings.email) && (
+            <address className="text-ink-soft text-sm leading-relaxed not-italic">
+              {home && (
+                <>
+                  {home.street}, {home.postalCode} {home.city}
+                  <br />
+                </>
+              )}
+              {settings.email && (
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="hover:text-ink underline"
+                >
+                  {settings.email}
+                </a>
+              )}
+            </address>
+          )}
           <div className="flex gap-2">
-            <a
-              href={settings.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chiro Houthulst op Facebook (opent in een nieuw tabblad)"
-              className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
-            >
-              <FacebookIcon size={20} />
-            </a>
-            <a
-              href={settings.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chiro Houthulst op Instagram (opent in een nieuw tabblad)"
-              className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
-            >
-              <InstagramIcon size={20} />
-            </a>
+            {settings.facebookUrl && (
+              <a
+                href={settings.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chiro Houthulst op Facebook (opent in een nieuw tabblad)"
+                className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
+              >
+                <FacebookIcon size={20} />
+              </a>
+            )}
+            {settings.instagramUrl && (
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chiro Houthulst op Instagram (opent in een nieuw tabblad)"
+                className="press border-ink/15 hover:border-ink/40 grid size-11 place-items-center rounded-full border"
+              >
+                <InstagramIcon size={20} />
+              </a>
+            )}
           </div>
         </div>
 

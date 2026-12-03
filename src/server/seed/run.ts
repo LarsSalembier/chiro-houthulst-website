@@ -36,6 +36,7 @@ import {
 } from "./calendar.ts";
 import { AFDELING_EXTRAS } from "../../features/age-groups/official.ts";
 import type { LeidingSeed } from "./leiding.ts";
+import { SETTINGS_SEED } from "./settings.ts";
 
 const {
   ageGroups,
@@ -52,8 +53,9 @@ const {
 export type SeedDb = PostgresJsDatabase<typeof schema>;
 export type SeedMode = "dev" | "production";
 export type SeedPart =
-  "afdelingen" | "leiding" | "locaties" | "galerij" | "kalender";
+  "algemeen" | "afdelingen" | "leiding" | "locaties" | "galerij" | "kalender";
 export const SEED_PARTS: SeedPart[] = [
+  "algemeen",
   "afdelingen",
   "leiding",
   "locaties",
@@ -90,6 +92,49 @@ export async function runSeed(
   }
 
   return db.transaction(async (tx) => {
+    // --- General settings -----------------------------------------------
+    // Contact details, socials, homepage and insurance copy. Empty seed
+    // values are skipped, so they never wipe what another part set.
+    if (parts.includes("algemeen")) {
+      const [row] = await tx
+        .select()
+        .from(siteSettings)
+        .where(eq(siteSettings.key, SETTINGS_KEY))
+        .limit(1);
+      const stored = (row?.value ?? {}) as Record<string, unknown>;
+      const isEmpty = (v: unknown) =>
+        v === undefined ||
+        v === null ||
+        v === "" ||
+        (Array.isArray(v) && v.length === 0);
+      const seed: Record<string, unknown> = {
+        ...SETTINGS_SEED,
+        ...(leiding?.phone && { phone: leiding.phone }),
+      };
+      const fill = Object.fromEntries(
+        Object.entries(seed).filter(
+          ([key, value]) => !isEmpty(value) && (dev || isEmpty(stored[key])),
+        ),
+      );
+      const next = { ...stored, ...fill };
+      if (row) {
+        await tx
+          .update(siteSettings)
+          .set({ value: next, updatedAt: new Date() })
+          .where(eq(siteSettings.key, SETTINGS_KEY));
+      } else {
+        await tx
+          .insert(siteSettings)
+          .values({ key: SETTINGS_KEY, value: next });
+      }
+      const count = Object.keys(fill).length;
+      report.algemeen = dev
+        ? `${count} velden gezet`
+        : count > 0
+          ? `${count} lege velden ingevuld`
+          : "alles stond al ingevuld";
+    }
+
     // --- Locations ------------------------------------------------------
     const locationIds: Record<string, number> = {};
     const existingLocations = await tx.select().from(locations);
@@ -309,8 +354,7 @@ export async function runSeed(
         removed = gone.length;
       }
 
-      // The hoofdleiding photo and the general phone number, unless they
-      // were filled in already.
+      // The hoofdleiding photo, unless one was chosen already.
       const [row] = await tx
         .select()
         .from(siteSettings)
@@ -322,7 +366,6 @@ export async function runSeed(
           (dev || !value.hoofdleidingPhoto) && {
             hoofdleidingPhoto: leiding.hoofdleidingPhoto,
           }),
-        ...(leiding.phone && (dev || !value.phone) && { phone: leiding.phone }),
       };
       if (Object.keys(fill).length > 0) {
         const next = { ...value, ...fill };
@@ -367,11 +410,20 @@ export async function runSeed(
             url: p.url,
             alt: p.alt,
             order: start + i,
-            // Team photos show in the strip, but aren't used as covers.
-            inStrip: true,
+            // Leiding and hoofdleiding photos stay out of the carousel and
+            // aren't used as covers: they're only there to pick from.
+            inStrip: !p.team,
             asCover: !p.team,
           })),
         );
+      }
+      // Earlier seeds put them in the carousel: take them out again.
+      const teamUrls = wanted.filter((p) => p.team).map((p) => p.url);
+      if (teamUrls.length > 0) {
+        await tx
+          .update(photos)
+          .set({ inStrip: false, asCover: false })
+          .where(inArray(photos.url, teamUrls));
       }
       report.galerij = `${add.length} foto's toegevoegd`;
     }

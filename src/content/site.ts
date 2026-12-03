@@ -65,8 +65,12 @@ export const site = {
   shortName: "Chiro Houthulst",
 } as const;
 
-/** An editable photo: known photos keep their size, uploads get 4:3. */
-function photoOf(src: string, alt: string): Photo {
+/**
+ * An editable photo: known photos keep their size, uploads get 4:3. Null
+ * when none is set (an unseeded site).
+ */
+function photoOf(src: string, alt: string): Photo | null {
+  if (!src) return null;
   const known = Object.values(photos).find((p) => p.src === src);
   return {
     src,
@@ -195,10 +199,12 @@ export const homeCopy = (settings: CopySettings) => ({
         title: "Uniform",
         field: "knowUniform" as const,
         body: settings.knowUniform,
-        link: {
-          label: `Naar de website van ${settings.uniformShopName}`,
-          href: settings.uniformShopUrl,
-        },
+        link: settings.uniformShopUrl
+          ? {
+              label: `Naar de website van ${settings.uniformShopName || "de winkel"}`,
+              href: settings.uniformShopUrl,
+            }
+          : undefined,
       },
       {
         id: "verzekering",
@@ -220,7 +226,6 @@ export const homeCopy = (settings: CopySettings) => ({
     intro: settings.contactIntro,
     mainLeadersTitle: "Hoofdleiding",
     vbsTitle: "Volwassen begeleiding",
-    routeLabel: "Route in Google Maps",
     loadError: "De telefoonnummers konden niet geladen worden.",
   },
 });

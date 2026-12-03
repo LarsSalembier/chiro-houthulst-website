@@ -6,7 +6,7 @@ import { ButtonLink } from "~/components/site/button-link";
 import { AddToCalendar } from "~/features/calendar/add-to-calendar";
 import { SITE_URL } from "~/lib/site";
 import { Container } from "~/components/site/container";
-import { ExternalLink } from "~/components/site/external-link";
+import { NavigateMenu } from "~/components/site/navigate-menu";
 import { AgeGroupDot } from "~/features/calendar/age-group-dot";
 import {
   formatCancelled,
@@ -220,9 +220,11 @@ export default async function EventPage(props: Props) {
                       {place.directions}
                     </span>
                   )}
-                  <span className="mt-1 block text-sm">
-                    <ExternalLink href={place.mapsUrl}>Route</ExternalLink>
-                  </span>
+                  <NavigateMenu
+                    className="mt-3 block"
+                    address={place.address ?? place.name}
+                    googleUrl={place.mapsUrl}
+                  />
                 </>
               ) : (
                 formatPlaceName(occurrence)
