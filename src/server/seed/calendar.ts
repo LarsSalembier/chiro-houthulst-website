@@ -52,8 +52,8 @@ export type SeedEvent = {
     startTime: string | null;
     endTime: string | null;
   }[];
-  /** A saved location by name, or free text. */
-  place: string | { text: string };
+  /** A saved location by name, or free text; none while it's unknown. */
+  place?: string | { text: string };
   prices?: SeedPrice[];
   registration?: "none" | "optional" | "required";
   registrationInfo?: string;
@@ -474,12 +474,12 @@ export function calendarSeed(day = iso(new Date())) {
       isCamp: true,
       time: ["10:00", "16:00"],
       endDay: ymd(Y1, 7, 30),
-      place: { text: "Kampplaats volgt" },
+      // No place: the site shows "Kampplaats volgt" until it's known.
       prices: [],
       registration: "required",
       registrationInfo:
         "Inschrijven doe je op de inschrijfdagen in het voorjaar.",
-      signUpDeadline: ymd(Y1, 6, 1),
+      signUpDeadline: ymd(Y1, 7, 1),
     },
   ];
 

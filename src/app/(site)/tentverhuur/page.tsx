@@ -87,7 +87,7 @@ export default async function Tentverhuur() {
                         alt=""
                         fill
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        className="transform-gpu object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                       />
                     </div>
                     <div className="mt-5 flex items-baseline justify-between gap-4">

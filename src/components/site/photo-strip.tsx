@@ -92,7 +92,7 @@ export function PhotoStrip({
               <span
                 key={i}
                 className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
+                  "h-1.5 rounded-full transition-[width,background-color] duration-300",
                   i === state.index ? "bg-ink w-6" : "bg-ink/20 w-1.5",
                 )}
               />

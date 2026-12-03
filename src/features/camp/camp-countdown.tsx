@@ -21,7 +21,7 @@ function Digit({ value }: { value: number }) {
     <span className="relative inline-block h-[1em] w-[0.6em] overflow-hidden select-none">
       <span
         className="absolute inset-x-0 top-0 flex flex-col transition-transform duration-300 ease-in-out will-change-transform motion-reduce:transition-none"
-        style={{ transform: `translateY(-${value}em)` }}
+        style={{ transform: `translate3d(0, -${value}em, 0)` }}
       >
         {Array.from({ length: 10 }, (_, digit) => (
           <span key={digit} className="block h-[1em] text-center leading-none">
@@ -80,8 +80,8 @@ function fireConfetti() {
 /**
  * The camp countdown: a headline in "keer slapen" that gets more excited as
  * camp comes closer, and a live clock (days, hours, minutes, seconds). The
- * days on the clock and the sleeps are the same number. Confetti the first
- * time you see a new number, and whenever you tap the clock.
+ * days on the clock and the sleeps are the same number. Confetti when the
+ * number went down since your last visit, and whenever you tap the clock.
  */
 export function CampCountdown({
   start,
@@ -92,10 +92,15 @@ export function CampCountdown({
 }) {
   const target = new Date(start).getTime();
   const [now, setNow] = useState(serverNow);
+  // The page can be an hour old: compare sleeps only once the clock runs here.
+  const [live, setLive] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const tick = () => setNow(Date.now());
+    const tick = () => {
+      setNow(Date.now());
+      setLive(true);
+    };
     const first = window.setTimeout(tick, 0);
     const id = window.setInterval(tick, 1000);
     return () => {
@@ -106,18 +111,19 @@ export function CampCountdown({
 
   const sleeps = sleepsUntil(new Date(target), new Date(now));
 
-  // Confetti once per new number, when the countdown comes into view.
+  // Confetti when the countdown comes into view with fewer sleeps than you
+  // saw last time. A first visit (or a new camp further away) just remembers.
   useEffect(() => {
     const node = ref.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    let seen: string | null = null;
+    if (!live || !node) return;
+    let seen: number | null = null;
     try {
-      seen = window.localStorage.getItem(STORAGE_KEY);
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      seen = stored === null ? null : Number(stored);
     } catch {
       return;
     }
-    if (seen === String(sleeps)) return;
+    if (seen === sleeps) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
@@ -125,15 +131,19 @@ export function CampCountdown({
         try {
           window.localStorage.setItem(STORAGE_KEY, String(sleeps));
         } catch {
-          // Without storage it just celebrates every visit.
+          return;
         }
-        fireConfetti();
+        const fewer = seen !== null && Number.isFinite(seen) && sleeps < seen;
+        const calm = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (fewer && !calm) fireConfetti();
       },
       { threshold: 0.6 },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [sleeps]);
+  }, [live, sleeps]);
 
   if (now >= target) {
     return (

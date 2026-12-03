@@ -10,10 +10,14 @@ import InstagramIcon from "~/components/icons/instagram-icon";
 import { Container } from "./container";
 import { Logo } from "./logo";
 
-/** Icon shown/hidden in place: cross-fade with a slight blur and scale. */
+/**
+ * Icon shown/hidden in place: cross-fade with a slight blur and scale, on
+ * its own GPU layer (transform-gpu) so phones don't hand it back and forth
+ * between CPU and GPU.
+ */
 const iconState = (visible: boolean) =>
   cn(
-    "absolute inset-0 size-6 transition-[opacity,transform,filter] duration-200 ease-out will-change-transform",
+    "absolute inset-0 size-6 transform-gpu transition-[opacity,transform,filter] duration-200 ease-out will-change-[opacity,transform,filter]",
     visible
       ? "scale-100 opacity-100 blur-none"
       : "scale-75 opacity-0 blur-[2px]",
@@ -38,7 +42,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
 
   return (
     <>
-      <header className="bg-paper/85 border-ink/10 sticky top-0 z-50 border-b backdrop-blur-md">
+      <header className="bg-paper/85 border-ink/10 sticky top-0 z-50 transform-gpu border-b backdrop-blur-md">
         <Container className="flex h-16 items-center justify-between gap-4 xl:gap-6">
           <Logo onClick={() => setOpen(false)} />
 
@@ -100,7 +104,8 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
         id="mobile-menu"
         inert={!open}
         className={cn(
-          "bg-paper fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto transition-[opacity,visibility] duration-200 ease-out lg:hidden",
+          // Own GPU layer, so the fade doesn't repaint on the CPU.
+          "bg-paper fixed inset-x-0 top-16 bottom-0 z-40 transform-gpu overflow-y-auto transition-[opacity,visibility] duration-200 ease-out will-change-[opacity] lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
@@ -112,7 +117,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
                   key={item.href}
                   style={{ transitionDelay: open ? `${index * 30}ms` : "0ms" }}
                   className={cn(
-                    "transition-[opacity,transform] duration-200 ease-out will-change-transform",
+                    "transform-gpu transition-[opacity,transform] duration-200 ease-out will-change-[opacity,transform]",
                     open
                       ? "translate-y-0 opacity-100"
                       : "-translate-y-1.5 opacity-0",

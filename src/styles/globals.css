@@ -99,15 +99,17 @@
   transition-timing-function: var(--ease-out);
 
   &:active:not(:disabled) {
-    transform: scale(0.97);
+    /* 3D so phones run it on the GPU. */
+    transform: scale3d(0.97, 0.97, 1);
   }
 }
 
 /* One-time entrance for the hero; stagger with --rise-delay. */
+/* translate3d, not translateY: keeps the animation on the GPU on phones. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 10px, 0);
   }
 }
 
@@ -133,9 +135,14 @@
   }
 }
 
+/* translateZ(0) puts the fade on the GPU just while it runs. */
 @keyframes photo-in {
   from {
     opacity: 0.35;
+    transform: translateZ(0);
+  }
+  to {
+    transform: translateZ(0);
   }
 }
 

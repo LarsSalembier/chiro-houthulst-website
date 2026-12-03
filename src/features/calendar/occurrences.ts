@@ -206,7 +206,8 @@ export function placeOf(
       isHome: saved.isHome,
     };
   }
-  if (text?.trim()) {
+  // "Kampplaats volgt", "nog te bepalen": not a place yet, so no route.
+  if (text?.trim() && !PLACEHOLDER_PLACE.test(text)) {
     return {
       name: text.trim(),
       address: null,
@@ -218,6 +219,8 @@ export function placeOf(
   }
   return null;
 }
+
+const PLACEHOLDER_PLACE = /\bvolgt\b|nog te bepalen|onbekend|^\?+$/i;
 
 export function mapsSearch(query: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;

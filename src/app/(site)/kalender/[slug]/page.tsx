@@ -225,7 +225,7 @@ export default async function EventPage(props: Props) {
                   </span>
                 </>
               ) : (
-                "Locatie volgt"
+                formatPlaceName(occurrence)
               )}
             </Fact>
             <Fact label="Voor wie">

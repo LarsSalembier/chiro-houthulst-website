@@ -16,6 +16,7 @@ je er één keer (of na een nieuw Chirojaar) alles mee klaar.
 | Officiële kentekens en mascottes                                               | `src/features/age-groups/official.ts` + `public/chiro/` | ja      |
 | Leiding: namen, functies, afdelingen, telefoon, foto's, kaartjes, groepsfoto's | `seed-data/leiding.json`                                | **nee** |
 | Algemene gegevens (e-mail, socials, teksten, kleur)                            | standaardwaarden in `src/features/settings/schema.ts`   | ja      |
+| Algemeen telefoonnummer                                                        | `seed-data/leiding.json` (`phone`)                      | **nee** |
 
 `seed-data/leiding.json` bevat echte gegevens van echte mensen (ook
 minderjarigen) en staat daarom niet in git: de code is openbaar. **Bewaar een
@@ -114,6 +115,7 @@ je enkel aan te passen voor nieuwe mensen.
 ```jsonc
 {
   "year": 2026, // Chirojaar waarin leeftijd en jaren gelden
+  "phone": "0470 00 00 00", // optioneel: algemeen telefoonnummer van de Chiro
   "people": [
     {
       "name": "Voornaam Achternaam",

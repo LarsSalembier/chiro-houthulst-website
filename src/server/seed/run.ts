@@ -309,15 +309,23 @@ export async function runSeed(
         removed = gone.length;
       }
 
-      // The hoofdleiding photo, unless one was chosen already.
+      // The hoofdleiding photo and the general phone number, unless they
+      // were filled in already.
       const [row] = await tx
         .select()
         .from(siteSettings)
         .where(eq(siteSettings.key, SETTINGS_KEY))
         .limit(1);
       const value = (row?.value ?? {}) as Record<string, unknown>;
-      if (leiding.hoofdleidingPhoto && (dev || !value.hoofdleidingPhoto)) {
-        const next = { ...value, hoofdleidingPhoto: leiding.hoofdleidingPhoto };
+      const fill = {
+        ...(leiding.hoofdleidingPhoto &&
+          (dev || !value.hoofdleidingPhoto) && {
+            hoofdleidingPhoto: leiding.hoofdleidingPhoto,
+          }),
+        ...(leiding.phone && (dev || !value.phone) && { phone: leiding.phone }),
+      };
+      if (Object.keys(fill).length > 0) {
+        const next = { ...value, ...fill };
         if (row) {
           await tx
             .update(siteSettings)

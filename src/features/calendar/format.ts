@@ -194,8 +194,11 @@ export function formatLongDate(day: string) {
   return normalizeSpaces(capitalize(dayMonthYear.format(dayInstant(day))));
 }
 
-export function formatPlaceName(o: Pick<Occurrence, "place">) {
-  return o.place?.name ?? "Locatie volgt";
+/** The place, or "Kampplaats volgt" / "Locatie volgt" while it's unknown. */
+export function formatPlaceName(o: Pick<Occurrence, "place" | "event">) {
+  return (
+    o.place?.name ?? (o.event.isCamp ? "Kampplaats volgt" : "Locatie volgt")
+  );
 }
 
 export function formatAmount(amount: number) {

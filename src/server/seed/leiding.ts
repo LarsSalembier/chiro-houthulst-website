@@ -15,6 +15,8 @@ const url = z.url().max(2000);
 export const leidingSeedSchema = z.object({
   /** The Chirojaar (start year) the ages and years below are from. */
   year,
+  /** The Chiro's general phone number (Websitebeheer → Algemeen). */
+  phone: z.string().trim().max(30).optional(),
   people: z
     .array(
       z.object({
