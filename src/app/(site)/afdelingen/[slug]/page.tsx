@@ -2,7 +2,6 @@ import { type Metadata } from "next";
 import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
 import { ExternalLink } from "~/components/site/external-link";
 import {
@@ -16,9 +15,7 @@ import {
   isOfficialBadge,
   groupSlug,
 } from "~/features/age-groups/chiro";
-import { formatEventWhen, formatPlaceName } from "~/features/calendar/format";
-import { forGroup } from "~/features/calendar/occurrences";
-import { getAgenda, getAgeGroups } from "~/features/calendar/queries";
+import { getAgeGroups } from "~/features/calendar/queries";
 import { LeidingProfile } from "~/features/people/leiding-profile";
 import { LeidingSurprise } from "~/features/people/leiding-surprise";
 import { getSiteSettings } from "~/features/settings/queries";
@@ -61,14 +58,8 @@ export default async function AfdelingPage({ params }: Props) {
     getLeidingOf(group, groups),
     getSiteSettings(),
   ]);
-  const upcoming = (await getAgenda({ months: 3, group }))
-    .map((o) => forGroup(o, group, groups))
-    .filter((o) => !o.cancelled)
-    .slice(0, 6);
-
   const extras = [
     facts.official && { label: "Chiro-afdeling", value: facts.official },
-    mascot && { label: "Mascotte", value: mascot },
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
@@ -91,6 +82,23 @@ export default async function AfdelingPage({ params }: Props) {
               .filter(Boolean)
               .join(", ")}
           </p>
+          {mascot && (
+            <p className="text-ink-soft mt-3 flex items-center gap-2.5">
+              {group.mascotImageUrl && (
+                <Photo
+                  src={group.mascotImageUrl}
+                  alt=""
+                  width={80}
+                  height={80}
+                  className="size-10 rounded-lg object-contain"
+                />
+              )}
+              <span>
+                Met <span className="text-ink font-medium">{mascot}</span> als
+                mascotte
+              </span>
+            </p>
+          )}
           {group.description && (
             <div className="text-ink-soft mt-6 space-y-4 text-lg leading-relaxed">
               {group.description.split(/\n{2,}/).map((p) => (
@@ -132,11 +140,11 @@ export default async function AfdelingPage({ params }: Props) {
               <Photo
                 src={group.leidingPhotoUrl ?? picture!.src}
                 alt={`De leiding van de ${group.name}`}
-                width={972}
-                height={1172}
+                width={1200}
+                height={1200}
                 priority
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                className="shadow-photo aspect-[4/5] w-full rounded-[2rem] object-cover lg:sticky lg:top-24"
+                className="shadow-photo aspect-square w-full rounded-[2rem] object-cover lg:sticky lg:top-24"
               />
             )}
             <ul className="grid content-start gap-x-8 gap-y-10 sm:grid-cols-2">
@@ -150,53 +158,9 @@ export default async function AfdelingPage({ params }: Props) {
         )}
       </section>
 
-      {/* What's planned */}
-      <section aria-labelledby="gepland" className="mt-20 max-w-3xl">
-        <h2
-          id="gepland"
-          className="font-display text-2xl leading-tight font-bold"
-        >
-          Wat staat er gepland
-        </h2>
-        {upcoming.length === 0 ? (
-          <p className="text-ink-soft mt-4">
-            Nog niets gepland de komende maanden.
-          </p>
-        ) : (
-          <ul className="divide-ink/10 border-ink/10 mt-4 divide-y border-y">
-            {upcoming.map((o) => (
-              <li key={o.key}>
-                <Link href={o.href} className="group block py-3">
-                  <span className="font-medium group-hover:underline">
-                    {o.title}
-                  </span>
-                  <span className="text-ink-soft block text-sm">
-                    {formatEventWhen(o)}, {formatPlaceName(o)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-6">
-          <ButtonLink href="/kalender" variant="secondary">
-            Volledige kalender
-          </ButtonLink>
-        </div>
-      </section>
-
-      {/* The small print: official afdeling, mascot, more info */}
-      {(extras.length > 0 || group.infoUrl || group.mascotImageUrl) && (
+      {/* The small print: official afdeling, more info */}
+      {(extras.length > 0 || group.infoUrl) && (
         <aside className="border-ink/10 text-ink-soft mt-20 flex flex-wrap items-center gap-x-10 gap-y-4 border-t pt-8 text-sm">
-          {group.mascotImageUrl && (
-            <Photo
-              src={group.mascotImageUrl}
-              alt={mascot ? `${mascot}, de mascotte` : "De mascotte"}
-              width={96}
-              height={96}
-              className="size-16 object-contain"
-            />
-          )}
           {extras.map((extra) => (
             <p key={extra.label}>
               {extra.label}:{" "}

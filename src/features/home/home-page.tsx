@@ -173,7 +173,7 @@ export async function HomePage() {
       </section>
 
       {/* Sunday */}
-      <section id="zondag" className="py-20 sm:py-28">
+      <section id="zondag" className="pt-4 pb-20 sm:pb-28 lg:pt-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <EditPhoto
             field="sundayPhoto"

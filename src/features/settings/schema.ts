@@ -61,7 +61,7 @@ const defaultHome = {
   heroPhotoAlt: "De leidingsploeg in hun bordeaux Chiro-truien op een grasveld",
   sundayTitle: "Een zondag in de Chiro",
   sundayText:
-    "We spelen in groepen per leeftijd: grote spelen op het veld, knutselen, sport. Elke week is anders.\n\nBen je nieuw, kom dan gewoon langs. Je mag eerst een paar keer proberen voor je inschrijft.",
+    "Op zondag speel je met je eigen afdeling: kinderen van je leeftijd, met dezelfde leiding het hele jaar. De ene week is het een groot spel op het veld, de andere week een tocht, een knutselnamiddag of een sportdag. Vuile kleren horen erbij.\n\nBen je nieuw? Kom gewoon langs. Je mag eerst een paar keer meespelen voor je je inschrijft.",
   sundayPhoto: `${UPLOADS}Wcz6EUKtCqYzi3O4MHg1EXoT5U9vkldDnSej`,
   sundayPhotoAlt: "Leden spelen een spel op het grasveld",
   campTitle: "Elke zomer op kamp",
