@@ -23,7 +23,7 @@ import {
   getMinimumAge,
   getNextCamp,
   getSundayHours,
-  getSundayUpdate,
+  getNextSundays,
   getAgenda,
 } from "~/features/calendar/queries";
 import { SundayUpdate } from "~/features/calendar/sunday-update";
@@ -60,7 +60,7 @@ export async function HomePage() {
     await Promise.all([
       getSiteSettings(),
       settle(getAgenda({ months: 12 }), "agenda"),
-      settle(getSundayUpdate(), "sunday update"),
+      settle(getNextSundays(), "next sundays"),
       getSundayHours(),
       getMinimumAge(),
     ]);
@@ -207,7 +207,7 @@ export async function HomePage() {
                 ))}
               </EditText>
             </div>
-            {sundays.ok && <SundayUpdate {...sundays.data} />}
+            {sundays.ok && <SundayUpdate sundays={sundays.data} />}
           </div>
         </Container>
       </section>

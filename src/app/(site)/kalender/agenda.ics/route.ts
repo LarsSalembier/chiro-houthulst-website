@@ -1,5 +1,5 @@
 import { toIcs } from "~/features/calendar/ics";
-import { getAgenda } from "~/features/calendar/queries";
+import { getFeedOccurrences } from "~/features/calendar/queries";
 import { SITE_URL } from "~/lib/site";
 
 /**
@@ -7,7 +7,7 @@ import { SITE_URL } from "~/lib/site";
  * (?afdeling=, ?groep=) still work and get the whole calendar too.
  */
 export async function GET() {
-  const occurrences = await getAgenda({ months: 12 });
+  const occurrences = await getFeedOccurrences(12);
 
   return new Response(
     toIcs(occurrences, { name: "Chiro Houthulst", siteUrl: SITE_URL }),

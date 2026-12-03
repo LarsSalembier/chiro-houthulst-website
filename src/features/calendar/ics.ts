@@ -1,11 +1,26 @@
-import { formatCancelled, formatPrices } from "./format";
+import {
+  formatCancelled,
+  formatExcluded,
+  formatPlainDate,
+  formatPrices,
+  WEEKDAYS,
+} from "./format";
 import type { Occurrence } from "./occurrences";
-import { addDays } from "./time";
+import { addDays, weekday } from "./time";
 
 /**
  * iCalendar (RFC 5545) for "Zet in je agenda" and the subscribable feed.
  * Series are written out as single dates, so every calendar app shows the
- * exceptions and replacements exactly like the website.
+ * exceptions and replacements exactly like the website:
+ *
+ * - A Sunday without Chiro becomes an all-day "Geen Chiro: Kerstvakantie"
+ *   that doesn't block the afternoon.
+ * - A Sunday replaced on the same day is left out: the replacing activity
+ *   is in the feed itself. Replaced by something on another day, the Sunday
+ *   says so as an all-day "Geen Chiro".
+ * - A Sunday without some afdelingen says which in its title.
+ * - A cancelled activity stays visible as "Geannuleerd: …". Calendar apps
+ *   hide STATUS:CANCELLED in subscribed feeds, so it's never used.
  */
 
 export function toIcs(
@@ -25,11 +40,30 @@ export function toIcs(
   ];
 
   for (const o of occurrences) {
-    if (o.replacedBy) continue;
+    const sunday = o.isRecurring && o.event.yieldsToEvents;
+    if (o.replacedBy && o.replacedBy.date === o.date) continue;
+    const movedTo = o.replacedBy
+      ? `${o.replacedBy.title}, op ${WEEKDAYS[weekday(o.replacedBy.date)]} ${formatPlainDate(o.replacedBy.date).replace(/ \d{4}$/, "")}`
+      : null;
+    // No Chiro that day: a note on the day, not a blocked afternoon.
+    const dayOff = Boolean(movedTo) || (o.cancelled && sunday);
+    const excluded = o.cancelled ? null : formatExcluded(o, []);
+
+    const summary = movedTo
+      ? "Geen Chiro"
+      : o.cancelled
+        ? sunday
+          ? formatCancelled(o) // "Geen Chiro: Kerstvakantie"
+          : `Geannuleerd: ${o.title}`
+        : excluded
+          ? `${o.title}, ${lowerFirst(excluded.replace(/ \(.*\)$/, ""))}`
+          : o.title;
     const description = [
+      movedTo && `In de plaats: ${movedTo}.`,
+      excluded,
       o.note,
-      o.event.description,
-      o.event.prices.length > 0
+      dayOff ? null : o.event.description,
+      !dayOff && o.event.prices.length > 0
         ? `Prijs: ${formatPrices(o.event.prices).join(", ")}`
         : null,
       `${siteUrl}${o.href}`,
@@ -41,7 +75,7 @@ export function toIcs(
       "BEGIN:VEVENT",
       `UID:${o.key.replace(":", "-")}@chirohouthulst.be`,
       `DTSTAMP:${stamp}`,
-      ...(o.allDay
+      ...(o.allDay || dayOff
         ? [
             `DTSTART;VALUE=DATE:${o.firstDay.replaceAll("-", "")}`,
             `DTEND;VALUE=DATE:${addDays(o.lastDay, 1).replaceAll("-", "")}`,
@@ -50,15 +84,17 @@ export function toIcs(
             `DTSTART:${icsInstant(o.start)}`,
             `DTEND:${icsInstant(o.end ?? new Date(o.start.getTime() + 60 * 60 * 1000))}`,
           ]),
-      `SUMMARY:${escape(o.cancelled ? `${formatCancelled(o).split(":")[0]}: ${o.title}` : o.title)}`,
+      `SUMMARY:${escape(summary)}`,
       `DESCRIPTION:${escape(description)}`,
-      ...(o.place
+      ...(o.place && !dayOff
         ? [
             `LOCATION:${escape([o.place.name, o.place.address].filter(Boolean).join(", "))}`,
           ]
         : []),
       `URL:${siteUrl}${o.href}`,
-      `STATUS:${o.cancelled ? "CANCELLED" : "CONFIRMED"}`,
+      "STATUS:CONFIRMED",
+      // Free, not busy: a day off or a cancelled activity takes no time.
+      `TRANSP:${dayOff || o.cancelled ? "TRANSPARENT" : "OPAQUE"}`,
       "END:VEVENT",
     );
   }
@@ -101,4 +137,8 @@ function fold(line: string) {
   }
   parts.push(current);
   return parts.join("\r\n ");
+}
+
+function lowerFirst(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }

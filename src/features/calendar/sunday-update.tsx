@@ -1,46 +1,32 @@
 import Link from "next/link";
+import { cn } from "~/lib/cn";
 import {
   formatEventWhen,
   formatExcluded,
   formatPlainDate,
+  formatTimeRange,
   WEEKDAYS,
 } from "./format";
 import { weekday } from "./time";
 import type { Occurrence } from "./occurrences";
 
 /**
- * Under the Sunday text on the homepage: when the next one is, and which
- * Sundays in the coming weeks are different. Hidden without a Sunday series.
+ * Under the Sunday text on the homepage: the next three Chirozondagen in
+ * order, each with its hours or why there's no Chiro. Hidden without a
+ * Sunday series.
  */
-export function SundayUpdate({
-  next,
-  changes,
-}: {
-  next: Occurrence | null;
-  changes: Occurrence[];
-}) {
-  if (!next && changes.length === 0) return null;
+export function SundayUpdate({ sundays }: { sundays: Occurrence[] }) {
+  const [next, ...later] = sundays;
+  if (!next) return null;
   return (
-    <div className="border-ink/10 mt-8 border-t pt-6 text-lg">
-      {next && (
-        <p>
-          <span className="text-ink-soft">Volgende keer: </span>
-          <Link
-            href={next.href}
-            className="decoration-bordeaux/40 font-semibold underline underline-offset-4"
-          >
-            {lowerFirst(formatEventWhen(next))}
-          </Link>
-          {next.note && <span className="text-ink-soft">, {next.note}</span>}.
-        </p>
-      )}
-      {changes.length > 0 && (
-        <ul className="text-ink-soft mt-3 space-y-1">
-          {changes.map((o) => (
+    <div className="border-ink/10 mt-8 border-t pt-6">
+      <p className="text-ink-soft">Volgende Chirozondag</p>
+      <SundayLine sunday={next} className="mt-1 text-xl font-semibold" />
+      {later.length > 0 && (
+        <ul className="text-ink-soft mt-4 space-y-1.5">
+          {later.map((o) => (
             <li key={o.key}>
-              <Link href={o.href} className="hover:text-ink hover:underline">
-                {describe(o)}
-              </Link>
+              <SundayLine sunday={o} />
             </li>
           ))}
         </ul>
@@ -49,17 +35,55 @@ export function SundayUpdate({
   );
 }
 
+function SundayLine({
+  sunday,
+  className,
+}: {
+  sunday: Occurrence;
+  className?: string;
+}) {
+  const { date, detail, off } = describe(sunday);
+  return (
+    <Link href={sunday.href} className={cn("group block", className)}>
+      <span className="decoration-bordeaux/40 underline-offset-4 group-hover:underline">
+        {date}
+      </span>
+      {detail && (
+        <span className={cn(off && "text-bordeaux font-medium")}>{detail}</span>
+      )}
+    </Link>
+  );
+}
+
+/** "Zondag 6 december" + ", 14u – 17u" or ": geen Chiro (kerstvakantie)". */
 function describe(o: Occurrence) {
-  const date = formatPlainDate(o.date).replace(/ \d{4}$/, "");
-  if (o.replacedBy && o.replacedBy.date !== o.date)
-    return `Geen Chiro op ${date}: ${o.replacedBy.title} op ${WEEKDAYS[weekday(o.replacedBy.date)]}.`;
+  const date = formatEventWhen({ ...o, allDay: true });
+  if (o.replacedBy && o.replacedBy.date !== o.date) {
+    const day = formatPlainDate(o.replacedBy.date).replace(/ \d{4}$/, "");
+    return {
+      date,
+      detail: `: geen Chiro, wel ${o.replacedBy.title} op ${WEEKDAYS[weekday(o.replacedBy.date)]} ${day}`,
+      off: true,
+    };
+  }
   if (o.replacedBy)
-    return `Op ${date}: ${o.replacedBy.title}, in plaats van de gewone zondag.`;
-  const excluded = formatExcluded(o, []);
-  if (!o.cancelled && excluded) return `Op ${date}: ${lowerFirst(excluded)}.`;
+    return { date, detail: `: ${o.replacedBy.title}`, off: false };
   if (o.cancelled)
-    return `Geen Chiro op ${date}${o.note ? ` (${o.note.toLowerCase()})` : ""}.`;
-  return `Op ${date}: ${o.note}.`;
+    return {
+      date,
+      detail: `: geen Chiro${o.note ? ` (${o.note.toLowerCase()})` : ""}`,
+      off: true,
+    };
+  const time = formatTimeRange(o);
+  const excluded = formatExcluded(o, []);
+  const parts = [time, excluded ? lowerFirst(excluded) : o.note].filter(
+    Boolean,
+  );
+  return {
+    date,
+    detail: parts.length > 0 ? `, ${parts.join(", ")}` : null,
+    off: false,
+  };
 }
 
 function lowerFirst(text: string) {

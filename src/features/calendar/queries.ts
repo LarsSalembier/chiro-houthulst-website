@@ -220,22 +220,30 @@ export async function getOccurrence(slugOrId: string, date?: string) {
 }
 
 /**
- * The next regular Sunday (any published series that yields to other
- * events) and the dates in the coming weeks that differ from it.
+ * The next Chirozondagen (dates of a published series that yields to other
+ * events), in order, including the ones without Chiro. One per date.
  */
-export async function getSundayUpdate(weeks = 5) {
+export async function getNextSundays(count = 3) {
   const all = await getPublishedEvents();
   const from = today();
-  const dates = expandEvents(all, {
-    from,
-    to: addDays(from, weeks * 7),
-  }).filter((o) => o.isRecurring && o.event.yieldsToEvents);
-  return {
-    next: dates.find((o) => !o.cancelled && !o.replacedBy) ?? null,
-    changes: dates.filter(
-      (o) => o.cancelled || o.replacedBy || o.note || o.excluded.ids.length > 0,
-    ),
-  };
+  const now = new Date();
+  const sundays = expandEvents(all, { from, to: addDays(from, 26 * 7) })
+    .filter((o) => o.isRecurring && o.event.yieldsToEvents)
+    // Today's Sunday counts until it's over.
+    .filter((o) => o.allDay || (o.end ?? o.start) > now);
+  return sundays
+    .filter((o, i) => sundays.findIndex((x) => x.date === o.date) === i)
+    .slice(0, count);
+}
+
+/**
+ * Everything for the subscribable feed, replaced Sundays included: the feed
+ * shows a Sunday that moved to another day as "Geen Chiro".
+ */
+export async function getFeedOccurrences(months = 12) {
+  const all = await getPublishedEvents();
+  const from = today();
+  return expandEvents(all, { from, to: addMonths(from, months) });
 }
 
 /** The groups running this Chirojaar, for the public filter. */
