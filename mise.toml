@@ -2,7 +2,7 @@
 # Docs: https://mise.jdx.dev/
 
 [tools]
-node = "26"
+node = "26.15.1"
 pnpm = "12.23.0"
 
 [env]
