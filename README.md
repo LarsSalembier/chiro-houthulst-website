@@ -41,7 +41,8 @@ mise run dev          # http://localhost:3000
 
 | Command             | Description                                    |
 | ------------------- | ---------------------------------------------- |
-| `pnpm dev`          | Dev server                                     |
+| `mise run dev`      | Start local Postgres, then the dev server      |
+| `pnpm dev`          | Dev server only                                |
 | `pnpm check`        | Lint, typecheck and format check (same as CI)  |
 | `pnpm lint:fix`     | Fix lint issues                                |
 | `pnpm format:write` | Format all files                               |

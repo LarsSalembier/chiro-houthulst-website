@@ -11,7 +11,8 @@ User-facing copy is **Dutch (Flemish)**. Code, comments, commits and PRs are Eng
 ## Commands
 
 ```bash
-pnpm dev            # dev server
+mise run dev        # start local Postgres (and Docker if needed), then the dev server
+pnpm dev            # dev server only
 pnpm check          # lint + typecheck + Prettier: run before every commit
 pnpm lint:fix       # ESLint autofix
 pnpm format:write   # Prettier
