@@ -22,6 +22,7 @@ export default function AuthLayout({
       </header>
       <main
         id="inhoud"
+        tabIndex={-1}
         className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8"
       >
         {children}

@@ -30,7 +30,7 @@ const HOME = {
   heroPhotoAlt: "De leidingsploeg in hun bordeaux Chiro-truien op een grasveld",
   sundayTitle: "Hoe gaat dat dan?",
   sundayText:
-    "Op zondag speel je met kinderen van je leeftijd, in je eigen afdeling en met je eigen leiding. De ene week is het een groot spel op het veld, de andere week een tocht of een knutselnamiddag.\n\nBen je nieuw? Kom gerust eens proberen voor je inschrijft.",
+    "Op zondag speel je met vriendjes en vriendinnetjes van je leeftijd, in je eigen afdeling en met je eigen leiding. De ene week is het een groot spel op het veld, de andere week een tocht of een knutselnamiddag.\n\nBen je nieuw? Kom gerust eens proberen voor je inschrijft.",
   sundayPhoto: `${UPLOADS}Wcz6EUKtCqYzi3O4MHg1EXoT5U9vkldDnSej`,
   sundayPhotoAlt: "Leden spelen een spel op het grasveld",
   campTitle: "Elke zomer op kamp",

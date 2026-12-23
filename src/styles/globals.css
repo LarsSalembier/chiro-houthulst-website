@@ -280,6 +280,10 @@
     @apply bg-paper text-ink font-sans antialiased;
   }
 
+  #inhoud:focus {
+    outline: none;
+  }
+
   /* Headlines sit tighter than body text. */
   h1,
   h2,

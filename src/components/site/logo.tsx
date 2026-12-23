@@ -8,7 +8,6 @@ export function Logo({ onClick }: { onClick?: () => void }) {
       href="/"
       onClick={onClick}
       className="flex min-h-11 items-center gap-2.5"
-      aria-label={`${site.shortName}, naar de homepage`}
     >
       <ChiroHouthulstIcon size={36} color="var(--color-ink)" />
       {/* The short name where the menu needs the room (1024–1280px). */}

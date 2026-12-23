@@ -158,7 +158,7 @@ export function AdminShell({
         </Drawer.Backdrop>
       </Drawer>
 
-      <main id="inhoud" className="min-w-0">
+      <main id="inhoud" tabIndex={-1} className="min-w-0">
         <div className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-12">
           {children}
         </div>

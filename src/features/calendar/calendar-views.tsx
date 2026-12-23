@@ -420,7 +420,7 @@ export function MonthGrid({
                     className={cn(
                       "grid size-7 place-items-center rounded-full text-sm tabular-nums",
                       day === now && "bg-bordeaux text-paper font-semibold",
-                      outside && day !== now && "text-ink-soft/70",
+                      outside && day !== now && "text-ink-soft",
                     )}
                   >
                     {Number(day.slice(8, 10))}
@@ -781,7 +781,7 @@ function EventPill({
         }
       >
         {showTime && (
-          <span className="mr-1 tabular-nums opacity-75">
+          <span className="mr-1 font-normal tabular-nums">
             {formatTime(o.start)}
           </span>
         )}
@@ -812,7 +812,7 @@ function WeekCard({
           : "bg-bordeaux/10 hover:bg-bordeaux/16",
         !o.event.isPublished &&
           "border-ink/30 border border-dashed bg-transparent",
-        off && "opacity-60",
+        off && "bg-ink/4 text-ink-soft",
       )}
     >
       <span

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useDismiss } from "~/lib/use-dismiss";
 import { ArrowUpRight, ChevronDown, Navigation } from "lucide-react";
 import { cn } from "~/lib/cn";
 
@@ -27,24 +28,12 @@ export function NavigateMenu({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
+  useDismiss({ open, onClose: () => setOpen(false), root, trigger });
   useEffect(() => {
-    if (!open) return;
-    // Keyboard users land on the first app.
-    root.current?.querySelector<HTMLAnchorElement>("[data-app]")?.focus();
-    const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
+    if (open) root.current?.querySelector<HTMLElement>("[data-app]")?.focus();
   }, [open]);
 
   const q = encodeURIComponent(destination);
@@ -71,13 +60,14 @@ export function NavigateMenu({
   return (
     <div ref={root} className={cn("relative inline-block", className)}>
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
         className="press bg-bordeaux text-paper hover:bg-bordeaux-deep focus-visible:outline-bordeaux inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <Navigation className="size-[18px]" aria-hidden="true" />
+        <Navigation className="size-4.5" aria-hidden="true" />
         Navigeren
         <ChevronDown
           className={cn(

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useDismiss } from "~/lib/use-dismiss";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -30,6 +31,7 @@ export type Socials = { facebook: string; instagram: string };
 export function SiteHeaderClient({ socials }: { socials: Socials }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   /** On the homepage, "Contact" scrolls there visibly instead of jumping. */
   const onNavigate = (
@@ -47,15 +49,14 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
     });
   };
 
+  useDismiss({ open, onClose: () => setOpen(false), trigger: menuButton });
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
+    const behind = document.querySelectorAll<HTMLElement>("#inhoud, footer");
+    behind.forEach((el) => (el.inert = open));
     return () => {
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
+      behind.forEach((el) => (el.inert = false));
     };
   }, [open]);
 
@@ -108,6 +109,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
           </div>
 
           <button
+            ref={menuButton}
             type="button"
             className="press hover:bg-paper-deep -mr-2.5 grid size-11 place-items-center rounded-full lg:hidden"
             aria-label={open ? "Menu sluiten" : "Menu openen"}

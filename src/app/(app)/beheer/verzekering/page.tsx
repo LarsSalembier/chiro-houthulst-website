@@ -27,7 +27,7 @@ export default async function InsuranceEditPage() {
     >
       <div className="flex min-h-svh flex-col">
         <SiteHeader />
-        <main id="inhoud" className="flex-1">
+        <main id="inhoud" tabIndex={-1} className="flex-1">
           <InsurancePage editing={canEdit} />
         </main>
         <SiteFooter />

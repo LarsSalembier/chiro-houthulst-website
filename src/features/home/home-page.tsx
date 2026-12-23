@@ -230,7 +230,7 @@ export async function HomePage() {
 
       {/* Photos */}
       {gallery.some((p) => p.inStrip) && (
-        <section aria-labelledby="fotos-titel" className="pb-20 sm:pb-28">
+        <section className="pb-20 sm:pb-28">
           <Container>
             <h2 id="fotos-titel" className="sr-only">
               Foto&apos;s uit de Chiro

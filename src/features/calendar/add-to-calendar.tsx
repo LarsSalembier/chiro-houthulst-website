@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useDismiss } from "~/lib/use-dismiss";
 import { CalendarPlus, Check, Copy, Download } from "lucide-react";
 import { siApple, siGooglecalendar } from "simple-icons";
 import { cn } from "~/lib/cn";
@@ -140,27 +141,18 @@ function feedOptions(name: string, feedUrl: string) {
   return main;
 }
 
-/** Closes on a tap outside or Escape. */
+/** A menu that opens on the first option and closes like any other (useDismiss). */
 function useMenu() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
+  useDismiss({ open, onClose: () => setOpen(false), root, trigger });
   useEffect(() => {
-    if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
+    if (open)
+      root.current?.querySelector<HTMLElement>("[role] a, ul a")?.focus();
   }, [open]);
-  return { open, setOpen, root, id };
+  return { open, setOpen, root, trigger, id };
 }
 
 const menuPanel =
@@ -243,10 +235,11 @@ export function AddToCalendar({
   label?: string;
   className?: string;
 }) {
-  const { open, setOpen, root, id } = useMenu();
+  const { open, setOpen, root, trigger, id } = useMenu();
   return (
     <div ref={root} className={cn("relative", className)}>
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls={id}
