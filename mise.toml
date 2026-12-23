@@ -15,9 +15,9 @@ sources = ["package.json", "pnpm-lock.yaml", "mise.toml"]
 outputs = ["node_modules/.bin/next"]
 
 [tasks.dev]
-description = "Start Next.js dev server"
+description = "Start local Postgres, then the Next.js dev server"
 run = "pnpm dev"
-depends = ["install"]
+depends = ["install", "db:up"]
 
 [tasks.check]
 description = "Lint + TypeScript + Prettier (same checks as CI)"
@@ -35,8 +35,8 @@ run = "pnpm build"
 depends = ["install"]
 
 [tasks."db:up"]
-description = "Start local Postgres (Docker Compose)"
-run = "docker compose up -d postgres"
+description = "Start local Postgres (starts Docker if needed) and wait until it's ready"
+run = "./scripts/db-up.sh"
 
 [tasks."db:down"]
 description = "Stop local Postgres"
@@ -45,6 +45,11 @@ run = "docker compose down"
 [tasks."db:migrate"]
 description = "Apply Drizzle migrations"
 run = "pnpm db:migrate"
+depends = ["install"]
+
+[tasks."db:seed"]
+description = "Fill the local database with a realistic calendar"
+run = "pnpm db:seed"
 depends = ["install"]
 
 [tasks."db:studio"]
@@ -56,9 +61,7 @@ depends = ["install"]
 description = "First-time local bootstrap: deps + Postgres + migrations"
 run = """
 pnpm install
-docker compose up -d postgres
-echo "Waiting for Postgres..."
-until docker compose exec -T postgres pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
+./scripts/db-up.sh
 pnpm db:migrate
 echo "Done. Copy .env.example → .env (fill Clerk + UploadThing), then: mise run dev"
 """

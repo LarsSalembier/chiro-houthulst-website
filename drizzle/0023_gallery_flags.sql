@@ -1,0 +1,2 @@
+ALTER TABLE "chirohouthulst-website_photos" ADD COLUMN "in_strip" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "chirohouthulst-website_photos" ADD COLUMN "as_cover" boolean DEFAULT true NOT NULL;

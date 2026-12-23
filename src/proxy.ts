@@ -2,7 +2,11 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 
 /**
  * Clerk session plumbing only. Auth gates live on the resources
- * (see `requireBeheerAccess` / `requireAdminAuth` and `src/app/beheer/layout.tsx`).
+ * (see `requireBeheerAccess` / `requireAdminAuth` and the admin layout).
+ *
+ * Runs only on admin, sign-in and API routes: public pages never touch
+ * Clerk, so visitors get no cookies (see the cookie policy). Server actions
+ * post to the page they are called from, so admin actions stay covered.
  */
 export default clerkMiddleware({
   signInUrl: "/sign-in",
@@ -11,7 +15,10 @@ export default clerkMiddleware({
 
 export const config = {
   matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/beheer/:path*",
+    "/sign-in/:path*",
+    "/sign-up/:path*",
+    "/unauthorized",
     "/(api)(.*)",
   ],
 };

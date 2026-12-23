@@ -1,8 +1,7 @@
-import { currentUser } from "@clerk/nextjs/server";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 
-import { hasAdminRole } from "~/lib/auth";
+import { getAccess } from "~/lib/auth";
 
 const f = createUploadthing();
 
@@ -18,11 +17,40 @@ export const ourFileRouter = {
     },
   })
     .middleware(async () => {
-      const user = await currentUser();
-      if (!user || !hasAdminRole(user)) {
+      const access = await getAccess();
+      if (!access?.canEditSomething) {
         throw new UploadThingError("Unauthorized");
       }
-      return { userId: user.id };
+      return { userId: access.userId };
+    })
+    .onUploadComplete(async ({ metadata, file }) => {
+      return { uploadedBy: metadata.userId, url: file.ufsUrl };
+    }),
+  /** Admin-only: several photos at once for the gallery. */
+  galleryUploader: f({
+    image: { maxFileSize: "8MB", maxFileCount: 20 },
+  })
+    .middleware(async () => {
+      const access = await getAccess();
+      if (!access?.canEditSomething) {
+        throw new UploadThingError("Unauthorized");
+      }
+      return { userId: access.userId };
+    })
+    .onUploadComplete(async ({ metadata, file }) => {
+      return { uploadedBy: metadata.userId, url: file.ufsUrl };
+    }),
+  /** Admin-only attachments for events: a letter, a packing list, a map. */
+  fileUploader: f({
+    pdf: { maxFileSize: "8MB", maxFileCount: 1 },
+    image: { maxFileSize: "4MB", maxFileCount: 1 },
+  })
+    .middleware(async () => {
+      const access = await getAccess();
+      if (!access?.canEditSomething) {
+        throw new UploadThingError("Unauthorized");
+      }
+      return { userId: access.userId };
     })
     .onUploadComplete(async ({ metadata, file }) => {
       return { uploadedBy: metadata.userId, url: file.ufsUrl };

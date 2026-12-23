@@ -78,6 +78,19 @@ jobs:
       - name: Apply migrations (same script Vercel production runs)
         run: pnpm db:migrate:deploy --force
 
+      # Previews migrate a separate "preview" schema with rewritten SQL; make
+      # sure every migration still applies there.
+      - name: Apply migrations to the preview schema
+        run: pnpm db:migrate:deploy
+        env:
+          VERCEL_ENV: preview
+
+      # The site as deploys leave it: reset to the seed (without the
+      # leidingsbestand, which isn't in the repo). Pages like /verzekeringen
+      # only show what the seed fills in.
+      - name: Seed the database
+        run: pnpm db:seed
+
       - name: Run smoke tests
         run: pnpm test:e2e
 

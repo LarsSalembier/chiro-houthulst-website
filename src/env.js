@@ -12,6 +12,8 @@ export const env = createEnv({
     UPLOADTHING_TOKEN: z.string().min(1),
     /** Google Search Console HTML-tag content (optional). */
     GOOGLE_SITE_VERIFICATION: z.string().min(1).optional(),
+    /** seed-data/leiding.json, read by scripts/seed-on-deploy.ts during builds (optional). */
+    SEED_LEIDING: z.string().min(1).optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -36,6 +38,7 @@ export const env = createEnv({
     CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
     UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
     GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION,
+    SEED_LEIDING: process.env.SEED_LEIDING,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
   },

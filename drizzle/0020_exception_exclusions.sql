@@ -1,0 +1,1 @@
+ALTER TABLE "chirohouthulst-website_event_exceptions" ADD COLUMN "excluded_age_group_ids" jsonb DEFAULT '[]'::jsonb NOT NULL;

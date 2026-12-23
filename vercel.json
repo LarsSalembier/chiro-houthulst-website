@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm db:migrate:deploy && pnpm build"
+  "buildCommand": "pnpm db:migrate:deploy && pnpm db:seed:deploy && pnpm build"
 }
