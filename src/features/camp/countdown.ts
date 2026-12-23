@@ -1,14 +1,18 @@
-import { brusselsDay, zonedInstant } from "~/features/calendar/time";
+import {
+  brusselsDay,
+  daysBetween,
+  zonedInstant,
+} from "~/features/calendar/time";
 
-export type CampCountdown =
-  | {
-      kind: "before";
-      start: Date;
-      firstDay: string;
-      sleeps: number;
-      now: number;
-    }
-  | { kind: "during" };
+export type CampCountdown = {
+  kind: "before" | "during";
+  /** Departure. */
+  start: Date;
+  firstDay: string;
+  lastDay: string;
+  sleeps: number;
+  now: number;
+};
 
 /**
  * "Keer slapen" as the countdown clock shows it: the whole days left. Only
@@ -68,15 +72,39 @@ export function campCountdown(
     start = zonedInstant(days.firstDay, camp.startTime);
     lastDay = days.lastDay;
   }
-  const firstDay = brusselsDay(start);
-  if (now >= start && today <= lastDay) return { kind: "during" };
   return {
-    kind: "before",
+    kind: now >= start && today <= lastDay ? "during" : "before",
     start,
-    firstDay,
+    firstDay: brusselsDay(start),
+    lastDay,
     sleeps: sleepsUntil(start, now),
     now: now.getTime(),
   };
+}
+
+/**
+ * During camp: which day it is ("dag 4 van 11") and the nights left before
+ * we're back. Past the last day it stays on the last day.
+ */
+export function campProgress(firstDay: string, lastDay: string, now: Date) {
+  const total = daysBetween(firstDay, lastDay) + 1;
+  const day = Math.min(total, daysBetween(firstDay, brusselsDay(now)) + 1);
+  return { day, total, sleepsLeft: total - day };
+}
+
+/** The line under "We zijn op kamp!". */
+export function campProgressLine({
+  day,
+  total,
+  sleepsLeft,
+}: ReturnType<typeof campProgress>) {
+  const back =
+    sleepsLeft === 0
+      ? "Vandaag komen we terug."
+      : sleepsLeft === 1
+        ? "Nog één keer slapen en we zijn terug."
+        : `Nog ${sleepsLeft} keer slapen en we zijn terug.`;
+  return `Dag ${day} van ${total}. ${back}`;
 }
 
 /** The headline for the countdown, more excited as camp comes closer. */

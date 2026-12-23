@@ -1,5 +1,6 @@
 import { SiteFooter } from "~/components/site/site-footer";
 import { SiteHeader } from "~/components/site/site-header";
+import { PageTransition } from "~/components/site/page-transition";
 
 /** The public website: header, page, footer. Beheer has its own shell. */
 export default function SiteLayout({
@@ -11,7 +12,7 @@ export default function SiteLayout({
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
       <main id="inhoud" className="flex-1">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
       <SiteFooter />
     </div>

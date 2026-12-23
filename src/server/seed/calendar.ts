@@ -7,7 +7,11 @@
  * No imports on purpose: `pnpm db:seed` runs this file with plain Node.
  */
 
-export type SeedPrice = { label: string | null; amount: number };
+export type SeedPrice = {
+  label: string | null;
+  amount: number;
+  note?: string;
+};
 
 export type SeedLocation = {
   name: string;
@@ -47,6 +51,10 @@ export type SeedEvent = {
   replacesRecurring?: boolean;
   replacesWeekend?: boolean;
   isCamp?: boolean;
+  /** That day's Chirozondag in a special form (Carnaval, Vriendjesdag). */
+  specialSunday?: boolean;
+  /** Called off: stays in the calendar, struck through as "Geannuleerd". */
+  cancelled?: boolean;
   groupTimes?: {
     groups: string[];
     startTime: string | null;
@@ -200,12 +208,17 @@ export const AGE_GROUPS: SeedAgeGroup[] = ROWS.map(
   }),
 );
 
-/** The photos the site shipped with, as the gallery to start from. */
+/**
+ * The photos the site shipped with, as the gallery to start from. Group
+ * photos of the leiding are marked `team`: they're in the gallery to pick
+ * from, but stay out of the carousel.
+ */
 export const UPLOADS = "https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOx";
-export const GALLERY: [string, string][] = [
+export const GALLERY: [id: string, alt: string, team?: "team"][] = [
   [
     "fzT7N1nsk5mUnuYoVwLhe9EtXTpIW3KqxRFi",
     "De leidingsploeg in hun bordeaux Chiro-truien op een grasveld",
+    "team",
   ],
   [
     "Wcz6EUKtCqYzi3O4MHg1EXoT5U9vkldDnSej",
@@ -279,7 +292,7 @@ export function calendarSeed(day = iso(new Date())) {
     {
       title: "Chirozondag",
       description:
-        "Elke zondag spelen we per afdeling: grote spelen op het veld, knutselen, sport. Ben je nieuw? Kom gerust eens proberen, je mag eerst een paar keer meedoen voor je inschrijft. Voor €2 krijg je een vieruurtje, maar je mag ook altijd je eigen meebrengen.",
+        "Elke zondag spelen we per afdeling: een groot spel op het veld, een tocht of een knutselnamiddag. Ben je nieuw? Kom gerust eens proberen voor je inschrijft.",
       day: firstSunday,
       time: ["14:00", "17:00"],
       recurrence: {
@@ -289,15 +302,16 @@ export function calendarSeed(day = iso(new Date())) {
         until: plus(groepsuitstap, -7),
       },
       yieldsToEvents: true,
-      registrationInfo:
-        "Je mag eerst een paar keer proberen. Daarna schrijf je in bij de leiding.",
       groupTimes: [
         { groups: ["Keti's", "Aspi's"], startTime: null, endTime: "18:00" },
       ],
       place: "Chiroheem",
       prices: [
-        // Optional: bringing your own is fine too (see the description).
-        { label: "Vieruurtje, niet verplicht", amount: 2 },
+        {
+          label: "Vieruurtje",
+          amount: 2,
+          note: "Of neem je eigen koek en drank mee",
+        },
       ],
       // Sundays without Chiro and why. Activities (Sint-Maarten, Carnaval,
       // the weekends of Al Denté and the voetbalcompetitie, the youngest
@@ -323,6 +337,7 @@ export function calendarSeed(day = iso(new Date())) {
       day: nth(Y, 10, SUN, 3),
       time: ["14:00", "17:00"],
       place: "Chiroheem",
+      specialSunday: true,
       prices: euro(1),
     },
     {
@@ -374,6 +389,7 @@ export function calendarSeed(day = iso(new Date())) {
       place: "Markt Houthulst",
       prices: free,
       replacesRecurring: false,
+      cancelled: true,
     },
     {
       title: "Carnaval",
@@ -382,6 +398,7 @@ export function calendarSeed(day = iso(new Date())) {
       day: plus(easterDay, -49),
       time: ["14:00", "17:00"],
       place: "Chiroheem",
+      specialSunday: true,
       prices: [],
     },
     {
@@ -394,7 +411,7 @@ export function calendarSeed(day = iso(new Date())) {
       prices: [{ label: "Toegang", amount: 0 }],
     },
     {
-      title: "Spaghettifestijn Al Denté",
+      title: "Al Denté",
       description:
         "Ons jaarlijkse spaghettifestijn. Eet ter plaatse of haal af, en steun zo de werking van de Chiro.",
       day: alDente,
@@ -423,6 +440,7 @@ export function calendarSeed(day = iso(new Date())) {
       day: nth(Y1, 3, SUN, 2),
       time: ["14:00", "17:00"],
       place: "Chiroheem",
+      specialSunday: true,
       prices: euro(1),
     },
     {
@@ -469,7 +487,7 @@ export function calendarSeed(day = iso(new Date())) {
     {
       title: "Kamp",
       description:
-        "Wie mee wil, komt tijdens het jaar minstens 5 keer naar de Chiro. Alle info krijg je op de inschrijfdagen en in het kampboekje.",
+        "Wie mee wil, komt tijdens het jaar minstens 5 keer naar de Chiro. Alle info krijg je op het inschrijvingsweekend en in het kampboekje.",
       day: ymd(Y1, 7, 20),
       isCamp: true,
       time: ["10:00", "16:00"],
@@ -478,7 +496,7 @@ export function calendarSeed(day = iso(new Date())) {
       prices: [],
       registration: "required",
       registrationInfo:
-        "Inschrijven doe je op de inschrijfdagen in het voorjaar.",
+        "Inschrijven doe je op het inschrijvingsweekend in het voorjaar.",
       signUpDeadline: ymd(Y1, 7, 1),
     },
   ];

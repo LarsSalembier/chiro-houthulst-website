@@ -1,89 +1,73 @@
 import Link from "next/link";
-import { cn } from "~/lib/cn";
-import {
-  formatEventWhen,
-  formatExcluded,
-  formatPlainDate,
-  formatTimeRange,
-  WEEKDAYS,
-} from "./format";
-import { weekday } from "./time";
+import { formatEventWhen, formatExcluded, formatPlainDate } from "./format";
 import type { Occurrence } from "./occurrences";
 
 /**
- * Under the Sunday text on the homepage: the next three Chirozondagen in
- * order, each with its hours or why there's no Chiro. Hidden without a
- * Sunday series.
+ * Under the Sunday text on the homepage: "Volgende keer: zondag 24
+ * januari." and "Daarna: 31 januari en 7 februari (Carnaval)." Only Sundays
+ * with Chiro (see getNextSundays), without hours: those are in the text
+ * above. Hidden without a Sunday series.
  */
 export function SundayUpdate({ sundays }: { sundays: Occurrence[] }) {
   const [next, ...later] = sundays;
   if (!next) return null;
   return (
-    <div className="border-ink/10 mt-8 border-t pt-6">
-      <p className="text-ink-soft">Volgende Chirozondag</p>
-      <SundayLine sunday={next} className="mt-1 text-xl font-semibold" />
+    <div className="border-ink/10 mt-8 border-t pt-6 text-lg">
+      <p>
+        <span className="text-ink-soft">Volgende keer: </span>
+        <Link
+          href={next.href}
+          className="decoration-bordeaux/40 font-semibold underline underline-offset-4"
+        >
+          {lowerFirst(when(next))}
+        </Link>
+        <span className="text-ink-soft">{detail(next)}</span>.
+      </p>
       {later.length > 0 && (
-        <ul className="text-ink-soft mt-4 space-y-1.5">
-          {later.map((o) => (
-            <li key={o.key}>
-              <SundayLine sunday={o} />
-            </li>
+        <p className="text-ink-soft mt-2">
+          Daarna:{" "}
+          {later.map((o, i) => (
+            <span key={o.key}>
+              {i > 0 && (i === later.length - 1 ? " en " : ", ")}
+              <Link
+                href={o.href}
+                className="text-ink decoration-ink/20 hover:decoration-bordeaux underline underline-offset-4"
+              >
+                {shortDate(o.date)}
+              </Link>
+              {aside(o) && ` (${aside(o)})`}
+            </span>
           ))}
-        </ul>
+          .
+        </p>
       )}
     </div>
   );
 }
 
-function SundayLine({
-  sunday,
-  className,
-}: {
-  sunday: Occurrence;
-  className?: string;
-}) {
-  const { date, detail, off } = describe(sunday);
-  return (
-    <Link href={sunday.href} className={cn("group block", className)}>
-      <span className="decoration-bordeaux/40 underline-offset-4 group-hover:underline">
-        {date}
-      </span>
-      {detail && (
-        <span className={cn(off && "text-bordeaux font-medium")}>{detail}</span>
-      )}
-    </Link>
-  );
+/** "31 januari" */
+function shortDate(day: string) {
+  return formatPlainDate(day).replace(/ \d{4}$/, "");
 }
 
-/** "Zondag 6 december" + ", 14u – 17u" or ": geen Chiro (kerstvakantie)". */
-function describe(o: Occurrence) {
-  const date = formatEventWhen({ ...o, allDay: true });
-  if (o.replacedBy && o.replacedBy.date !== o.date) {
-    const day = formatPlainDate(o.replacedBy.date).replace(/ \d{4}$/, "");
-    return {
-      date,
-      detail: `: geen Chiro, wel ${o.replacedBy.title} op ${WEEKDAYS[weekday(o.replacedBy.date)]} ${day}`,
-      off: true,
-    };
-  }
-  if (o.replacedBy)
-    return { date, detail: `: ${o.replacedBy.title}`, off: false };
-  if (o.cancelled)
-    return {
-      date,
-      detail: `: geen Chiro${o.note ? ` (${o.note.toLowerCase()})` : ""}`,
-      off: true,
-    };
-  const time = formatTimeRange(o);
+/** "Carnaval" when an activity takes the Sunday, or "Ribbels niet". */
+function aside(o: Occurrence) {
+  if (o.replacedBy) return o.replacedBy.title;
   const excluded = formatExcluded(o, []);
-  const parts = [time, excluded ? lowerFirst(excluded) : o.note].filter(
-    Boolean,
-  );
-  return {
-    date,
-    detail: parts.length > 0 ? `, ${parts.join(", ")}` : null,
-    off: false,
-  };
+  return excluded ? lowerFirst(excluded) : o.note;
+}
+
+/** "Zondag 24 januari" (or "Morgen, zondag 24 januari"), no hours. */
+function when(o: Occurrence) {
+  return formatEventWhen({ ...o, allDay: true });
+}
+
+/** ": Carnaval" when an activity takes the Sunday, or ", Ribbels niet". */
+function detail(o: Occurrence) {
+  if (o.replacedBy) return `: ${o.replacedBy.title}`;
+  const excluded = formatExcluded(o, []);
+  const note = excluded ? lowerFirst(excluded) : o.note;
+  return note ? `, ${note}` : "";
 }
 
 function lowerFirst(text: string) {

@@ -2,8 +2,10 @@
  * Writes the seed: locations, afdelingen, this year's leiding, the gallery
  * and the Chirojaar's calendar.
  *
- * - "dev" (pnpm db:seed, localhost only) makes the database match the seed:
- *   it overwrites what the seed knows and replaces every event.
+ * - "reset" (pnpm db:seed, and deploys while SEED_ON_DEPLOY is "reset")
+ *   makes the database exactly the seed: it first clears everything except
+ *   the accounts (logins, websitebeheerder) and the people they're linked
+ *   to, then writes the seed.
  * - "production" (Websitebeheer → Onderhoud, site admin only) never deletes
  *   and never overwrites what someone filled in: it adds what is missing.
  *
@@ -51,7 +53,7 @@ const {
 } = schema;
 
 export type SeedDb = PostgresJsDatabase<typeof schema>;
-export type SeedMode = "dev" | "production";
+export type SeedMode = "reset" | "production";
 export type SeedPart =
   "algemeen" | "afdelingen" | "leiding" | "locaties" | "galerij" | "kalender";
 export const SEED_PARTS: SeedPart[] = [
@@ -83,7 +85,8 @@ export async function runSeed(
     day?: string;
   },
 ): Promise<SeedReport> {
-  const dev = mode === "dev";
+  // Reset: the seed is the truth, overwriting what is there.
+  const dev = mode === "reset";
   const report: SeedReport = {};
   const want = (part: SeedPart) =>
     parts.includes(part) && (part !== "leiding" || Boolean(leiding));
@@ -92,6 +95,40 @@ export async function runSeed(
   }
 
   return db.transaction(async (tx) => {
+    // --- Reset: clear everything first ----------------------------------
+    // Accounts stay (and the people they're linked to), so nobody is locked
+    // out of Websitebeheer. Exceptions and links go with their rows.
+    if (dev) {
+      await tx.delete(events).where(isNotNull(events.id));
+      await tx.delete(photos).where(isNotNull(photos.id));
+      await tx
+        .delete(schema.tentRentals)
+        .where(isNotNull(schema.tentRentals.id));
+      await tx
+        .delete(schema.tentRentalTerms)
+        .where(isNotNull(schema.tentRentalTerms.id));
+      await tx
+        .delete(schema.mainLeaders)
+        .where(isNotNull(schema.mainLeaders.id));
+      await tx.delete(schema.vbs).where(isNotNull(schema.vbs.id));
+      await tx.delete(siteSettings).where(isNotNull(siteSettings.key));
+      await tx.delete(locations).where(isNotNull(locations.id));
+      const linked = (
+        await tx
+          .select({ personId: schema.accounts.personId })
+          .from(schema.accounts)
+          .where(isNotNull(schema.accounts.personId))
+      ).flatMap((a) => (a.personId ? [a.personId] : []));
+      await tx
+        .delete(people)
+        .where(
+          linked.length > 0
+            ? notInArray(people.id, linked)
+            : isNotNull(people.id),
+        );
+      await tx.delete(ageGroups).where(isNotNull(ageGroups.id));
+    }
+
     // --- General settings -----------------------------------------------
     // Contact details, socials, homepage and insurance copy. Empty seed
     // values are skipped, so they never wipe what another part set.
@@ -387,10 +424,10 @@ export async function runSeed(
     // --- Gallery --------------------------------------------------------
     if (want("galerij")) {
       const wanted = [
-        ...GALLERY.map(([id, alt]) => ({
+        ...GALLERY.map(([id, alt, team]) => ({
           url: `${UPLOADS}${id}`,
           alt,
-          team: false,
+          team: team === "team",
         })),
         ...(leiding?.teamGallery ?? []).map(({ url, alt }) => ({
           url,
@@ -474,8 +511,9 @@ export async function runSeed(
             yieldsToEvents: e.yieldsToEvents ?? false,
             replacesRecurring: e.replacesRecurring ?? true,
             replacesWeekend: e.replacesWeekend ?? false,
+            isSpecialSunday: e.specialSunday ?? false,
             isCamp: e.isCamp ?? false,
-            status: "confirmed",
+            status: e.cancelled ? "cancelled" : "confirmed",
             isPublished: true,
             locationId:
               typeof e.place === "string"

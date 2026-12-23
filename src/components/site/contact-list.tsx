@@ -19,10 +19,11 @@ export function ContactList({ people }: { people: ContactPerson[] }) {
       {people.map((person) => (
         <li
           key={person.id}
-          className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2"
+          // Same height with or without a phone number or mail button.
+          className="grid min-h-15 grid-cols-[1fr_auto] items-center gap-x-4 py-2"
         >
           <span className="min-w-0">
-            <span className="block">{person.name}</span>
+            <span className="block text-lg">{person.name}</span>
             {person.note && (
               <span className="text-ink-soft block text-sm">{person.note}</span>
             )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, ViewTransition } from "react";
 import { SubscribeOptions } from "~/features/calendar/add-to-calendar";
 import { FileDown } from "lucide-react";
 import {
@@ -8,6 +8,7 @@ import {
   MonthGrid,
   monthRange,
   PeriodNav,
+  PeriodSwipe,
   useCalendarState,
   ViewSwitch,
   WeekView,
@@ -36,7 +37,7 @@ export function PublicCalendar({
   feedBase: string;
   facebookUrl: string;
 }) {
-  const { view, anchor, setView, setAnchor } = useCalendarState({
+  const { view, anchor, direction, setView, setAnchor } = useCalendarState({
     view: initialView,
     anchor: initialAnchor,
   });
@@ -94,40 +95,57 @@ export function PublicCalendar({
         />
       </div>
 
-      {view === "lijst" && (
-        <AgendaList
-          occurrences={occurrences}
-          hrefFor={hrefFor}
-          empty={
-            <>
-              Er staat nog niets gepland.
-              {facebookUrl && (
+      {/* Switching views crossfades (styles: globals.css). */}
+      <ViewTransition key={view} enter="view-in" exit="view-out" default="none">
+        <div>
+          {view === "lijst" && (
+            <AgendaList
+              occurrences={occurrences}
+              hrefFor={hrefFor}
+              empty={
                 <>
-                  {" "}
-                  Het laatste nieuws staat altijd eerst op{" "}
-                  <a
-                    href={facebookUrl}
-                    className="text-bordeaux font-medium underline underline-offset-4"
-                  >
-                    onze Facebookpagina
-                  </a>
-                  .
+                  Er staat nog niets gepland.
+                  {facebookUrl && (
+                    <>
+                      {" "}
+                      Het laatste nieuws staat altijd eerst op{" "}
+                      <a
+                        href={facebookUrl}
+                        className="text-bordeaux font-medium underline underline-offset-4"
+                      >
+                        onze Facebookpagina
+                      </a>
+                      .
+                    </>
+                  )}
                 </>
+              }
+            />
+          )}
+          {view !== "lijst" && (
+            <PeriodSwipe
+              view={view}
+              anchor={anchor}
+              direction={direction}
+              onChange={setAnchor}
+            >
+              {view === "maand" ? (
+                <MonthGrid
+                  occurrences={occurrences}
+                  anchor={anchor}
+                  hrefFor={hrefFor}
+                />
+              ) : (
+                <WeekView
+                  occurrences={occurrences}
+                  anchor={anchor}
+                  hrefFor={hrefFor}
+                />
               )}
-            </>
-          }
-        />
-      )}
-      {view === "maand" && (
-        <MonthGrid
-          occurrences={occurrences}
-          anchor={anchor}
-          hrefFor={hrefFor}
-        />
-      )}
-      {view === "week" && (
-        <WeekView occurrences={occurrences} anchor={anchor} hrefFor={hrefFor} />
-      )}
+            </PeriodSwipe>
+          )}
+        </div>
+      </ViewTransition>
 
       {pdf && (
         <p className="text-ink-soft border-ink/10 mt-16 border-t pt-6">

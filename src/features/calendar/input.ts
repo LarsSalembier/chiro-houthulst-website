@@ -65,6 +65,7 @@ export const eventInputSchema = z
     yieldsToEvents: z.boolean(),
     replacesRecurring: z.boolean(),
     replacesWeekend: z.boolean(),
+    isSpecialSunday: z.boolean(),
     status: z.enum(["confirmed", "cancelled"]),
     isPublished: z.boolean(),
     locationId: z.number().int().positive().nullable(),
@@ -84,6 +85,7 @@ export const eventInputSchema = z
         z.object({
           label: optionalText(60),
           amount: z.number().min(0).max(100000),
+          note: optionalText(120).optional(),
         }),
       )
       .max(10),
@@ -179,6 +181,7 @@ export function emptyEventInput(startDay: string): EventInput {
     yieldsToEvents: false,
     replacesRecurring: true,
     replacesWeekend: false,
+    isSpecialSunday: false,
     status: "confirmed",
     isPublished: true,
     locationId: null,
@@ -227,6 +230,7 @@ export function eventToInput(event: EventRecord): EventInput {
     yieldsToEvents: event.yieldsToEvents,
     replacesRecurring: event.replacesRecurring,
     replacesWeekend: event.replacesWeekend,
+    isSpecialSunday: event.isSpecialSunday,
     status: event.status,
     isPublished: event.isPublished,
     locationId: event.locationId,

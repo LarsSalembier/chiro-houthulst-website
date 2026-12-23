@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, ViewTransition } from "react";
 import { useOverlayState } from "@heroui/react";
 import { OccurrencePanel } from "./OccurrencePanel";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import {
   monthRange,
   PeriodNav,
   useCalendarState,
+  PeriodSwipe,
   ViewSwitch,
   WeekView,
   weekRange,
@@ -52,7 +53,7 @@ export default function CalendarAdminClient({
     setOpens((n) => n + 1);
     panel.open();
   };
-  const { view, anchor, setView, setAnchor } = useCalendarState({
+  const { view, anchor, direction, setView, setAnchor } = useCalendarState({
     view: initialView,
     anchor: initialAnchor,
   });
@@ -90,19 +91,41 @@ export default function CalendarAdminClient({
       </div>
 
       <OccurrenceSelect value={canEdit ? select : null}>
-        {view === "maand" && (
-          <>
-            <MonthGrid occurrences={occurrences} anchor={anchor} {...linking} />
-            <Legend />
-          </>
-        )}
-        {view === "week" && (
-          <>
-            <WeekView occurrences={occurrences} anchor={anchor} {...linking} />
-            <Legend />
-          </>
-        )}
-        {view === "lijst" && <ListView events={events} canEdit={canEdit} />}
+        <ViewTransition
+          key={view}
+          enter="view-in"
+          exit="view-out"
+          default="none"
+        >
+          <div>
+            {view !== "lijst" && (
+              <>
+                <PeriodSwipe
+                  view={view}
+                  anchor={anchor}
+                  direction={direction}
+                  onChange={setAnchor}
+                >
+                  {view === "maand" ? (
+                    <MonthGrid
+                      occurrences={occurrences}
+                      anchor={anchor}
+                      {...linking}
+                    />
+                  ) : (
+                    <WeekView
+                      occurrences={occurrences}
+                      anchor={anchor}
+                      {...linking}
+                    />
+                  )}
+                </PeriodSwipe>
+                <Legend />
+              </>
+            )}
+            {view === "lijst" && <ListView events={events} canEdit={canEdit} />}
+          </div>
+        </ViewTransition>
       </OccurrenceSelect>
       {selected && (
         <OccurrencePanel

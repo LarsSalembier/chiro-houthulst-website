@@ -1,5 +1,3 @@
-import { photos } from "~/content/site";
-
 /** What can be rented. Only tents for now; the rest is ready for later. */
 export type RentalCategory = "tent" | "materiaal" | "andere";
 
@@ -75,9 +73,4 @@ export function formatTentDescription(description: string | null) {
   return description?.trim()
     ? description
     : "Vraag de hoofdleiding naar de afmetingen en wat er bij de tent hoort.";
-}
-
-/** Tents without their own photo use our general tent photo. */
-export function tentPhoto(imageUrl: string | null) {
-  return imageUrl ?? photos.tent.src;
 }

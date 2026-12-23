@@ -1,6 +1,7 @@
 import { type Metadata } from "next";
 import { Photo } from "~/components/site/photo";
 import Link from "next/link";
+import { cn } from "~/lib/cn";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ButtonLink } from "~/components/site/button-link";
 import { AddToCalendar } from "~/features/calendar/add-to-calendar";
@@ -18,15 +19,16 @@ import {
   formatEventWhen,
   formatLongDate,
   formatPlaceName,
-  formatPrices,
+  formatPriceLines,
   formatRecurrence,
   formatRegistration,
   formatTimeRange,
   WEEKDAYS,
   isPast,
   registrationCta,
+  formatSeriesStatus,
 } from "~/features/calendar/format";
-import { eventSlug } from "~/features/calendar/occurrences";
+import { eventSlug, isSundayOff } from "~/features/calendar/occurrences";
 import { getAgeGroups, getOccurrence } from "~/features/calendar/queries";
 import { isDay, weekday } from "~/features/calendar/time";
 import { coverFor } from "~/features/gallery/cover";
@@ -89,7 +91,12 @@ export default async function EventPage(props: Props) {
 
       <div className="mt-6 grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
         <div>
-          <h1 className="font-display text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
+          <h1
+            className={cn(
+              "font-display text-4xl leading-tight font-bold tracking-tight sm:text-5xl",
+              occurrence.cancelled && "text-ink-soft line-through",
+            )}
+          >
             {occurrence.title}
           </h1>
           {formatExcluded(occurrence, groups) && !occurrence.cancelled && (
@@ -106,6 +113,7 @@ export default async function EventPage(props: Props) {
             replaces={occurrence.replaces}
             title={event.title}
             date={occurrence.date}
+            special={event.isSpecialSunday}
           />
           {cover && (
             <Photo
@@ -146,7 +154,7 @@ export default async function EventPage(props: Props) {
               </h2>
               <ul className="divide-ink/10 border-ink/10 mt-4 divide-y border-y">
                 {upcoming.slice(0, 12).map((o) => {
-                  const off = o.cancelled || o.replacedBy;
+                  const off = isSundayOff(o);
                   return (
                     <li key={o.key}>
                       <Link
@@ -162,17 +170,14 @@ export default async function EventPage(props: Props) {
                           {formatLongDate(o.date)}
                         </span>
                         <span className="text-ink-soft">
-                          {o.replacedBy
-                            ? `Vervangen door ${o.replacedBy.title}`
-                            : o.cancelled
-                              ? formatCancelled(o)
-                              : [
-                                  o.title !== event.title ? o.title : null,
-                                  formatTimeRange(o),
-                                  o.note,
-                                ]
-                                  .filter(Boolean)
-                                  .join(", ")}
+                          {formatSeriesStatus(o) ??
+                            [
+                              o.title !== event.title ? o.title : null,
+                              formatTimeRange(o),
+                              o.note,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
                         </span>
                       </Link>
                     </li>
@@ -222,8 +227,8 @@ export default async function EventPage(props: Props) {
                   )}
                   <NavigateMenu
                     className="mt-3 block"
-                    address={place.address ?? place.name}
-                    googleUrl={place.mapsUrl}
+                    destination={place.routeTo}
+                    googleUrl={place.customMapsUrl}
                   />
                 </>
               ) : (
@@ -266,25 +271,33 @@ export default async function EventPage(props: Props) {
               )}
             </Fact>
             <Fact label="Prijs">
-              {formatPrices(event.prices).map((line) => (
-                <span key={line} className="block">
-                  {line}
+              {formatPriceLines(event.prices).map((line) => (
+                <span key={line.text} className="block">
+                  {line.text}
+                  {line.note && (
+                    <span className="text-ink-soft block text-sm font-normal">
+                      {line.note}
+                    </span>
+                  )}
                 </span>
               ))}
             </Fact>
-            <Fact label="Inschrijven">
-              {registration.text}
-              {formatCapacity(event.capacity) && (
-                <span className="text-ink-soft block font-normal">
-                  {formatCapacity(event.capacity)}
-                </span>
-              )}
-              {event.registrationInfo && (
-                <span className="text-ink-soft mt-1 block font-normal whitespace-pre-line">
-                  {event.registrationInfo}
-                </span>
-              )}
-            </Fact>
+            {/* A Chirozondag needs no sign-up: you just come along. */}
+            {!(event.recurrence && event.yieldsToEvents) && (
+              <Fact label="Inschrijven">
+                {registration.text}
+                {formatCapacity(event.capacity) && (
+                  <span className="text-ink-soft block font-normal">
+                    {formatCapacity(event.capacity)}
+                  </span>
+                )}
+                {event.registrationInfo && (
+                  <span className="text-ink-soft mt-1 block font-normal whitespace-pre-line">
+                    {event.registrationInfo}
+                  </span>
+                )}
+              </Fact>
+            )}
           </dl>
 
           <div className="mt-8 flex flex-col gap-3">
@@ -306,7 +319,6 @@ export default async function EventPage(props: Props) {
             {!past && !occurrence.cancelled && (
               <AddToCalendar
                 target={{
-                  kind: "event",
                   title: occurrence.title,
                   start: occurrence.start,
                   end: occurrence.end,
@@ -337,14 +349,22 @@ function StatusLine({
   replaces,
   title,
   date,
+  special,
 }: {
+  /** This activity is a special Chirozondag (isSpecialSunday). */
+  special: boolean;
   cancelledText: string;
   title: string;
   date: string;
   past: boolean;
   cancelled: boolean;
   note: string | null;
-  replacedBy: { id: number; title: string; date: string } | null;
+  replacedBy: {
+    id: number;
+    title: string;
+    date: string;
+    special: boolean;
+  } | null;
   replaces: string[];
 }) {
   let text: React.ReactNode = null;
@@ -357,17 +377,20 @@ function StatusLine({
         {replacedBy.title}
       </Link>
     );
-    text =
-      replacedBy.date === date ? (
-        <>
-          Deze dag is er geen {title}, maar {link}.
-        </>
-      ) : (
-        <>
-          Dit weekend is er geen {title}: op{" "}
-          {WEEKDAYS[weekday(replacedBy.date)]} is er al {link}.
-        </>
-      );
+    text = replacedBy.special ? (
+      <>
+        Deze zondag is het {link}: een speciale {title}.
+      </>
+    ) : replacedBy.date === date ? (
+      <>
+        Deze dag is er geen {title}, maar {link}.
+      </>
+    ) : (
+      <>
+        Dit weekend is er geen {title}: op {WEEKDAYS[weekday(replacedBy.date)]}{" "}
+        is er al {link}.
+      </>
+    );
   } else if (cancelled) {
     text = `${cancelledText}.`;
   } else if (past) {
@@ -375,7 +398,9 @@ function StatusLine({
   } else if (note) {
     text = note;
   } else if (replaces.length > 0) {
-    text = `In plaats van de gewone ${replaces.join(" en ")}.`;
+    text = special
+      ? `Een speciale ${replaces.join(" en ")}.`
+      : `In plaats van de gewone ${replaces.join(" en ")}.`;
   }
   if (!text) return null;
   return <p className="text-bordeaux mt-4 text-lg font-medium">{text}</p>;

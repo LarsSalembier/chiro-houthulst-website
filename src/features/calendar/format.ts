@@ -205,13 +205,26 @@ export function formatAmount(amount: number) {
   return amount === 0 ? "gratis" : normalizeSpaces(euro.format(amount));
 }
 
-/** One line per price: ["Gratis"], ["€ 14"], ["Toegang: gratis", "Per ploeg: € 50"]. */
-export function formatPrices(prices: EventPrice[]) {
-  if (prices.length === 0) return ["Prijs volgt"];
-  return prices.map((p) =>
-    p.label?.trim()
+/**
+ * One line per price, with its note under it: "Gratis", "€ 14",
+ * "Toegang: gratis", "Vieruurtje: € 2" + "Of neem je eigen koek en drank mee".
+ */
+export function formatPriceLines(
+  prices: EventPrice[],
+): { text: string; note: string | null }[] {
+  if (prices.length === 0) return [{ text: "Prijs volgt", note: null }];
+  return prices.map((p) => ({
+    text: p.label?.trim()
       ? `${p.label.trim()}: ${formatAmount(p.amount)}`
       : capitalize(formatAmount(p.amount)),
+    note: p.note?.trim() || null,
+  }));
+}
+
+/** The same on one line each: "Vieruurtje: € 2 (of neem je eigen …)". */
+export function formatPrices(prices: EventPrice[]) {
+  return formatPriceLines(prices).map(({ text, note }) =>
+    note ? `${text} (${note.charAt(0).toLowerCase()}${note.slice(1)})` : text,
   );
 }
 
@@ -393,6 +406,29 @@ export function formatExcluded(
  * Why a date doesn't happen: "Geen Chiro: Kerstvakantie" for a Chirozondag,
  * "Geannuleerd: …" for an activity.
  */
+/**
+ * What happens to a date of a series that yields (the Chirozondag): the
+ * special Chirozondag it is ("Carnaval"), why there's none ("Geen Chiro:
+ * Al Denté op zaterdag", "Geen Chiro: Kerstvakantie"), or nothing special.
+ */
+export function formatSeriesStatus(
+  o: Pick<
+    Occurrence,
+    "isRecurring" | "note" | "event" | "cancelled" | "replacedBy" | "date"
+  >,
+): string | null {
+  if (o.replacedBy?.special) return o.replacedBy.title;
+  if (o.replacedBy) {
+    const day =
+      o.replacedBy.date !== o.date
+        ? ` op ${WEEKDAYS[weekday(o.replacedBy.date)]}`
+        : "";
+    return `Geen Chiro: ${o.replacedBy.title}${day}`;
+  }
+  if (o.cancelled) return formatCancelled(o);
+  return null;
+}
+
 export function formatCancelled(
   o: Pick<Occurrence, "isRecurring" | "note" | "event">,
 ) {

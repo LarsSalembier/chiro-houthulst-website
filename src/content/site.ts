@@ -69,7 +69,7 @@ export const site = {
  * An editable photo: known photos keep their size, uploads get 4:3. Null
  * when none is set (an unseeded site).
  */
-function photoOf(src: string, alt: string): Photo | null {
+export function photoOf(src: string, alt: string): Photo | null {
   if (!src) return null;
   const known = Object.values(photos).find((p) => p.src === src);
   return {
@@ -126,10 +126,8 @@ const paragraphs = (text: string) =>
     .filter(Boolean);
 
 export const navigation = [
-  { label: "Zondag", href: "/#zondag" },
   { label: "Afdelingen", href: "/afdelingen" },
   { label: "Kalender", href: "/kalender" },
-  { label: "Kamp", href: "/#kamp" },
   { label: "Verzekering", href: "/verzekeringen" },
   { label: "Verhuur", href: "/tentverhuur" },
   { label: "Contact", href: "/#contact" },

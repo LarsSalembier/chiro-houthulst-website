@@ -1,3 +1,4 @@
+import { routeDestination } from "~/lib/route";
 import { slugify } from "~/lib/slug";
 import {
   addDays,
@@ -90,6 +91,7 @@ export type EventRecord = {
   yieldsToEvents: boolean;
   replacesRecurring: boolean;
   replacesWeekend: boolean;
+  isSpecialSunday: boolean;
   status: EventStatus;
   isPublished: boolean;
   locationId: number | null;
@@ -118,6 +120,10 @@ export type Place = {
   directions: string | null;
   description: string | null;
   mapsUrl: string;
+  /** What to navigate to (see routeDestination). */
+  routeTo: string;
+  /** A Google Maps link picked by hand in beheer, if any. */
+  customMapsUrl: string | null;
   isHome: boolean;
 };
 
@@ -139,7 +145,13 @@ export type Occurrence = {
   /** Public note for this date ("Kerstvakantie"). */
   note: string | null;
   /** The event that takes this date's place (series that yield only). */
-  replacedBy: { id: number; title: string; date: string } | null;
+  replacedBy: {
+    id: number;
+    title: string;
+    date: string;
+    /** The activity is this day's Chirozondag (isSpecialSunday). */
+    special: boolean;
+  } | null;
   /** Titles of the series this one-off replaces that day. */
   replaces: string[];
   /**
@@ -203,6 +215,8 @@ export function placeOf(
       directions: saved.directions,
       description: saved.description ?? null,
       mapsUrl: saved.mapsUrl ?? mapsSearch(address ?? saved.name),
+      routeTo: routeDestination(saved),
+      customMapsUrl: saved.mapsUrl,
       isHome: saved.isHome,
     };
   }
@@ -214,6 +228,8 @@ export function placeOf(
       directions: null,
       description: null,
       mapsUrl: mapsSearch(text.trim()),
+      routeTo: text.trim(),
+      customMapsUrl: null,
       isHome: false,
     };
   }
@@ -423,6 +439,10 @@ export function expandEvents(
             id: replacement.event.id,
             title: replacement.title,
             date: replacement.firstDay,
+            special:
+              replacement.event.isSpecialSunday &&
+              date >= replacement.firstDay &&
+              date <= replacement.lastDay,
           };
           if (!replacement.replaces.includes(occurrence.title)) {
             replacement.replaces.push(occurrence.title);
@@ -536,4 +556,12 @@ export function forGroup(
     );
   }
   return { ...o, start, end, lastDay: displayLastDay(start, end, false) };
+}
+
+/**
+ * A date of the series without it: cancelled, or replaced by an activity
+ * (Al Denté). A special Chirozondag (Carnaval) still counts as one.
+ */
+export function isSundayOff(o: Pick<Occurrence, "cancelled" | "replacedBy">) {
+  return o.cancelled || (o.replacedBy !== null && !o.replacedBy.special);
 }

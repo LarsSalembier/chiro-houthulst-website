@@ -43,6 +43,7 @@ import {
   formatTimeRange,
   guessLinkLabel,
   WEEKDAYS,
+  formatSeriesStatus,
 } from "~/features/calendar/format";
 import {
   inputInstants,
@@ -58,6 +59,7 @@ import {
   type EventRecord,
   type Occurrence,
   type PlaceRecord,
+  isSundayOff,
 } from "~/features/calendar/occurrences";
 import {
   addDays,
@@ -538,6 +540,14 @@ export function EventEditor({
                   }
                 />
               )}
+              {!rule && replaced.length > 0 && draft.replacesRecurring && (
+                <SwitchField
+                  label={`Is een speciale ${uniqueTitles(replaced)}`}
+                  description={`Zoals Carnaval of Vriendjesdag: op de website is het die dag gewoon ${uniqueTitles(replaced)}, niet doorstreept. Zet dit uit voor iets dat in de plaats komt, zoals Al Denté.`}
+                  isSelected={draft.isSpecialSunday}
+                  onChange={(isSpecialSunday) => update({ isSpecialSunday })}
+                />
+              )}
               {!rule && weekendSeries.length > 0 && (
                 <SwitchField
                   label={`Ook geen ${uniqueTitles(weekendSeries)} op ${weekendSeries
@@ -909,7 +919,7 @@ function SeriesDateRow({
       o.exception.note);
   let status: React.ReactNode;
   const without = o.excluded.ids.length > 0;
-  if (o.replacedBy) status = <>Vervangen door {o.replacedBy.title}</>;
+  if (o.replacedBy) status = formatSeriesStatus(o);
   else if (!o.cancelled && without) status = formatExcluded(o, groups);
   else if (o.cancelled) status = formatCancelled(o);
   else if (changed)
@@ -925,11 +935,7 @@ function SeriesDateRow({
 
   return (
     <li className="grid grid-cols-[1fr_auto] items-center gap-x-3 py-2 sm:grid-cols-[11rem_1fr_auto]">
-      <span
-        className={cn(
-          (o.cancelled || o.replacedBy) && "text-ink-soft line-through",
-        )}
-      >
+      <span className={cn(isSundayOff(o) && "text-ink-soft line-through")}>
         {formatLongDate(o.date).replace(/ \d{4}$/, "")}
       </span>
       <span
@@ -1142,42 +1148,63 @@ function PriceEditor({
       {prices.map((price, index) => {
         const showLabel = several || price.label !== null;
         return (
-          <div key={index} className="flex items-end gap-2 sm:gap-3">
-            {showLabel && (
-              <TextField
-                value={price.label ?? ""}
-                onChange={(label) => set(index, { label })}
-                className="min-w-0 flex-1"
-                autoFocus={!several && price.label === ""}
+          <div key={index} className="space-y-2">
+            <div className="flex items-end gap-2 sm:gap-3">
+              {showLabel && (
+                <TextField
+                  value={price.label ?? ""}
+                  onChange={(label) => set(index, { label })}
+                  className="min-w-0 flex-1"
+                  autoFocus={!several && price.label === ""}
+                >
+                  <Label>Omschrijving</Label>
+                  <Input placeholder={index === 0 ? "Toegang" : "Per ploeg"} />
+                </TextField>
+              )}
+              <NumberField
+                value={price.amount}
+                onChange={(amount) =>
+                  set(index, { amount: Number.isFinite(amount) ? amount : 0 })
+                }
+                minValue={0}
+                step={0.5}
+                formatOptions={{ style: "currency", currency: "EUR" }}
+                className={showLabel ? "w-32 shrink-0" : "w-40"}
               >
-                <Label>Omschrijving</Label>
-                <Input placeholder={index === 0 ? "Toegang" : "Per ploeg"} />
+                <Label>Bedrag</Label>
+                <NumberField.Group>
+                  <NumberField.Input />
+                </NumberField.Group>
+              </NumberField>
+              <Button
+                isIconOnly
+                variant="ghost"
+                aria-label="Prijs verwijderen"
+                onPress={() => removeAt(index)}
+                className="shrink-0"
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+            {/* A line under the price, e.g. "Of neem je eigen koek en drank mee". */}
+            {price.note != null ? (
+              <TextField
+                value={price.note}
+                onChange={(note) => set(index, { note })}
+                autoFocus={price.note === ""}
+              >
+                <Label>Toelichting</Label>
+                <Input placeholder="Of neem je eigen koek en drank mee" />
               </TextField>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={() => set(index, { note: "" })}
+              >
+                Toelichting toevoegen
+              </Button>
             )}
-            <NumberField
-              value={price.amount}
-              onChange={(amount) =>
-                set(index, { amount: Number.isFinite(amount) ? amount : 0 })
-              }
-              minValue={0}
-              step={0.5}
-              formatOptions={{ style: "currency", currency: "EUR" }}
-              className={showLabel ? "w-32 shrink-0" : "w-40"}
-            >
-              <Label>Bedrag</Label>
-              <NumberField.Group>
-                <NumberField.Input />
-              </NumberField.Group>
-            </NumberField>
-            <Button
-              isIconOnly
-              variant="ghost"
-              aria-label="Prijs verwijderen"
-              onPress={() => removeAt(index)}
-              className="shrink-0"
-            >
-              <X className="size-4" />
-            </Button>
           </div>
         );
       })}
@@ -1398,6 +1425,7 @@ function toRecord(
     yieldsToEvents: draft.yieldsToEvents,
     replacesRecurring: draft.replacesRecurring,
     replacesWeekend: draft.replacesWeekend,
+    isSpecialSunday: draft.isSpecialSunday,
     status: draft.status,
     isPublished: draft.isPublished,
     locationId: draft.locationId,
@@ -1405,7 +1433,11 @@ function toRecord(
     savedLocation: draft.locationId
       ? (byId.get(draft.locationId) ?? null)
       : null,
-    prices: draft.prices.map((p) => ({ label: p.label, amount: p.amount })),
+    prices: draft.prices.map((p) => ({
+      label: p.label,
+      amount: p.amount,
+      note: p.note ?? null,
+    })),
     registration: draft.registration,
     registrationInfo: draft.registrationInfo,
     registrationUrl: draft.registrationUrl,

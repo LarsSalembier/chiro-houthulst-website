@@ -15,6 +15,8 @@ export type EventPrice = {
   /** Empty for a single price. */
   label: string | null;
   amount: number;
+  /** A line under the price: "Of neem je eigen koek en drank mee". */
+  note?: string | null;
 };
 
 export type EventLink = {

@@ -161,6 +161,11 @@ export const events = createTable("events", {
   replacesRecurring: boolean("replaces_recurring").default(true).notNull(),
   /** Also replace them the rest of that weekend (a Saturday Al Dente cancels Sunday). */
   replacesWeekend: boolean("replaces_weekend").default(false).notNull(),
+  /**
+   * The activity is that day's Chirozondag in a special form (Carnaval,
+   * Vriendjesdag), not something instead of it (Al Denté).
+   */
+  isSpecialSunday: boolean("is_special_sunday").default(false).notNull(),
   status: varchar("status", { length: 20 })
     .$type<EventStatus>()
     .default("confirmed")

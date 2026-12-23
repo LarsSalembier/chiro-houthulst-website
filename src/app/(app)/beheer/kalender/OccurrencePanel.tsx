@@ -7,10 +7,10 @@ import { Button, Drawer, toast, type useOverlayState } from "@heroui/react";
 import { AgeGroupDot } from "~/features/calendar/age-group-dot";
 import {
   formatAgeGroups,
-  formatCancelled,
   formatEventDate,
   formatExcluded,
   formatPlaceName,
+  formatSeriesStatus,
 } from "~/features/calendar/format";
 import type { EventExceptionInput } from "~/features/calendar/input";
 import type {
@@ -64,10 +64,9 @@ export function OccurrencePanel({
     }
   };
 
-  const status = o.replacedBy
-    ? `Vervangen door ${o.replacedBy.title}`
-    : o.cancelled
-      ? formatCancelled(o)
+  const status =
+    o.replacedBy || o.cancelled
+      ? formatSeriesStatus(o)
       : formatExcluded(o, ageGroups);
 
   return (

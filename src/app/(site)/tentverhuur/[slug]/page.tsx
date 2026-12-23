@@ -9,8 +9,8 @@ import {
   formatTentDescription,
   formatTentPrice,
   rentalFacts,
-  tentPhoto,
 } from "~/features/tents/format";
+import { TentPlaceholder } from "~/features/tents/tent-placeholder";
 import {
   getActiveTentBySlug,
   getActiveTerms,
@@ -65,15 +65,19 @@ export default async function TentPage({ params }: Props) {
             <h1 className="font-display text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
               {tent.name}
             </h1>
-            <Photo
-              src={tentPhoto(tent.imageUrl)}
-              alt={tent.name}
-              width={1440}
-              height={1080}
-              priority
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              className="shadow-photo mt-8 aspect-[4/3] w-full rounded-[2rem] object-cover"
-            />
+            {tent.imageUrl ? (
+              <Photo
+                src={tent.imageUrl}
+                alt={tent.name}
+                width={1440}
+                height={1080}
+                priority
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                className="shadow-photo mt-8 aspect-[4/3] w-full rounded-[2rem] object-cover"
+              />
+            ) : (
+              <TentPlaceholder className="mt-8 aspect-[4/3] w-full rounded-[2rem]" />
+            )}
             <p className="text-ink-soft mt-8 max-w-2xl text-lg leading-relaxed">
               {formatTentDescription(tent.description)}
             </p>

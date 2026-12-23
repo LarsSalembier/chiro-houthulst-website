@@ -28,18 +28,20 @@ const HOME = {
     "Spelen, ravotten en vrienden maken, {uren} in ons Chiroheem in Houthulst.",
   heroPhoto: `${UPLOADS}fzT7N1nsk5mUnuYoVwLhe9EtXTpIW3KqxRFi`,
   heroPhotoAlt: "De leidingsploeg in hun bordeaux Chiro-truien op een grasveld",
-  sundayTitle: "Een zondag in de Chiro",
+  sundayTitle: "Hoe gaat dat dan?",
   sundayText:
-    "Op zondag speel je met je eigen afdeling: kinderen van je leeftijd, met dezelfde leiding het hele jaar. De ene week is het een groot spel op het veld, de andere week een tocht, een knutselnamiddag of een sportdag. Vuile kleren horen erbij.\n\nBen je nieuw? Kom gewoon langs. Je mag eerst een paar keer meespelen voor je je inschrijft.",
+    "Op zondag speel je met kinderen van je leeftijd, in je eigen afdeling en met je eigen leiding. De ene week is het een groot spel op het veld, de andere week een tocht of een knutselnamiddag.\n\nBen je nieuw? Kom gerust eens proberen voor je inschrijft.",
   sundayPhoto: `${UPLOADS}Wcz6EUKtCqYzi3O4MHg1EXoT5U9vkldDnSej`,
   sundayPhotoAlt: "Leden spelen een spel op het grasveld",
   campTitle: "Elke zomer op kamp",
   campText:
-    "Tien dagen samen weg met je afdeling en je leiding: spelen tot je moe bent, liedjes tot je stem weg is en elke dag iets nieuws. Voor veel leden zijn het de mooiste dagen van het jaar.",
+    "Tien dagen samenleven met je beste vriendjes en vriendinnetjes, je afdeling en je leiding. Spelen tot je moe bent en zingen tot je stem weg is. Voor veel leden de mooiste dagen van het jaar.",
   campPhoto: `${UPLOADS}gePVg0rqKXTNnk8OeDP5t9HQuFpmAbJi6vla`,
   campPhotoAlt: "Leden en leiding rond het kampvuur",
   tentsTitle: "Onze tenten huren",
   tentsText: "Een feest, een kamp of een evenement? Onze tenten staan klaar.",
+  // Also the photo at the top of /tentverhuur. Change it in Websitebeheer →
+  // Homepage ("Foto wijzigen").
   tentsPhoto: `${UPLOADS}zEbvPhIKqudxXCTB8HOpYL3ZlvE0fDAn24be`,
   tentsPhotoAlt: "Een witte en gele feesttent van de Chiro op een grasveld",
   contactIntro:
@@ -72,7 +74,7 @@ export const SETTINGS_SEED: SiteSettings = {
     "Wie ingeschreven is in de Chiro, is verzekerd via Chirojeugd Vlaanderen.",
   insuranceWhen: [
     "Tijdens elke Chiro-activiteit: op zondag, maar ook op weekend en op kamp.",
-    "Onderweg naar de Chiro en terug naar huis.",
+    "Onderweg naar de Chiro (of naar een activiteit) en terug naar huis.",
     "In het buitenland, als we met de Chiro over de grens gaan.",
     "Dat geldt voor leden, leiding en (tijdelijke) vrijwilligers.",
   ].join("\n"),
@@ -84,15 +86,19 @@ export const SETTINGS_SEED: SiteSettings = {
   insuranceCoverage: [
     {
       title: "Medische kosten na een ongeval",
-      body: "Kosten door een ongeval tijdens de Chiro of onderweg worden terugbetaald, voor zover het ziekenfonds ze niet terugbetaalt.",
+      body: "Raakt je kind gewond tijdens de Chiro of onderweg ernaartoe, dan betaalt de Chiroverzekering de medische kosten terug die het ziekenfonds niet terugbetaalt.",
+    },
+    {
+      title: "Brillen en lenzen",
+      body: "Enkel verzekerd als ze stukgaan bij een ongeval waarbij je kind zelf ook gewond raakt, met een geneeskundig getuigschrift van de dokter. Gaat alleen de bril stuk, dan is dat niet verzekerd.",
+    },
+    {
+      title: "Kleren, fietsen, gsm's en auto's",
+      body: "Niet verzekerd, ook niet als ze tijdens de Chiro kapotgaan of verloren raken. Heeft iemand anders de schade veroorzaakt, dan betaalt de familiale verzekering van die persoon.",
     },
     {
       title: "Schade aan anderen",
-      body: "Breekt je kind tijdens de Chiro bijvoorbeeld een ruit, dan loopt dat via je eigen familiale verzekering. Heb je er geen, dan komt de Chiroverzekering tussen. Net zoals bij een familiale betaal je dan zelf een franchise van €307,17.",
-    },
-    {
-      title: "Wat niet verzekerd is",
-      body: "Persoonlijke spullen zoals een fiets, gsm of kledij, en schade aan auto's of andere voertuigen vallen niet onder de Chiroverzekering. Heeft iemand anders de schade aantoonbaar veroorzaakt, dan kan je die verhalen op de familiale verzekering van die persoon. Heeft die er geen, dan komt de Chiroverzekering wel tussen.",
+      body: "Maakt je kind tijdens de Chiro iets van iemand anders stuk, dan betaalt je eigen familiale verzekering. Heb je geen familiale, dan doet de Chiroverzekering dat in de plaats. Je betaalt dan zelf de vrijstelling, net zoals bij een familiale.",
     },
   ],
   insuranceLinks: [

@@ -9,6 +9,7 @@ import { NavigateMenu } from "~/components/site/navigate-menu";
 import { Container } from "~/components/site/container";
 import { formatCampDates, homeCopy } from "~/content/site";
 import { cn } from "~/lib/cn";
+import { routeDestination } from "~/lib/route";
 import { settle } from "~/lib/settle";
 import { LoadError } from "~/components/site/load-error";
 import { HomeAgenda } from "~/features/calendar/home-agenda";
@@ -31,6 +32,7 @@ import { SundayUpdate } from "~/features/calendar/sunday-update";
 import { getSiteSettings } from "~/features/settings/queries";
 import { getGallery } from "~/features/gallery/queries";
 import { PhotoStrip } from "~/components/site/photo-strip";
+import { TentPlaceholder } from "~/features/tents/tent-placeholder";
 import {
   EditPhoto,
   EditText,
@@ -183,7 +185,7 @@ export async function HomePage() {
       </section>
 
       {/* Sunday */}
-      <section id="zondag" className="pt-4 pb-20 sm:pb-28 lg:pt-28">
+      <section id="zondag" className="pt-4 pb-20 sm:pb-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <EditPhoto
             field="sundayPhoto"
@@ -303,21 +305,14 @@ export async function HomePage() {
             </EditPhoto>
           </div>
           <div>
-            {countdown.kind === "during" ? (
-              <>
-                <h2 className="font-display text-4xl leading-tight font-bold sm:text-5xl">
-                  We zijn op kamp!
-                </h2>
-                <p className="text-bordeaux-soft/85 mt-4 text-lg">
-                  Volg onze avonturen op Instagram en Facebook.
-                </p>
-              </>
-            ) : (
-              <CampCountdown
-                start={countdown.start.toISOString()}
-                serverNow={countdown.now}
-              />
-            )}
+            {/* Counts down, and switches to "we zijn op kamp" at departure. */}
+            <CampCountdown
+              start={countdown.start.toISOString()}
+              lastDay={countdown.lastDay}
+              serverNow={countdown.now}
+              instagramUrl={settings.instagramUrl || null}
+              facebookUrl={settings.facebookUrl || null}
+            />
             {/* When, on its own line instead of inside the text. */}
             <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
               <span className="inline-flex items-center gap-2 font-semibold">
@@ -405,7 +400,7 @@ export async function HomePage() {
                 className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
               />
             ) : (
-              <PhotoPlaceholder className="shadow-photo aspect-[4/3] w-full rounded-[2rem]" />
+              <TentPlaceholder className="aspect-[4/3] w-full rounded-[2rem]" />
             )}
           </EditPhoto>
           <div>
@@ -478,15 +473,17 @@ export async function HomePage() {
                     aria-hidden="true"
                   />
                   <span>
-                    {home.street}, {home.postalCode} {home.city}
+                    <span className="block font-semibold">{home.name}</span>
+                    {home.street && <>{home.street}, </>}
+                    {home.postalCode} {home.city}
                     {home.directions && (
-                      <span className="text-ink-soft block text-base">
+                      <span className="text-ink-soft mt-1 block text-base">
                         {home.directions}
                       </span>
                     )}
                     <NavigateMenu
-                      className="mt-3 block"
-                      address={`${home.street}, ${home.postalCode} ${home.city}`}
+                      className="mt-4 block"
+                      destination={routeDestination(home)}
                       googleUrl={home.mapsUrl}
                     />
                   </span>

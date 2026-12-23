@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { navigation } from "~/content/site";
 import { cn } from "~/lib/cn";
+import { scrollToHash } from "~/lib/scroll-to-hash";
 import FacebookIcon from "~/components/icons/facebook-icon";
 import InstagramIcon from "~/components/icons/instagram-icon";
 import { Container } from "./container";
@@ -27,6 +29,23 @@ export type Socials = { facebook: string; instagram: string };
 
 export function SiteHeaderClient({ socials }: { socials: Socials }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  /** On the homepage, "Contact" scrolls there visibly instead of jumping. */
+  const onNavigate = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    setOpen(false);
+    const modified =
+      event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0;
+    if (pathname !== "/" || !href.startsWith("/#") || modified) return;
+    event.preventDefault();
+    // A frame later, once the closed menu has released the page.
+    requestAnimationFrame(() => {
+      if (!scrollToHash(href.slice(1))) window.location.assign(href);
+    });
+  };
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -52,6 +71,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={(event) => onNavigate(event, item.href)}
                     className="text-ink-soft hover:text-ink hover:bg-paper-deep rounded-full px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors xl:px-3.5"
                   >
                     {item.label}
@@ -61,7 +81,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
             </ul>
           </nav>
 
-          {/* News goes on Facebook first; Instagram has the photos. */}
+          {/* Both socials on every wide screen: news on Facebook, photos on Instagram. */}
           <div className="border-ink/10 hidden shrink-0 items-center gap-1 border-l pl-3 empty:hidden lg:flex xl:pl-4">
             {socials.facebook && (
               <a
@@ -80,7 +100,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram (opent in een nieuw tabblad)"
-                className="press text-ink-soft hover:text-ink hover:bg-paper-deep hidden size-10 place-items-center rounded-full xl:grid"
+                className="press text-ink hover:bg-paper-deep grid size-10 place-items-center rounded-full"
               >
                 <InstagramIcon size={20} />
               </a>
@@ -129,7 +149,7 @@ export function SiteHeaderClient({ socials }: { socials: Socials }) {
                 >
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={(event) => onNavigate(event, item.href)}
                     className="font-display block py-4 text-2xl font-semibold"
                   >
                     {item.label}

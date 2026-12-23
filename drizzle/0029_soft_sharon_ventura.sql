@@ -1,0 +1,1 @@
+ALTER TABLE "chirohouthulst-website_events" ADD COLUMN "is_special_sunday" boolean DEFAULT false NOT NULL;

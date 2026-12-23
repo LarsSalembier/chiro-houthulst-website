@@ -6,9 +6,9 @@ import {
   CATEGORY_LABELS,
   formatTentDescription,
   formatTentPrice,
-  tentPhoto,
   type RentalCategory,
 } from "~/features/tents/format";
+import { TentPlaceholder } from "~/features/tents/tent-placeholder";
 import { useState } from "react";
 import Image from "next/image";
 import {
@@ -299,13 +299,17 @@ export default function TentverhuurAdminClient({
                 <tr key={tent.id} className="align-middle">
                   <td className="py-4 pr-4 pl-5 sm:pl-0">
                     <div className="flex items-center gap-4">
-                      <Image
-                        src={tentPhoto(tent.imageUrl)}
-                        alt=""
-                        width={96}
-                        height={72}
-                        className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
-                      />
+                      {tent.imageUrl ? (
+                        <Image
+                          src={tent.imageUrl}
+                          alt=""
+                          width={96}
+                          height={72}
+                          className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
+                        />
+                      ) : (
+                        <TentPlaceholder className="aspect-[4/3] w-20 shrink-0 rounded-lg" />
+                      )}
                       <div className="min-w-0">
                         <span className="font-medium">{tent.name}</span>
                         {!tent.active && (

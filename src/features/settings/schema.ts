@@ -190,5 +190,6 @@ export type HomeAddress = {
   postalCode: string;
   city: string;
   directions: string | null;
-  mapsUrl: string;
+  /** A Google Maps link picked by hand in beheer, if any. */
+  mapsUrl: string | null;
 };

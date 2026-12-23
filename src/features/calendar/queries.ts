@@ -14,6 +14,7 @@ import {
   expandEvents,
   eventSlug,
   isForAgeGroup,
+  isSundayOff,
   type AgeGroupRecord,
   type EventRecord,
   type PlaceRecord,
@@ -59,6 +60,7 @@ async function loadEvents(where?: { publishedOnly: boolean }) {
     yieldsToEvents: row.yieldsToEvents,
     replacesRecurring: row.replacesRecurring,
     replacesWeekend: row.replacesWeekend,
+    isSpecialSunday: row.isSpecialSunday,
     status: row.status,
     isPublished: row.isPublished,
     locationId: row.locationId,
@@ -220,30 +222,37 @@ export async function getOccurrence(slugOrId: string, date?: string) {
 }
 
 /**
- * The next Chirozondagen (dates of a published series that yields to other
- * events), in order, including the ones without Chiro. One per date.
+ * The next `count` Chirozondagen with Chiro (dates of a published series that
+ * yields to other events), in order, one per date. Sundays without Chiro are
+ * left out; one taken by an activity (Carnaval) stays.
  */
 export async function getNextSundays(count = 3) {
   const all = await getPublishedEvents();
   const from = today();
   const now = new Date();
-  const sundays = expandEvents(all, { from, to: addDays(from, 26 * 7) })
-    .filter((o) => o.isRecurring && o.event.yieldsToEvents)
-    // Today's Sunday counts until it's over.
-    .filter((o) => o.allDay || (o.end ?? o.start) > now);
-  return sundays
-    .filter((o, i) => sundays.findIndex((x) => x.date === o.date) === i)
-    .slice(0, count);
+  return (
+    expandEvents(all, { from, to: addDays(from, 26 * 7) })
+      .filter((o) => o.isRecurring && o.event.yieldsToEvents)
+      // Today's Sunday counts until it's over.
+      .filter((o) => o.allDay || (o.end ?? o.start) > now)
+      .filter((o, i, list) => list.findIndex((x) => x.date === o.date) === i)
+      .filter((o) => !isSundayOff(o))
+      .slice(0, count)
+  );
 }
 
 /**
  * Everything for the subscribable feed, replaced Sundays included: the feed
- * shows a Sunday that moved to another day as "Geen Chiro".
+ * shows a Sunday that moved to another day as "Geen Chiro". From two months
+ * back, so what just happened doesn't vanish from people's calendars.
  */
 export async function getFeedOccurrences(months = 12) {
   const all = await getPublishedEvents();
-  const from = today();
-  return expandEvents(all, { from, to: addMonths(from, months) });
+  const now = today();
+  return expandEvents(all, {
+    from: addMonths(now, -2),
+    to: addMonths(now, months),
+  });
 }
 
 /** The groups running this Chirojaar, for the public filter. */

@@ -4,14 +4,15 @@ import Link from "next/link";
 import { ButtonLink } from "~/components/site/button-link";
 import { Container } from "~/components/site/container";
 import { LoadError } from "~/components/site/load-error";
-import { photos } from "~/content/site";
+import { photoOf } from "~/content/site";
+import { getSiteSettings } from "~/features/settings/queries";
 import { BookingInfo } from "~/features/tents/booking-info";
 import {
   formatTentDescription,
   formatTentPrice,
   rentalTitle,
-  tentPhoto,
 } from "~/features/tents/format";
+import { TentPlaceholder } from "~/features/tents/tent-placeholder";
 import {
   getActiveTents,
   getActiveTerms,
@@ -33,10 +34,13 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function Tentverhuur() {
-  const [tents, terms] = await Promise.all([
+  const [tents, terms, settings] = await Promise.all([
     settle(getActiveTents(), "tents"),
     settle(getActiveTerms(), "tent rental terms"),
+    getSiteSettings(),
   ]);
+  // The rental photo from the homepage (Websitebeheer), if there is one.
+  const photo = photoOf(settings.tentsPhoto, settings.tentsPhotoAlt);
   const title = rentalTitle(tents.ok ? tents.data.map((t) => t.category) : []);
 
   return (
@@ -51,15 +55,19 @@ export default async function Tentverhuur() {
               Een feest, een kamp of een evenement? Onze tenten staan klaar.
             </p>
           </div>
-          <Photo
-            src={photos.tent.src}
-            alt={photos.tent.alt}
-            width={photos.tent.width}
-            height={photos.tent.height}
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
-          />
+          {photo ? (
+            <Photo
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
+            />
+          ) : (
+            <TentPlaceholder className="aspect-[4/3] w-full rounded-[2rem]" />
+          )}
         </Container>
       </section>
 
@@ -82,13 +90,17 @@ export default async function Tentverhuur() {
                     className="group flex h-full flex-col rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-                      <Photo
-                        src={tentPhoto(tent.imageUrl)}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="transform-gpu object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                      />
+                      {tent.imageUrl ? (
+                        <Photo
+                          src={tent.imageUrl}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          className="transform-gpu object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <TentPlaceholder className="absolute inset-0" />
+                      )}
                     </div>
                     <div className="mt-5 flex items-baseline justify-between gap-4">
                       <h3 className="font-display decoration-bordeaux/40 text-xl leading-tight font-semibold underline-offset-4 group-hover:underline">

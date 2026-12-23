@@ -38,11 +38,40 @@ pnpm db:migrate     # migraties
 pnpm db:seed        # alles klaarzetten (leest seed-data/leiding.json als het er is)
 ```
 
-Lokaal is de seed de waarheid: hij overschrijft wat hij kent, vervangt alle
-activiteiten en verwijdert afdelingen en personen die hij niet kent (behalve
-VB en wie een gekoppeld account heeft). Hij weigert alles behalve localhost.
+Lokaal is de seed de waarheid: hij maakt eerst alles leeg (activiteiten,
+afdelingen, leiding, locaties, galerij, tenten, voorwaarden, algemene
+gegevens) en zet dan de seed terug. Enkel de accounts blijven, met de persoon
+waaraan ze gekoppeld zijn, zodat niemand buitengesloten wordt. Hij weigert
+alles behalve localhost.
 
-## Op preview
+## Op productie en preview, bij elke deploy
+
+Het leidingsbestand staat als geheime variabele `SEED_LEIDING` op Vercel, voor
+productie en preview:
+
+```bash
+pnpm seed:push      # kijkt het bestand na en zet het op productie en preview
+```
+
+Wat een deploy daarna doet (na de migraties), staat in één schakelaar:
+`SEED_ON_DEPLOY` in `src/server/seed/deploy-mode.ts`.
+
+| Stand     | Wat elke deploy doet                                                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"reset"` | Maakt de database opnieuw precies de seed, zoals lokaal: alles leeg (behalve de accounts) en opnieuw. Wat in Websitebeheer veranderde, is weg. |
+| `"fill"`  | Vult enkel aan wat ontbreekt, zoals de onderhoudspagina, en alleen als het leidingsbestand veranderd is. Aanpassingen blijven.                 |
+| `"off"`   | Raakt de data niet aan.                                                                                                                        |
+
+**Nu staat hij op `"reset"`**: zolang de site nog niet live is, is de seed de
+waarheid. **Live gaan**: zet hem op `"fill"` (of `"off"`) en deploy. Vanaf dan
+blijft wat iemand in Websitebeheer invult staan.
+
+Bij `"reset"` faalt de build als `SEED_LEIDING` ontbreekt: anders zou de hele
+leidingsploeg verdwijnen. Wil je niet wachten op een nieuwe deploy: `vercel
+redeploy` van de laatste productiedeploy. Wat er gebeurde, staat in de
+buildlog (`[seed]`).
+
+## Op preview, met de hand
 
 Previews (de deploys van een PR) gebruiken dezelfde database als productie,
 maar met eigen data in het schema `preview`. Die data is wegwerpdata: de seed
@@ -59,10 +88,10 @@ rm .env.preview
 
 `db:seed:preview` schrijft enkel in het schema `preview`, nooit in productie.
 
-## Op productie
+## Op productie, via Websitebeheer
 
-Productie wordt nooit vanaf je computer geseed: dat gebeurt in Websitebeheer,
-en voegt enkel toe wat ontbreekt. Er wordt niets verwijderd, en wat iemand zelf
+Productie wordt nooit vanaf je computer geseed: dat gebeurt bij een deploy
+(hierboven) of in Websitebeheer, en voegt enkel toe wat ontbreekt. Er wordt niets verwijderd, en wat iemand zelf
 invulde blijft staan.
 
 1. **Deploy** de code naar `main`. De migraties lopen vanzelf mee.
@@ -109,8 +138,7 @@ Wat de productieseed doet, per deel:
    als link in het bestand.
 2. Pas in `src/server/seed/calendar.ts` aan wat verandert: welke afdelingen
    gesplitst zijn (`ROWS`, kolom `active`) en de activiteiten.
-3. Draai de seed lokaal om te kijken, deploy, en doe dan de stappen hierboven
-   op productie.
+3. Draai de seed lokaal om te kijken, `pnpm seed:push`, en deploy.
 
 Leeftijden en "hoeveelste jaar" tellen elk Chirojaar vanzelf verder: dat hoef
 je enkel aan te passen voor nieuwe mensen.

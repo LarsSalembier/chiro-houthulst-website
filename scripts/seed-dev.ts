@@ -52,7 +52,7 @@ try {
     ? parseLeidingSeed(readFileSync(LEIDING_FILE, "utf8"))
     : undefined;
   const report = await runSeed(drizzle(sql, { schema }), {
-    mode: "dev",
+    mode: "reset",
     leiding,
   });
   for (const [part, line] of Object.entries(report)) {

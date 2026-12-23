@@ -3,11 +3,11 @@ import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Container } from "~/components/site/container";
+import { cn } from "~/lib/cn";
 import { ExternalLink } from "~/components/site/external-link";
 import {
   afdelingFacts,
   afdelingPicture,
-  mascotOf,
 } from "~/features/age-groups/afdeling-card";
 import {
   BADGE_CREDIT,
@@ -53,7 +53,10 @@ export default async function AfdelingPage({ params }: Props) {
   const { group, groups } = await load(params);
   const facts = afdelingFacts(group);
   const picture = afdelingPicture(group);
-  const mascot = mascotOf(group);
+  // The leiding's group photo, or the afdeling's own photo (not a badge).
+  const teamPhoto = Boolean(
+    group.leidingPhotoUrl || (picture && !picture.badge),
+  );
   const [leiding, { showLeidingsboom: showLeiding }] = await Promise.all([
     getLeidingOf(group, groups),
     getSiteSettings(),
@@ -82,23 +85,6 @@ export default async function AfdelingPage({ params }: Props) {
               .filter(Boolean)
               .join(", ")}
           </p>
-          {mascot && (
-            <p className="text-ink-soft mt-3 flex items-center gap-2.5">
-              {group.mascotImageUrl && (
-                <Photo
-                  src={group.mascotImageUrl}
-                  alt=""
-                  width={80}
-                  height={80}
-                  className="size-10 rounded-lg object-contain"
-                />
-              )}
-              <span>
-                Met <span className="text-ink font-medium">{mascot}</span> als
-                mascotte
-              </span>
-            </p>
-          )}
           {group.description && (
             <div className="text-ink-soft mt-6 space-y-4 text-lg leading-relaxed">
               {group.description.split(/\n{2,}/).map((p) => (
@@ -135,22 +121,36 @@ export default async function AfdelingPage({ params }: Props) {
             De leiding van dit jaar staat er binnenkort.
           </p>
         ) : (
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
-            {(group.leidingPhotoUrl || (picture && !picture.badge)) && (
-              <Photo
-                src={group.leidingPhotoUrl ?? picture!.src}
-                alt={`De leiding van de ${group.name}`}
-                width={1200}
-                height={1200}
-                priority
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className="shadow-photo aspect-square w-full rounded-[2rem] object-cover lg:sticky lg:top-24"
-              />
+          <div
+            className={cn(
+              "mt-8 grid gap-10 lg:gap-14",
+              teamPhoto && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
             )}
-            <ul className="grid content-start gap-x-8 gap-y-10 sm:grid-cols-2">
+          >
+            {/* Large screens: as tall as the list beside it (up to a screen high), staying in view. */}
+            {teamPhoto && (
+              <div>
+                <Photo
+                  src={group.leidingPhotoUrl ?? picture!.src}
+                  alt={`De leiding van de ${group.name}`}
+                  width={1200}
+                  height={1200}
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="shadow-photo aspect-square w-full rounded-[2rem] object-cover lg:sticky lg:top-24 lg:aspect-auto lg:h-[calc(100svh-8rem)] lg:max-h-full"
+                />
+              </div>
+            )}
+            {/* Next to the group photo there's room for one profile per row. */}
+            <ul
+              className={cn(
+                "grid content-start gap-x-8 gap-y-10 sm:grid-cols-2",
+                teamPhoto && "lg:grid-cols-1",
+              )}
+            >
               {leiding.map((person) => (
                 <li key={person.id}>
-                  <LeidingProfile person={person} />
+                  <LeidingProfile person={person} wide={teamPhoto} />
                 </li>
               ))}
             </ul>

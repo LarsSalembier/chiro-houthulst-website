@@ -111,6 +111,8 @@ export async function saveEvent(
     yieldsToEvents: value.recurrence ? value.yieldsToEvents : false,
     replacesRecurring: value.replacesRecurring,
     replacesWeekend: value.recurrence ? false : value.replacesWeekend,
+    isSpecialSunday:
+      !value.recurrence && value.replacesRecurring && value.isSpecialSunday,
     status: value.status,
     isPublished: value.isPublished,
     locationId: value.locationId,

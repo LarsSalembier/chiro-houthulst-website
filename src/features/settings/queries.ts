@@ -48,13 +48,7 @@ export const getSiteSettings = cache(
               postalCode: home.postalCode ?? "",
               city: home.city ?? "",
               directions: home.directions,
-              mapsUrl:
-                home.mapsUrl ??
-                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  [home.street, home.postalCode, home.city]
-                    .filter(Boolean)
-                    .join(" "),
-                )}`,
+              mapsUrl: home.mapsUrl,
             }
           : null,
       };

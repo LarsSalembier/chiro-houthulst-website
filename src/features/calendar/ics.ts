@@ -3,6 +3,7 @@ import {
   formatExcluded,
   formatPlainDate,
   formatPrices,
+  formatSeriesStatus,
   WEEKDAYS,
 } from "./format";
 import type { Occurrence } from "./occurrences";
@@ -37,6 +38,8 @@ export function toIcs(
     `X-WR-CALNAME:${escape(name)}`,
     "X-WR-TIMEZONE:Europe/Brussels",
     "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
+    // The same for Outlook, which reads this one.
+    "X-PUBLISHED-TTL:PT6H",
   ];
 
   for (const o of occurrences) {
@@ -50,7 +53,7 @@ export function toIcs(
     const excluded = o.cancelled ? null : formatExcluded(o, []);
 
     const summary = movedTo
-      ? "Geen Chiro"
+      ? (formatSeriesStatus(o) ?? "Geen Chiro") // "Geen Chiro: Al Denté op zaterdag"
       : o.cancelled
         ? sunday
           ? formatCancelled(o) // "Geen Chiro: Kerstvakantie"

@@ -9,6 +9,7 @@ import {
   formatPlaceName,
   formatTimeRange,
 } from "./format";
+import { DateTile } from "./date-tile";
 import type { Occurrence } from "./occurrences";
 
 /**
@@ -29,7 +30,7 @@ export function HomeAgenda({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-16">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-20">
       <ul className="divide-ink/10 border-ink/10 divide-y border-y">
         {soon.map((o) => (
           <Row key={o.key} occurrence={o} gallery={gallery} />
@@ -37,11 +38,11 @@ export function HomeAgenda({
       </ul>
       <div>
         {later.length > 0 && (
-          <div className="mb-8">
-            <h3 className="font-display text-xl leading-tight font-bold">
+          <div className="mb-10">
+            <h3 className="font-display text-2xl leading-tight font-bold">
               Verder dit jaar
             </h3>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-4 space-y-3 text-lg">
               {later.map((o) => {
                 const tile = formatDateTile(o);
                 return (
@@ -50,7 +51,7 @@ export function HomeAgenda({
                       href={o.href}
                       className="group flex items-baseline gap-4"
                     >
-                      <span className="text-bordeaux w-20 shrink-0 text-sm font-semibold tabular-nums">
+                      <span className="text-bordeaux w-16 shrink-0 text-base font-semibold tabular-nums">
                         {tile.day} {tile.month}
                       </span>
                       <span className="font-medium group-hover:underline">
@@ -76,7 +77,6 @@ function Row({
   occurrence: Occurrence;
   gallery: GalleryItem[];
 }) {
-  const tile = formatDateTile(o);
   const routine = o.isRecurring;
   const cover = !routine && !o.cancelled ? coverFor(o.event, gallery) : null;
   const detail = o.cancelled
@@ -90,39 +90,29 @@ function Row({
       <Link
         href={o.href}
         className={cn(
-          "group grid grid-cols-[3rem_1fr] items-center gap-4 sm:grid-cols-[3rem_1fr_auto]",
-          routine ? "py-2" : "py-3.5",
+          "group grid grid-cols-[5rem_1fr] items-center gap-4 sm:grid-cols-[5rem_1fr_auto]",
+          routine ? "py-3" : "py-4",
         )}
       >
-        <span className="flex flex-col items-center leading-none">
-          <span className="text-ink-soft text-xs">{tile.weekday}</span>
-          <span
-            className={cn(
-              "font-display mt-1 font-bold tabular-nums",
-              routine ? "text-lg" : "text-2xl",
-            )}
-          >
-            {tile.day}
-          </span>
-          <span className="text-bordeaux mt-1 text-xs font-semibold">
-            {tile.month}
-          </span>
-        </span>
+        <DateTile occurrence={o} withMonth />
         <span className="min-w-0">
           <span
             className={cn(
               "block group-hover:underline",
               routine
-                ? "text-ink-soft font-medium"
-                : "font-display text-xl leading-tight font-semibold",
-              o.cancelled && "text-ink-soft",
+                ? "text-ink-soft text-lg font-medium"
+                : "font-display text-2xl leading-tight font-semibold",
+              o.cancelled && "text-ink-soft line-through",
             )}
           >
-            {o.cancelled ? formatCancelled(o) : o.title}
+            {o.title}
           </span>
-          {detail && (
-            <span className="text-ink-soft mt-0.5 block text-sm">{detail}</span>
+          {o.cancelled && (
+            <span className="text-bordeaux mt-1 block font-medium">
+              {formatCancelled(o)}
+            </span>
           )}
+          {detail && <span className="text-ink-soft mt-1 block">{detail}</span>}
         </span>
         {cover && (
           <Photo
@@ -130,8 +120,8 @@ function Row({
             alt=""
             width={160}
             height={100}
-            sizes="5rem"
-            className="hidden aspect-[16/10] w-20 rounded-lg object-cover sm:block"
+            sizes="6rem"
+            className="hidden aspect-[16/10] w-24 rounded-lg object-cover sm:block"
           />
         )}
       </Link>

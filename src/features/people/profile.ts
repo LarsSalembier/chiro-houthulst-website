@@ -24,7 +24,8 @@ export const nthYear = (since: number, year = chirojaar(today())) =>
 
 /**
  * A person's kaartje as label/value lines, in the order of the printed
- * cards. Ages count per Chirojaar, so they grow every September.
+ * cards. Ages count per Chirojaar, so they grow every September. The years
+ * as hoofdleiding (roleSince) are kept as data but not shown.
  */
 export function profileFacts(p: Profile, year = chirojaar(today())) {
   const facts: { label: string; value: string }[] = [];
@@ -35,12 +36,6 @@ export function profileFacts(p: Profile, year = chirojaar(today())) {
     facts.push({
       label: "Jaren Chiro",
       value: `${ordinal(nthYear(p.chiroSince, year))} jaar`,
-    });
-  }
-  if (p.role === "hoofdleiding" && p.roleSince) {
-    facts.push({
-      label: "Hoofdleiding",
-      value: `${ordinal(nthYear(p.roleSince, year))} jaar`,
     });
   }
   if (p.favoriteAdventure) {
