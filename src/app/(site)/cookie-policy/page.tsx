@@ -1,12 +1,12 @@
 import { type Metadata } from "next";
-import { pageMetadata } from "~/lib/metadata";
 import { Prose } from "~/components/site/prose";
 import { getSiteSettings } from "~/features/settings/queries";
+import { pageMetadata } from "~/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Cookiebeleid",
   description:
-    "Welke cookies de website van Chiro Sint-Jan Houthulst gebruikt.",
+    "Welke cookies en browseropslag de website van Chiro Sint-Jan Houthulst gebruikt.",
   path: "/cookie-policy",
 });
 
@@ -15,24 +15,40 @@ export default async function CookiePolicy() {
   return (
     <Prose>
       <h1>Cookiebeleid</h1>
-      <p className="text-base">Laatst bijgewerkt op 1 december 2026</p>
+      <p className="text-base">Laatst bijgewerkt op 23 december 2026</p>
 
       <p className="lead">
         Als bezoeker krijg je van onze website geen cookies. We houden niet bij
-        wie de site bezoekt en tonen geen advertenties.
+        wie de site bezoekt, gebruiken geen statistieken en tonen geen
+        advertenties.
       </p>
 
-      <h2>Wanneer zetten we wel cookies?</h2>
       <p>
-        Alleen als je inlogt om de website bij te werken, wat enkel de leiding
-        doet. Dan zetten we een paar noodzakelijke cookies die je ingelogd
-        houden. Ze worden niet gebruikt om je te volgen.
+        Je browser bewaart enkel wat nodig is om de website te laten werken.
+        Daar zitten geen persoonsgegevens in.
       </p>
 
-      <h2>Andere websites</h2>
+      <h2>Inloggen als leiding</h2>
       <p>
-        Klik je door naar bijvoorbeeld Facebook, Instagram of Google Maps, dan
-        gelden de cookieregels van die websites.
+        Alleen wie inlogt om de website bij te werken, krijgt cookies: die van
+        Clerk, ons inlogsysteem (zoals __session en __client_uat). Ze houden je
+        ingelogd en beveiligen je account, en worden niet gebruikt om je te
+        volgen. Ze verdwijnen als je uitlogt of je sessie afloopt. Log je in met
+        Google, Apple of Facebook, dan gelden daarvoor ook hun cookieregels.
+      </p>
+
+      <h2>Andere websites en apps</h2>
+      <p>
+        Klik je door naar Facebook, Instagram, Google Maps, Apple Maps, Waze,
+        Google Agenda of Outlook, dan gelden de cookieregels van die diensten.
+        Volg je onze kalender in je agenda-app, dan haalt die app de kalender
+        bij ons op, zonder cookies.
+      </p>
+
+      <h2>Zelf wissen</h2>
+      <p>
+        Je kan cookies en opgeslagen gegevens van elke website wissen in de
+        instellingen van je browser. De website blijft daarna gewoon werken.
       </p>
 
       <h2>Vragen?</h2>

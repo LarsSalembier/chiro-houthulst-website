@@ -303,40 +303,6 @@ export const eventExceptionsRelations = relations(
   }),
 );
 
-export const mainLeaders = createTable("main_leaders", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  phone: varchar("phone", { length: 20 }).notNull(),
-  email: varchar("email", { length: MAX_STRING_LENGTH }),
-  /** "Voor tentverhuur", "Bel liefst na 18u" */
-  note: varchar("note", { length: MAX_STRING_LENGTH }),
-  order: integer("order").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }),
-});
-
-export type MainLeader = typeof mainLeaders.$inferSelect;
-export type NewMainLeader = typeof mainLeaders.$inferInsert;
-
-export const vbs = createTable("vbs", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 100 }).notNull(),
-  phone: varchar("phone", { length: 20 }).notNull(),
-  email: varchar("email", { length: MAX_STRING_LENGTH }),
-  /** "Voor tentverhuur", "Bel liefst na 18u" */
-  note: varchar("note", { length: MAX_STRING_LENGTH }),
-  order: integer("order").notNull().default(0),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .default(sql`CURRENT_TIMESTAMP`)
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }),
-});
-
-export type VB = typeof vbs.$inferSelect;
-export type NewVB = typeof vbs.$inferInsert;
-
 export const tentRentals = createTable("tent_rentals", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: MAX_NAME_LENGTH }).notNull(),

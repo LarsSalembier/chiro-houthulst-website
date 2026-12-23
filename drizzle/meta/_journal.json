@@ -218,6 +218,13 @@
       "when": 1798062774585,
       "tag": "0030_query_timeouts",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798065780183,
+      "tag": "0031_famous_jackal",
+      "breakpoints": true
     }
   ]
 }
