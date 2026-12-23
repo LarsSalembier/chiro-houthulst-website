@@ -107,10 +107,8 @@ export async function runSeed(
       await tx
         .delete(schema.tentRentalTerms)
         .where(isNotNull(schema.tentRentalTerms.id));
-      await tx
-        .delete(schema.mainLeaders)
-        .where(isNotNull(schema.mainLeaders.id));
-      await tx.delete(schema.vbs).where(isNotNull(schema.vbs.id));
+      // main_leaders and vbs stay: only the old site reads them, and it
+      // keeps serving until the new one is live.
       await tx.delete(siteSettings).where(isNotNull(siteSettings.key));
       await tx.delete(locations).where(isNotNull(locations.id));
       const linked = (
