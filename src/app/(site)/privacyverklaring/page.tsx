@@ -1,11 +1,14 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
 import { Mail, Phone } from "lucide-react";
 import { Prose } from "~/components/site/prose";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacyverklaring",
-  description: "Lees hier de Privacyverklaring van Chiro Sint-Jan Houthulst",
-};
+  description:
+    "Hoe Chiro Sint-Jan Houthulst omgaat met de gegevens van leden, ouders en bezoekers.",
+  path: "/privacyverklaring",
+});
 
 export default function Privacyverklaring() {
   return (

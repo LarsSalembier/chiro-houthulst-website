@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { uploadErrorToast } from "~/lib/upload-error";
 import { Button, toast } from "@heroui/react";
 import { FileDown, FileUp } from "lucide-react";
 import { chirojaar, formatChirojaar } from "~/features/age-groups/chiro";
@@ -25,19 +26,22 @@ export function YearCalendarPdf({
 
   const store = async (next: string) => {
     try {
-      const result = await saveSettings({
-        calendarPdfUrl: next,
-        calendarPdfLabel: next
-          ? `Jaarkalender ${formatChirojaar(chirojaar(today()))}`
-          : "",
-      });
+      const result = await saveSettings(
+        {
+          calendarPdfUrl: next,
+          calendarPdfLabel: next
+            ? `Jaarkalender ${formatChirojaar(chirojaar(today()))}`
+            : "",
+        },
+        { calendarPdfUrl: url },
+      );
       if (!result.ok) throw new Error("Invalid");
       setUrl(next);
       toast.success(
         next ? "Jaarkalender staat online" : "Jaarkalender verwijderd",
       );
-    } catch {
-      errorToast("Opslaan mislukt", () => void store(next));
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void store(next), error);
     }
   };
 
@@ -46,9 +50,7 @@ export function YearCalendarPdf({
       const uploaded = files[0]?.ufsUrl;
       if (uploaded) void store(uploaded);
     },
-    onUploadError: () => {
-      toast.danger("Upload mislukt", { description: "Kies een PDF tot 8 MB." });
-    },
+    onUploadError: (error) => uploadErrorToast(error, "Kies een PDF tot 8 MB."),
   });
 
   return (

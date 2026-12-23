@@ -2,7 +2,7 @@ import Link from "next/link";
 import FacebookIcon from "~/components/icons/facebook-icon";
 import InstagramIcon from "~/components/icons/instagram-icon";
 import { site } from "~/content/site";
-import { getSiteSettings } from "~/features/settings/queries";
+import { getFrameSettings } from "~/features/settings/queries";
 import { Container } from "./container";
 import { LeidingLink } from "./leiding-link";
 import { Logo } from "./logo";
@@ -14,7 +14,7 @@ const legalLinks = [
 ];
 
 export async function SiteFooter() {
-  const settings = await getSiteSettings();
+  const settings = await getFrameSettings();
   const { home } = settings;
   return (
     <footer className="border-ink/10 bg-paper-deep border-t">

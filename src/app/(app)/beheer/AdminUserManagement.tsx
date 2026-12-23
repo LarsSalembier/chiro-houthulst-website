@@ -13,8 +13,8 @@ export function CopySignUpLink() {
         description:
           "Wie zich registreert, verschijnt hier. Geef daarna een rol.",
       });
-    } catch {
-      errorToast("Kopiëren mislukt", () => void copy());
+    } catch (error) {
+      errorToast("Kopiëren mislukt", () => void copy(), error);
     }
   };
   return (

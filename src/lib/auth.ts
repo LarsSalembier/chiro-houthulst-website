@@ -2,8 +2,10 @@ import "server-only";
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { eq, inArray } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { ActionError } from "~/lib/action-error";
 import { db } from "~/server/db/db";
 import {
   accounts,
@@ -162,6 +164,27 @@ export const getAccess = cache(async (): Promise<Access | null> => {
 });
 
 /**
+ * In a Server Action (a save) rather than a page: Next.js sends those with
+ * a `Next-Action` header.
+ */
+async function inServerAction() {
+  return (await headers()).has("next-action");
+}
+
+/**
+ * Not allowed. On a page: to sign-in or the "no access" page. In a save:
+ * an error the editor understands, because a redirect would throw away
+ * what someone was typing (see errorToast).
+ */
+async function deny(
+  kind: "signed-out" | "forbidden",
+  page: () => never,
+): Promise<never> {
+  if (await inServerAction()) throw new ActionError(kind);
+  page();
+}
+
+/**
  * Websitebeheer access. Signed out → sign-in. Signed in but not (yet)
  * linked → a page that says the hoofdleiding still has to confirm.
  */
@@ -169,9 +192,13 @@ export async function requireBeheerAccess() {
   // Signed out: to sign-in, and back to this page afterwards (also after
   // Google, Apple or Facebook).
   const session = await auth();
-  if (!session.userId) session.redirectToSignIn();
+  if (!session.userId) {
+    return deny("signed-out", () => session.redirectToSignIn());
+  }
   const access = await getAccess();
-  if (!access?.canView) redirect("/unauthorized");
+  if (!access?.canView) {
+    return deny("forbidden", () => redirect("/unauthorized"));
+  }
   return access;
 }
 
@@ -181,7 +208,9 @@ export const requireLeidingAuth = requireBeheerAccess;
 /** Beheerder only (settings, people, groups…). */
 export async function requireAdminAuth() {
   const access = await requireBeheerAccess();
-  if (!access.isAdmin) redirect("/unauthorized?reden=beheerder");
+  if (!access.isAdmin) {
+    return deny("forbidden", () => redirect("/unauthorized?reden=beheerder"));
+  }
   return access;
 }
 
@@ -189,7 +218,9 @@ export async function requireAdminAuth() {
 export async function requireCapability(capability: "calendar" | "rentals") {
   const access = await requireBeheerAccess();
   const ok = capability === "calendar" ? access.canCalendar : access.canRentals;
-  if (!ok) redirect("/unauthorized?reden=beheerder");
+  if (!ok) {
+    return deny("forbidden", () => redirect("/unauthorized?reden=beheerder"));
+  }
   return access;
 }
 

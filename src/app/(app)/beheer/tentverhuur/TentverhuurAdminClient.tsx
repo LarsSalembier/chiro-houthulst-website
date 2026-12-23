@@ -1,6 +1,8 @@
 "use client";
 
 import { errorToast } from "~/lib/error-toast";
+import { uploadErrorToast } from "~/lib/upload-error";
+import { versionOf } from "~/lib/version";
 import { AdminSectionHeader } from "~/components/admin/admin-header";
 import {
   CATEGORY_LABELS,
@@ -114,6 +116,7 @@ export default function TentverhuurAdminClient({
           const updatedTentRental = await updateTentRental(
             editingTentRental.id,
             formData,
+            versionOf(editingTentRental.updatedAt),
           );
           setTentRentals((prev) =>
             prev
@@ -137,8 +140,12 @@ export default function TentverhuurAdminClient({
         toast.success("Succes", {
           description: wasEditing ? "Tent bijgewerkt" : "Tent aangemaakt",
         });
-      } catch {
-        errorToast("Opslaan van tent mislukt", () => form.handleSubmit());
+      } catch (error) {
+        errorToast(
+          "Opslaan van tent mislukt",
+          () => form.handleSubmit(),
+          error,
+        );
       }
     },
   });
@@ -153,7 +160,11 @@ export default function TentverhuurAdminClient({
       try {
         const wasEditing = editingTerm !== null;
         if (editingTerm) {
-          const updatedTerm = await updateTentRentalTerm(editingTerm.id, value);
+          const updatedTerm = await updateTentRentalTerm(
+            editingTerm.id,
+            value,
+            versionOf(editingTerm.updatedAt),
+          );
           setTentRentalTerms((prev) =>
             prev
               .map((term) => (term.id === editingTerm.id ? updatedTerm : term))
@@ -175,9 +186,11 @@ export default function TentverhuurAdminClient({
             ? "Voorwaarde bijgewerkt"
             : "Voorwaarde aangemaakt",
         });
-      } catch {
-        errorToast("Opslaan van voorwaarde mislukt", () =>
-          termsForm.handleSubmit(),
+      } catch (error) {
+        errorToast(
+          "Opslaan van voorwaarde mislukt",
+          () => termsForm.handleSubmit(),
+          error,
         );
       }
     },
@@ -206,8 +219,12 @@ export default function TentverhuurAdminClient({
       toast.success("Succes", {
         description: "Tent verwijderd",
       });
-    } catch {
-      errorToast("Verwijderen van tent mislukt", () => deleteWithRetry(id));
+    } catch (error) {
+      errorToast(
+        "Verwijderen van tent mislukt",
+        () => deleteWithRetry(id),
+        error,
+      );
     }
   };
 
@@ -239,9 +256,11 @@ export default function TentverhuurAdminClient({
       toast.success("Succes", {
         description: "Voorwaarde verwijderd",
       });
-    } catch {
-      errorToast("Verwijderen van voorwaarde mislukt", () =>
-        deleteTermWithRetry(id),
+    } catch (error) {
+      errorToast(
+        "Verwijderen van voorwaarde mislukt",
+        () => deleteTermWithRetry(id),
+        error,
       );
     }
   };
@@ -571,13 +590,9 @@ export default function TentverhuurAdminClient({
                             form.setFieldValue("imageUrl", url);
                           }
                         }}
-                        onUploadError={(error) => {
-                          console.error(error);
-                          toast.danger("Upload mislukt", {
-                            description:
-                              "Probeer het opnieuw, of kies een kleinere foto.",
-                          });
-                        }}
+                        onUploadError={(error) =>
+                          uploadErrorToast(error, "Foto's tot 4 MB.")
+                        }
                         appearance={{
                           container: "items-start",
                           button:
@@ -585,8 +600,7 @@ export default function TentverhuurAdminClient({
                           allowedContent: "text-xs text-ink-soft",
                         }}
                         content={{
-                          button: ({ isUploading }) =>
-                            isUploading ? "Bezig met uploaden…" : "Foto kiezen",
+                          button: "Foto kiezen",
                           allowedContent: "Een foto tot 4 MB",
                         }}
                       />

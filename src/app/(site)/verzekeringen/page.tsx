@@ -1,11 +1,13 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
 import { InsurancePage } from "~/features/insurance/insurance-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Verzekering",
   description:
-    "Leden en leiding van Chiro Sint-Jan Houthulst zijn verzekerd tijdens elke activiteit en onderweg. Zo ben je verzekerd en dit doe je bij een ongeval.",
-};
+    "Hoe leden en leiding van Chiro Sint-Jan Houthulst verzekerd zijn, en wat je doet bij een ongeval.",
+  path: "/verzekeringen",
+});
 
 export default function Verzekeringen() {
   return <InsurancePage />;

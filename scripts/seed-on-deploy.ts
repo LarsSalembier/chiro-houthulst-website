@@ -21,6 +21,7 @@ import postgres from "postgres";
 import * as schema from "../src/server/db/schema.ts";
 import { DB_SCHEMA } from "../src/server/db/schema-name.ts";
 import { SEED_ON_DEPLOY } from "../src/server/seed/deploy-mode.ts";
+import { acquireLock } from "./advisory-lock.mjs";
 import { parseLeidingSeed } from "../src/server/seed/leiding.ts";
 import { runSeed } from "../src/server/seed/run.ts";
 
@@ -65,7 +66,7 @@ const db = drizzle(sql, { schema });
 const lockId = SEED_LOCK_IDS[DB_SCHEMA];
 
 try {
-  await sql`select pg_advisory_lock(${lockId})`;
+  await acquireLock(sql, lockId, { label: "seed" });
   const [state] = await db
     .select({ value: schema.siteSettings.value })
     .from(schema.siteSettings)

@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
 import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { ButtonLink } from "~/components/site/button-link";
@@ -20,11 +21,12 @@ import {
 } from "~/features/tents/queries";
 import { settle } from "~/lib/settle";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Verhuur",
   description:
     "Huur een tent van Chiro Sint-Jan Houthulst voor je feest, kamp of evenement.",
-};
+  path: "/tentverhuur",
+});
 
 /**
  * Re-render hourly, for what depends on the date (the next Sunday, the

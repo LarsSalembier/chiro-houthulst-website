@@ -74,8 +74,8 @@ export function LocationSelect({
       await deleteLocation(location.id);
       remove(location.id);
       if (value === location.id) onChange(null);
-    } catch {
-      errorToast("Verwijderen mislukt", () => void del(location));
+    } catch (error) {
+      errorToast("Verwijderen mislukt", () => void del(location), error);
     }
   };
 

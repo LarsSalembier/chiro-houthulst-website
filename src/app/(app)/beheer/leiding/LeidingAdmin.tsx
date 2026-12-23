@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { versionOf } from "~/lib/version";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -122,6 +123,7 @@ export function LeidingAdmin({
           ? error.message
           : "Dat lukte niet",
         () => void act(action, done),
+        error,
       );
     }
   };
@@ -162,7 +164,11 @@ export function LeidingAdmin({
   const save = async () => {
     setSaving(true);
     try {
-      const saved = await savePerson(editing?.id ?? null, draft);
+      const saved = await savePerson(
+        editing?.id ?? null,
+        draft,
+        editing ? versionOf(editing.updatedAt) : undefined,
+      );
       setPeople((prev) => [...prev.filter((p) => p.id !== saved.id), saved]);
       modal.close();
       toast.success(`${saved.name} opgeslagen`);
@@ -173,6 +179,7 @@ export function LeidingAdmin({
           ? error.message
           : "Opslaan mislukt",
         () => void save(),
+        error,
       );
     } finally {
       setSaving(false);

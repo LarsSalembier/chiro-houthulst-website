@@ -1,7 +1,8 @@
 "use server";
 
 import { refreshSite } from "~/server/cache";
-import { asc, eq } from "drizzle-orm";
+import { changedMeanwhile, stillAt, type Version } from "~/server/concurrency";
+import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
   AFDELINGEN,
@@ -112,7 +113,12 @@ function revalidate() {
   refreshSite();
 }
 
-export async function saveAgeGroup(id: number | null, input: AgeGroupInput) {
+export async function saveAgeGroup(
+  id: number | null,
+  input: AgeGroupInput,
+  /** The version the editor opened (see concurrency.ts). */
+  version?: Version,
+) {
   const access = await requireBeheerAccess();
   const parsed = ageGroupSchema.parse(input);
   // Adding (and removing) afdelingen is for beheerders only.
@@ -139,9 +145,11 @@ export async function saveAgeGroup(id: number | null, input: AgeGroupInput) {
       : await db
           .update(ageGroups)
           .set({ ...value, updatedAt: new Date() })
-          .where(eq(ageGroups.id, id))
+          .where(
+            and(eq(ageGroups.id, id), stillAt(ageGroups.updatedAt, version)),
+          )
           .returning();
-  if (!row) throw new Error("Age group not found");
+  if (!row) changedMeanwhile();
   revalidate();
   return row;
 }

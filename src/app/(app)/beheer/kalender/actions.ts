@@ -1,6 +1,12 @@
 "use server";
 
 import { refreshSite } from "~/server/cache";
+import {
+  changedMeanwhile,
+  rethrowForEditor,
+  stillAt,
+  type Version,
+} from "~/server/concurrency";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -65,6 +71,8 @@ function revalidateCalendar() {
 export async function saveEvent(
   id: number | null,
   input: EventInput,
+  /** The version the editor opened (see concurrency.ts). */
+  version?: Version,
 ): Promise<SaveEventResult> {
   await requireBeheerAccess();
 
@@ -170,9 +178,9 @@ export async function saveEvent(
         const [updated] = await tx
           .update(events)
           .set({ ...row, updatedAt: new Date() })
-          .where(eq(events.id, id))
+          .where(and(eq(events.id, id), stillAt(events.updatedAt, version)))
           .returning({ id: events.id });
-        if (!updated) throw new Error("Event not found");
+        if (!updated) changedMeanwhile();
         eventId = updated.id;
         await tx.delete(eventAgeGroups).where(eq(eventAgeGroups.eventId, id));
         await tx.delete(eventExceptions).where(eq(eventExceptions.eventId, id));
@@ -221,6 +229,7 @@ export async function saveEvent(
     revalidateCalendar();
     return { ok: true, id: savedId };
   } catch (error) {
+    rethrowForEditor(error);
     console.error("Error saving event:", error);
     return {
       ok: false,
@@ -271,7 +280,16 @@ export async function saveException(
       target: [eventExceptions.eventId, eventExceptions.date],
       set: { ...values, updatedAt: new Date() },
     });
+  await touchEvent(eventId);
   revalidateCalendar();
+}
+
+/** One date changed: a newer version of the series (see concurrency.ts). */
+async function touchEvent(id: number) {
+  await db
+    .update(events)
+    .set({ updatedAt: new Date() })
+    .where(eq(events.id, id));
 }
 
 /** Puts one date of a series back to how the series is. */
@@ -285,5 +303,6 @@ export async function clearException(eventId: number, date: string) {
         eq(eventExceptions.date, z.string().parse(date)),
       ),
     );
+  await touchEvent(eventId);
   revalidateCalendar();
 }

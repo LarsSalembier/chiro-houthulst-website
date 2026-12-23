@@ -3,10 +3,14 @@ import { type Metadata, type Viewport } from "next";
 import { Familjen_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "./providers";
+import { ConnectionNotice } from "~/components/site/connection-notice";
+import { ServiceWorker } from "~/components/site/service-worker";
+import { DeployRecovery } from "~/components/site/deploy-recovery";
 import { env } from "~/env";
 import { brandStyle } from "~/features/settings/brand";
-import { getSiteSettings } from "~/features/settings/queries";
+import { getFrameSettings } from "~/features/settings/queries";
 import { SITE_URL } from "~/lib/site";
+import { OPEN_GRAPH_BASE } from "~/lib/metadata";
 import { formatSundayHours } from "~/content/site";
 import { getMinimumAge, getSundayHours } from "~/features/calendar/queries";
 
@@ -46,15 +50,6 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s | Chiro Houthulst",
     },
     description,
-    keywords: [
-      "Chiro",
-      "Houthulst",
-      "jeugdbeweging",
-      "jeugdvereniging",
-      "jeugd",
-      "spel",
-      "activiteiten",
-    ],
     authors: [
       { name: "Chiro Houthulst", url: SITE_URL },
       { name: "Lars Salembier", url: "https://github.com/larssalembier" },
@@ -66,17 +61,16 @@ export async function generateMetadata(): Promise<Metadata> {
       address: true,
       telephone: true,
     },
+    alternates: { canonical: "/" },
     openGraph: {
-      type: "website",
-      locale: "nl_BE",
-      url: SITE_URL,
-      siteName: "Chiro Houthulst",
-      title: "Chiro Houthulst",
+      ...OPEN_GRAPH_BASE,
+      url: "/",
+      title: "Chiro Sint-Jan Houthulst",
       description,
     },
     twitter: {
       card: "summary_large_image",
-      title: "Chiro Houthulst",
+      title: "Chiro Sint-Jan Houthulst",
       description,
     },
     robots: {
@@ -107,7 +101,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { brandColor } = await getSiteSettings();
+  const { brandColor } = await getFrameSettings();
   return (
     <html
       lang="nl-BE"
@@ -128,6 +122,9 @@ export default async function RootLayout({
             Naar de inhoud
           </a>
           {children}
+          <ConnectionNotice />
+          <ServiceWorker />
+          <DeployRecovery />
         </Providers>
       </body>
     </html>

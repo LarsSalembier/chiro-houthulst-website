@@ -17,7 +17,8 @@ export function StatusPage({
   highlight: string;
   tail?: string;
   children: React.ReactNode;
-  actions: React.ReactNode;
+  /** The way out; none when the page fixes itself (offline). */
+  actions?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -38,7 +39,7 @@ export function StatusPage({
       <div className="text-ink-soft mt-6 max-w-md space-y-3 text-lg leading-relaxed">
         {children}
       </div>
-      <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
+      {actions && <div className="mt-8 flex flex-wrap gap-3">{actions}</div>}
     </div>
   );
 }

@@ -1,4 +1,7 @@
 import { type Metadata } from "next";
+import { breadcrumbData } from "~/lib/structured-data";
+import { JsonLd } from "~/components/site/json-ld";
+import { pageMetadata } from "~/lib/metadata";
 import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -38,10 +41,11 @@ async function loadTent(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tent = await loadTent(params);
-  return {
+  return pageMetadata({
     title: tent.name,
     description: `Huur de ${tent.name} van Chiro Sint-Jan Houthulst voor ${formatTentPrice(tent.price)}.`,
-  };
+    path: `/tentverhuur/${tentSlug(tent)}`,
+  });
 }
 
 export default async function TentPage({ params }: Props) {
@@ -53,6 +57,12 @@ export default async function TentPage({ params }: Props) {
   return (
     <>
       <Container className="pt-8 pb-12 sm:pt-12">
+        <JsonLd
+          data={breadcrumbData([
+            { name: "Verhuur", path: "/tentverhuur" },
+            { name: tent.name, path: `/tentverhuur/${tentSlug(tent)}` },
+          ])}
+        />
         <Link
           href="/tentverhuur"
           className="text-ink-soft hover:text-ink -my-2 inline-block py-2 text-sm font-medium"

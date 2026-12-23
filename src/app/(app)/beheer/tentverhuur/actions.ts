@@ -1,9 +1,10 @@
 "use server";
 
 import { refreshSite } from "~/server/cache";
+import { changedMeanwhile, stillAt, type Version } from "~/server/concurrency";
 import { db } from "~/server/db/db";
 import { tentRentals, tentRentalTerms } from "~/server/db/schema";
-import { eq, asc } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { requireCapability, requireLeidingAuth } from "~/lib/auth";
 import type { RentalCategory } from "~/features/tents/format";
 
@@ -61,6 +62,8 @@ export async function updateTentRental(
     imageUrl?: string;
     active?: boolean;
   },
+  /** The version the editor opened (see concurrency.ts). */
+  version?: Version,
 ) {
   await requireCapability("rentals");
 
@@ -70,8 +73,9 @@ export async function updateTentRental(
       ...data,
       updatedAt: new Date(),
     })
-    .where(eq(tentRentals.id, id))
+    .where(and(eq(tentRentals.id, id), stillAt(tentRentals.updatedAt, version)))
     .returning();
+  if (!tentRental) changedMeanwhile();
 
   refreshSite();
 
@@ -122,6 +126,8 @@ export async function updateTentRentalTerm(
     order?: number;
     active?: boolean;
   },
+  /** The version the editor opened (see concurrency.ts). */
+  version?: Version,
 ) {
   await requireCapability("rentals");
 
@@ -131,8 +137,14 @@ export async function updateTentRentalTerm(
       ...data,
       updatedAt: new Date(),
     })
-    .where(eq(tentRentalTerms.id, id))
+    .where(
+      and(
+        eq(tentRentalTerms.id, id),
+        stillAt(tentRentalTerms.updatedAt, version),
+      ),
+    )
     .returning();
+  if (!term) changedMeanwhile();
 
   refreshSite();
 

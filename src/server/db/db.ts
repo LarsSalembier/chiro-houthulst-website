@@ -16,7 +16,14 @@ const globalForDb = globalThis as unknown as {
 
 // shortcut: infer:true keeps v3 Date/bool typing until we audit timestamptz casts
 const postgresConnection =
-  globalForDb.postgresConnection ?? postgres(env.POSTGRES_URL, { infer: true });
+  globalForDb.postgresConnection ??
+  postgres(env.POSTGRES_URL, {
+    infer: true,
+    // Give up on an unreachable database after 10s instead of 30s, so the
+    // last good page or an error shows quickly. Slow queries stop after 15s
+    // through the role's statement_timeout (migration 0030).
+    connect_timeout: 10,
+  });
 if (env.NODE_ENV !== "production")
   globalForDb.postgresConnection = postgresConnection;
 

@@ -29,8 +29,8 @@ export function ProfileForm({ initial }: { initial: ProfileInput }) {
       await saveOwnProfile(draft);
       toast.success("Opgeslagen");
       router.refresh();
-    } catch {
-      errorToast("Opslaan mislukt", () => void save());
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void save(), error);
     } finally {
       setSaving(false);
     }

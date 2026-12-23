@@ -1,4 +1,7 @@
 import { type Metadata } from "next";
+import { breadcrumbData } from "~/lib/structured-data";
+import { JsonLd } from "~/components/site/json-ld";
+import { pageMetadata } from "~/lib/metadata";
 import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -43,10 +46,11 @@ async function load(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { group } = await load(params);
   const facts = afdelingFacts(group);
-  return {
+  return pageMetadata({
     title: group.name,
-    description: `De ${group.name} van Chiro Sint-Jan Houthulst${facts.grades ? `: ${facts.grades}` : ""}.`,
-  };
+    description: `De ${group.name} van Chiro Sint-Jan Houthulst${facts.grades ? ` (${facts.grades})` : ""} en hun leiding.`,
+    path: `/afdelingen/${groupSlug(group)}`,
+  });
 }
 
 export default async function AfdelingPage({ params }: Props) {
@@ -67,6 +71,12 @@ export default async function AfdelingPage({ params }: Props) {
 
   return (
     <Container className="pt-8 pb-24 sm:pt-12">
+      <JsonLd
+        data={breadcrumbData([
+          { name: "Afdelingen", path: "/afdelingen" },
+          { name: group.name, path: `/afdelingen/${groupSlug(group)}` },
+        ])}
+      />
       <Link
         href="/afdelingen"
         className="text-ink-soft hover:text-ink -my-2 inline-block py-2 text-sm font-medium"

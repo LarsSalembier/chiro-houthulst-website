@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { versionOf } from "~/lib/version";
 import {
   Button,
   Description,
@@ -69,12 +70,16 @@ export function LocationModal({
   const save = async () => {
     setSaving(true);
     try {
-      const saved = await saveLocation(location?.id ?? null, draft);
+      const saved = await saveLocation(
+        location?.id ?? null,
+        draft,
+        location ? versionOf(location.updatedAt) : undefined,
+      );
       onSaved(saved);
       state.close();
       toast.success(`${saved.name} opgeslagen`);
-    } catch {
-      errorToast("Opslaan van de locatie mislukt", () => void save());
+    } catch (error) {
+      errorToast("Opslaan van de locatie mislukt", () => void save(), error);
     } finally {
       setSaving(false);
     }

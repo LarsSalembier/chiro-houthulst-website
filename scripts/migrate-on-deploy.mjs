@@ -15,6 +15,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import postgres from "postgres";
 import { DB_SCHEMA } from "../src/server/db/schema-name.ts";
+import { acquireLock } from "./advisory-lock.mjs";
 
 const MIGRATIONS_FOLDER = "drizzle";
 // Arbitrary constants; serialize concurrent builds of the same environment.
@@ -66,7 +67,7 @@ const lockId = MIGRATION_LOCK_IDS[DB_SCHEMA];
 const migrationsSchema = DB_SCHEMA === "public" ? "drizzle" : DB_SCHEMA;
 
 try {
-  await sql`select pg_advisory_lock(${lockId})`;
+  await acquireLock(sql, lockId, { label: "migrate" });
   console.log(`[migrate] Applying pending migrations to "${DB_SCHEMA}" ...`);
   const db = drizzle(sql);
   // What drizzle-orm/postgres-js/migrator's migrate() does, with our files.

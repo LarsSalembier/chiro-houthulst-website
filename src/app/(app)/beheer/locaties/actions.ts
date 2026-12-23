@@ -1,6 +1,7 @@
 "use server";
 
 import { refreshSite } from "~/server/cache";
+import { changedMeanwhile, stillAt, type Version } from "~/server/concurrency";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { requireAdminAuth } from "~/lib/auth";
@@ -31,7 +32,12 @@ const locationSchema = z.object({
 export type LocationInput = z.input<typeof locationSchema>;
 
 /** Saves a place (the Chiro's own address too). */
-export async function saveLocation(id: number | null, input: LocationInput) {
+export async function saveLocation(
+  id: number | null,
+  input: LocationInput,
+  /** The version the editor opened (see concurrency.ts). */
+  version?: Version,
+) {
   await requireAdminAuth();
   const value = locationSchema.parse(input);
   const [row] =
@@ -40,9 +46,11 @@ export async function saveLocation(id: number | null, input: LocationInput) {
       : await db
           .update(locations)
           .set({ ...value, updatedAt: new Date() })
-          .where(eq(locations.id, id))
+          .where(
+            and(eq(locations.id, id), stillAt(locations.updatedAt, version)),
+          )
           .returning();
-  if (!row) throw new Error("Location not found");
+  if (!row) changedMeanwhile();
   refreshSite();
   return row;
 }

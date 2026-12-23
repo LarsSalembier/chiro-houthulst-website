@@ -101,7 +101,11 @@ export function PageEditor({
           .filter((k) => !same(draft[k], saved[k]))
           .map((k) => [k, draft[k]]),
       ) as Partial<SiteSettings>;
-      const result = await saveSettings(patch);
+      // What these fields were when opened, to catch someone else's save.
+      const base = Object.fromEntries(
+        Object.keys(patch).map((k) => [k, saved[k as keyof typeof saved]]),
+      ) as Partial<SiteSettings>;
+      const result = await saveSettings(patch, base);
       if (!result.ok) {
         toast.danger("Niet opgeslagen", {
           description: Object.values(result.errors)[0],
@@ -113,8 +117,8 @@ export function PageEditor({
         description: "De website toont het meteen.",
       });
       router.refresh();
-    } catch {
-      errorToast("Opslaan mislukt", () => void save());
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void save(), error);
     } finally {
       setSaving(false);
     }

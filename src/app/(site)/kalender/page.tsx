@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
 import { Container } from "~/components/site/container";
 import { LoadError } from "~/components/site/load-error";
 import { getPublishedEvents } from "~/features/calendar/queries";
@@ -9,11 +10,12 @@ import { settle } from "~/lib/settle";
 import { SITE_URL } from "~/lib/site";
 import { PublicCalendar } from "./public-calendar";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Kalender",
   description:
-    "Alle activiteiten van Chiro Sint-Jan Houthulst: de zondagen, weekends, fuiven en feesten.",
-};
+    "Alle activiteiten van Chiro Sint-Jan Houthulst: de Chirozondagen, weekends, feesten en het kamp.",
+  path: "/kalender",
+});
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

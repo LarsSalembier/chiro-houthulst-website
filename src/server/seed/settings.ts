@@ -14,7 +14,7 @@ import type { SiteSettings } from "../../features/settings/schema.ts";
 const UPLOADS = "https://o3x7nz292y.ufs.sh/f/9igZHUjyeBOx";
 
 function signUpText(fee: number) {
-  return `Je schrijft in op zondag bij de leiding. Het lidgeld is €${fee} per jaar, en vanaf dan ben je ook verzekerd.`;
+  return `Je kan je elke zondag inschrijven bij de leiding. Het lidgeld is €${fee} per jaar, en vanaf dan ben je ook verzekerd.`;
 }
 function uniformText(shop: string, tshirt: number) {
   return `Vanaf de Rakwi's draag je een Chiro-uniform. Dat koop je bij ${shop} (dichtste winkel: Roeselare). Onze eigen T-shirts kosten €${tshirt} en koop je op zondag bij de leiding.`;

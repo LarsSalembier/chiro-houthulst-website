@@ -1,9 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { ButtonLink } from "~/components/site/button-link";
-import { RetryButton } from "~/components/site/retry-button";
-import { StatusPage } from "~/components/site/status-page";
+import { ErrorState } from "~/components/site/error-state";
 
 export default function BeheerError({
   error,
@@ -12,27 +9,17 @@ export default function BeheerError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
   return (
-    <StatusPage
-      lead="Hier liep iets"
-      highlight="mis"
-      actions={
-        <>
-          <RetryButton reset={reset} />
-          <ButtonLink href="/beheer" variant="secondary">
-            Naar het overzicht
-          </ButtonLink>
-        </>
-      }
+    <ErrorState
+      error={error}
+      reset={reset}
+      home={{ href: "/beheer", label: "Naar het overzicht" }}
+      diagnose
     >
       <p>
         Deze pagina kon niet laden. Niets van je werk is verloren: wat al
         opgeslagen was, staat er nog.
       </p>
-    </StatusPage>
+    </ErrorState>
   );
 }

@@ -14,6 +14,7 @@ import {
 } from "@heroui/react";
 import { addPhotos } from "~/app/(app)/beheer/galerij/actions";
 import { errorToast } from "~/lib/error-toast";
+import { uploadErrorToast } from "~/lib/upload-error";
 import { useGallery } from "./gallery-context";
 import { ImagePlus } from "lucide-react";
 import { useUploadThing } from "~/lib/uploadthing";
@@ -58,8 +59,12 @@ export function ImageUpload({
       const added = rows.find((r) => r.url === value);
       if (added) gallery.add(added);
       toast.success("In de galerij gezet");
-    } catch {
-      errorToast("Toevoegen aan de galerij mislukt", () => void addToGallery());
+    } catch (error) {
+      errorToast(
+        "Toevoegen aan de galerij mislukt",
+        () => void addToGallery(),
+        error,
+      );
     }
   };
   const [link, setLink] = useState("");
@@ -85,12 +90,9 @@ export function ImageUpload({
       setLocalPreview(null);
     },
     onUploadError: (error) => {
-      console.error(error);
       setProgress(null);
       setLocalPreview(null);
-      toast.danger("Upload mislukt", {
-        description: "Probeer het opnieuw, of kies een foto kleiner dan 4 MB.",
-      });
+      uploadErrorToast(error, "Kies een foto kleiner dan 4 MB.");
     },
   });
 

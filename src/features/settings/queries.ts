@@ -1,4 +1,5 @@
 import "server-only";
+import { rethrowIfUnavailable } from "~/server/db/errors";
 
 import { asc, desc, eq } from "drizzle-orm";
 import { cache } from "react";
@@ -53,8 +54,26 @@ export const getSiteSettings = cache(
           : null,
       };
     } catch (error) {
-      console.error("Loading site settings failed, showing none:", error);
+      // Unreachable: fail, so the last good page keeps serving instead of
+      // a site that looks empty. Anything else: the defaults.
+      rethrowIfUnavailable(error, "site settings");
       return { ...defaultSiteSettings, home: null };
     }
   },
 );
+
+/**
+ * For the frame around every page (brand colour, header, footer): the
+ * settings, or the defaults when the database is down, so the page in it
+ * can still say what's wrong.
+ */
+export async function getFrameSettings(): Promise<
+  SiteSettings & { home: HomeAddress | null }
+> {
+  try {
+    return await getSiteSettings();
+  } catch (error) {
+    console.error("Site settings unavailable for the page frame:", error);
+    return { ...defaultSiteSettings, home: null };
+  }
+}

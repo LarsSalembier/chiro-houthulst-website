@@ -1,4 +1,5 @@
 import "server-only";
+import { rethrowIfUnavailable } from "~/server/db/errors";
 
 import { asc } from "drizzle-orm";
 import { cache } from "react";
@@ -26,7 +27,7 @@ export const getGallery = cache(async (): Promise<GalleryItem[]> => {
     const rows = await loadGallery();
     return rows.length > 0 ? rows : DEFAULT_GALLERY;
   } catch (error) {
-    console.error("Loading the gallery failed:", error);
+    rethrowIfUnavailable(error, "the gallery");
     return DEFAULT_GALLERY;
   }
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { versionOf } from "~/lib/version";
 import {
   Button,
   Description,
@@ -132,8 +133,8 @@ export default function AgeGroupsAdminClient({
       toast.success("Delen toegevoegd", {
         description: `Zet ${partsFor.name} op “Gesplitst” in de jaren dat jullie splitsen.`,
       });
-    } catch {
-      errorToast("Opslaan mislukt", () => void saveParts());
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void saveParts(), error);
     }
   };
 
@@ -171,12 +172,16 @@ export default function AgeGroupsAdminClient({
   const save = async () => {
     setSaving(true);
     try {
-      const saved = await saveAgeGroup(editing?.id ?? null, draft);
+      const saved = await saveAgeGroup(
+        editing?.id ?? null,
+        draft,
+        editing ? versionOf(editing.updatedAt) : undefined,
+      );
       setGroups((prev) => [...prev.filter((g) => g.id !== saved.id), saved]);
       modal.close();
       toast.success(`${saved.name} opgeslagen`);
-    } catch {
-      errorToast("Opslaan van de afdeling mislukt", () => void save());
+    } catch (error) {
+      errorToast("Opslaan van de afdeling mislukt", () => void save(), error);
     } finally {
       setSaving(false);
     }
@@ -186,8 +191,8 @@ export default function AgeGroupsAdminClient({
     setBusy(String(id));
     try {
       setGroups(await setGroupSplit(id, on));
-    } catch {
-      errorToast("Aanpassen mislukt", () => void split(id, on));
+    } catch (error) {
+      errorToast("Aanpassen mislukt", () => void split(id, on), error);
     } finally {
       setBusy(null);
     }
@@ -199,9 +204,9 @@ export default function AgeGroupsAdminClient({
     );
     try {
       await setAgeGroupActive(group.id, on);
-    } catch {
+    } catch (error) {
       setGroups((prev) => prev.map((g) => (g.id === group.id ? group : g)));
-      errorToast("Aanpassen mislukt", () => void toggle(group, on));
+      errorToast("Aanpassen mislukt", () => void toggle(group, on), error);
     }
   };
 
@@ -218,8 +223,8 @@ export default function AgeGroupsAdminClient({
       setGroups((prev) => prev.filter((g) => g.id !== group.id));
       modal.close();
       toast.success(`${group.name} verwijderd`);
-    } catch {
-      errorToast("Verwijderen mislukt", () => void remove(group));
+    } catch (error) {
+      errorToast("Verwijderen mislukt", () => void remove(group), error);
     }
   };
 
@@ -228,8 +233,8 @@ export default function AgeGroupsAdminClient({
     try {
       setGroups(await addStandardAgeGroups());
       toast.success("Chiro-afdelingen toegevoegd");
-    } catch {
-      errorToast("Toevoegen mislukt", () => void addStandard());
+    } catch (error) {
+      errorToast("Toevoegen mislukt", () => void addStandard(), error);
     } finally {
       setBusy(null);
     }

@@ -1,4 +1,5 @@
 import "server-only";
+import { rethrowIfUnavailable } from "~/server/db/errors";
 
 import { eq } from "drizzle-orm";
 import { cache } from "react";
@@ -35,7 +36,7 @@ export async function getPeopleByRole(roles: PersonRole[]) {
       (p) => p.active && p.role !== null && roles.includes(p.role),
     );
   } catch (error) {
-    console.error("Loading people failed:", error);
+    rethrowIfUnavailable(error, "people");
     return [];
   }
 }

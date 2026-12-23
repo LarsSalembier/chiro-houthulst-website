@@ -1,4 +1,6 @@
 import "server-only";
+import { slugify } from "~/lib/slug";
+import { rethrowIfUnavailable } from "~/server/db/errors";
 
 import { asc, eq } from "drizzle-orm";
 import { cache } from "react";
@@ -51,6 +53,7 @@ async function loadEvents(where?: { publishedOnly: boolean }) {
 
   return rows.map((row): EventRecord => ({
     id: row.id,
+    updatedAt: row.updatedAt,
     title: row.title,
     description: row.description,
     startDate: row.startDate,
@@ -118,6 +121,7 @@ function toAgeGroupRecord(
     gender: group.gender,
     parentId: group.parentId,
     order: group.order,
+    updatedAt: group.updatedAt,
   };
 }
 
@@ -181,6 +185,24 @@ export async function getAgenda({
  * slug ("al-dente-2027-02-27"); an old numeric id still resolves, so links
  * shared before slugs keep working (the page redirects them).
  */
+/**
+ * An old link to an activity whose title or date changed since (its address
+ * is made of both): the address it has now. Same title on another day, or
+ * the only activity on that day under another title; null when that's not
+ * clear-cut, so the link gives a 404 rather than the wrong activity.
+ */
+export async function findMovedEventSlug(slug: string) {
+  const match = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(slug);
+  if (!match) return null;
+  const [, titlePart, day] = match;
+  const oneOffs = (await getPublishedEvents()).filter((e) => !e.recurrence);
+  const sameTitle = oneOffs.filter((e) => slugify(e.title) === titlePart);
+  if (sameTitle.length === 1) return eventSlug(sameTitle[0]!);
+  const sameDay = oneOffs.filter((e) => brusselsDay(e.startDate) === day);
+  if (sameDay.length === 1) return eventSlug(sameDay[0]!);
+  return null;
+}
+
 export async function getOccurrence(slugOrId: string, date?: string) {
   const all = await getPublishedEvents();
   const event = /^\d+$/.test(slugOrId)
@@ -272,7 +294,8 @@ export async function getSundayHours() {
       start: brusselsTime(series.startDate),
       end: series.endDate ? brusselsTime(series.endDate) : null,
     };
-  } catch {
+  } catch (error) {
+    rethrowIfUnavailable(error, "the Sunday hours");
     return null;
   }
 }
@@ -284,7 +307,8 @@ export async function getMinimumAge() {
       .filter((g) => g.active && g.firstGrade !== null)
       .map((g) => g.firstGrade!);
     return grades.length > 0 ? gradeAge(Math.min(...grades)) : null;
-  } catch {
+  } catch (error) {
+    rethrowIfUnavailable(error, "the minimum age");
     return null;
   }
 }
@@ -307,7 +331,8 @@ export async function getNextCamp() {
       href: `/kalender/${eventSlug(camp)}`,
       description: camp.description,
     };
-  } catch {
+  } catch (error) {
+    rethrowIfUnavailable(error, "the next camp");
     return null;
   }
 }

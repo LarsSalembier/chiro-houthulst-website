@@ -1,4 +1,5 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
 import { Container } from "~/components/site/container";
 import { ExternalLink } from "~/components/site/external-link";
 import { LoadError } from "~/components/site/load-error";
@@ -14,11 +15,12 @@ import { getAgeGroups } from "~/features/calendar/queries";
 import { today } from "~/features/calendar/time";
 import { settle } from "~/lib/settle";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Afdelingen",
   description:
-    "De afdelingen van Chiro Sint-Jan Houthulst: in welke afdeling je kind zit.",
-};
+    "In welke afdeling zit je kind? De afdelingen van Chiro Sint-Jan Houthulst, per leerjaar.",
+  path: "/afdelingen",
+});
 
 /**
  * Re-render hourly, for what depends on the date (the next Sunday, the

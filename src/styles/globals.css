@@ -181,7 +181,9 @@
 .photo {
   background-color: color-mix(in oklch, var(--color-ink) 6%, transparent);
 
-  &:not([data-loaded]) {
+  /* Loading or failed: only the tint, never a half image or a broken icon. */
+  &:not([data-loaded]),
+  &[data-failed] {
     object-position: -100000px 0;
   }
 

@@ -1,11 +1,14 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
 import { Prose } from "~/components/site/prose";
 import { getSiteSettings } from "~/features/settings/queries";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cookiebeleid",
-  description: "Welke cookies de website van Chiro Houthulst gebruikt.",
-};
+  description:
+    "Welke cookies de website van Chiro Sint-Jan Houthulst gebruikt.",
+  path: "/cookie-policy",
+});
 
 export default async function CookiePolicy() {
   const { email } = await getSiteSettings();

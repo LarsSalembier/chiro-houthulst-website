@@ -36,9 +36,9 @@ export function GeneralForm({
     try {
       await setHomeLocation(id);
       toast.success("Adres aangepast");
-    } catch {
+    } catch (error) {
       setHomeId(previous);
-      errorToast("Aanpassen mislukt", () => void chooseHome(id));
+      errorToast("Aanpassen mislukt", () => void chooseHome(id), error);
     }
   };
 

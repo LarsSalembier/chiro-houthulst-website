@@ -44,6 +44,8 @@ export type PlaceRecord = {
 
 export type AgeGroupRecord = {
   id: number;
+  /** When it last changed (sitemap). */
+  updatedAt?: Date | null;
   name: string;
   color: string | null;
   afdeling: Afdeling | null;
@@ -82,6 +84,8 @@ export type ExceptionRecord = {
 
 export type EventRecord = {
   id: number;
+  /** Its version, for the editor (see concurrency.ts). */
+  updatedAt?: Date | null;
   title: string;
   description: string | null;
   startDate: Date;

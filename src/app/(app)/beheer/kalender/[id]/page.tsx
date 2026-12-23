@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { versionOf } from "~/lib/version";
 import Link from "next/link";
 import { AdminHeader } from "~/components/admin/admin-header";
 import { eventToInput } from "~/features/calendar/input";
@@ -56,6 +57,7 @@ export default async function EditEventPage({ params }: Props) {
         key={event.id}
         id={event.id}
         initial={eventToInput(event)}
+        version={versionOf(event.updatedAt)}
         allEvents={events}
         ageGroups={ageGroups}
         locations={locations}

@@ -59,6 +59,29 @@ const config = {
       },
     ];
   },
+  experimental: {
+    // Without internet, navigations and saves wait and retry by themselves
+    // instead of failing; useOffline() shows the notice (connection-notice).
+    useOffline: true,
+  },
+  async headers() {
+    return [
+      {
+        // The service worker (offline page) must always be the latest.
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/javascript; charset=utf-8",
+          },
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

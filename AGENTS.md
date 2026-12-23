@@ -42,6 +42,8 @@ Tool versions come from `mise.toml` (Node, pnpm). Local Postgres: `mise run db:u
 ## Rules
 
 - **Auth:** every server action that reads or writes admin data starts with `requireBeheerAccess()` or `requireAdminAuth()` from `~/lib/auth`. Never rely on the UI or the proxy alone.
+- **Errors:** a failed save calls `errorToast(message, retry, error)` with the caught error, so it can tell "logged out", "changed meanwhile", "database down" and "offline" apart. A query that fails because the database is unreachable is rethrown (`rethrowIfUnavailable`), never shown as an empty section: then the last good page keeps serving.
+- **Concurrent edits:** editors send the version they opened (`versionOf(row.updatedAt)`, settings: the fields' old values); update actions check it with `stillAt()` from `~/server/concurrency`.
 - **Env:** add new variables to `src/env.js` (validated) and `.env.example`. Import `env` from `~/env`; don't read `process.env` directly.
 - **Database:** change `schema.ts`, then `pnpm db:generate`. Never hand-write a migration without its snapshot. Deploys apply migrations automatically: production to the `public` schema, previews to a shared `preview` schema in the same database (`src/server/db/schema-name.ts`), so previews never touch production data. Migrations are generated for `public`; the deploy script rewrites them for `preview`, so never reference another schema by hand. Keep migrations backwards compatible (expand, deploy, then contract), because the old production build keeps serving until the new one is live.
 - **Drizzle:** `delete` and `update` must have a `where` (enforced by ESLint).

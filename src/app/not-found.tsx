@@ -13,19 +13,12 @@ export default function NotFound() {
         <Container>
           <StatusPage
             lead="Deze pagina is"
-            highlight="zoek"
-            actions={
-              <>
-                <ButtonLink href="/">Naar de homepage</ButtonLink>
-                <ButtonLink href="/kalender" variant="secondary">
-                  Naar de kalender
-                </ButtonLink>
-              </>
-            }
+            highlight="onvindbaar"
+            actions={<ButtonLink href="/">Naar de homepage</ButtonLink>}
           >
             <p>
-              Misschien is ze verhuisd, of is de activiteit voorbij en
-              verwijderd. Op de homepage en in de kalender vind je alles terug.
+              We hebben overal gezocht, zelfs achter het Chiroheem, maar ze is
+              nergens te vinden. Misschien zit er een typfout in het adres?
             </p>
           </StatusPage>
         </Container>

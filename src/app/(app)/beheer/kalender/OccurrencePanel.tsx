@@ -57,8 +57,8 @@ export function OccurrencePanel({
       toast.success(done);
       state.close();
       router.refresh();
-    } catch {
-      errorToast("Opslaan mislukt", () => void run(action, done));
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void run(action, done), error);
     } finally {
       setSaving(false);
     }

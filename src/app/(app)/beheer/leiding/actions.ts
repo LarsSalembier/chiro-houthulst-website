@@ -1,6 +1,7 @@
 "use server";
 
 import { refreshSite } from "~/server/cache";
+import { changedMeanwhile, stillAt, type Version } from "~/server/concurrency";
 import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -107,7 +108,12 @@ async function assertAdminsRemain(
   }
 }
 
-export async function savePerson(id: number | null, input: PersonInput) {
+export async function savePerson(
+  id: number | null,
+  input: PersonInput,
+  /** The version the editor opened (see concurrency.ts). */
+  version?: Version,
+) {
   const access = await requireAdminAuth();
   const { afdelingIds, ...value } = personSchema.parse(input);
   if (id !== null) await assertAdminsRemain(access, id, value);
@@ -118,9 +124,9 @@ export async function savePerson(id: number | null, input: PersonInput) {
         : await tx
             .update(people)
             .set({ ...value, updatedAt: new Date() })
-            .where(eq(people.id, id))
+            .where(and(eq(people.id, id), stillAt(people.updatedAt, version)))
             .returning();
-    if (!saved) throw new Error("Person not found");
+    if (!saved) changedMeanwhile();
     await tx
       .delete(personAgeGroups)
       .where(eq(personAgeGroups.personId, saved.id));

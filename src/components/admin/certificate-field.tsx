@@ -50,7 +50,7 @@ export function CertificateField({
           onPress={() => input.current?.click()}
         >
           <FileUp className="size-4" aria-hidden="true" />
-          {isUploading ? "Bezig met uploaden…" : "Nieuwe PDF uploaden"}
+          Nieuwe PDF uploaden
         </Button>
       )}
       <input

@@ -1,6 +1,7 @@
 "use server";
 
 import { refreshSite } from "~/server/cache";
+import { changedMeanwhile } from "~/server/concurrency";
 import { and, eq, ne } from "drizzle-orm";
 import { SITE_SETTINGS_KEY } from "~/features/settings/queries";
 import {
@@ -18,6 +19,12 @@ import { locations, siteSettings } from "~/server/db/schema";
  */
 export async function saveSettings(
   patch: Partial<SiteSettings>,
+  /**
+   * What the editor had for those fields when it opened them. When one
+   * changed since (someone else saved it), the save stops as a conflict;
+   * other fields saved meanwhile don't matter.
+   */
+  base?: Partial<SiteSettings>,
 ): Promise<{ ok: true } | { ok: false; errors: Record<string, string> }> {
   await requireAdminAuth();
   const [row] = await db
@@ -25,6 +32,16 @@ export async function saveSettings(
     .from(siteSettings)
     .where(eq(siteSettings.key, SITE_SETTINGS_KEY))
     .limit(1);
+  if (base) {
+    const stored = mergeSettings(row?.value) as Record<string, unknown>;
+    const changed = Object.keys(patch).some(
+      (key) =>
+        key in base &&
+        JSON.stringify(stored[key]) !==
+          JSON.stringify((base as Record<string, unknown>)[key]),
+    );
+    if (changed) changedMeanwhile();
+  }
   const parsed = siteSettingsSchema.safeParse({
     ...mergeSettings(row?.value),
     ...patch,

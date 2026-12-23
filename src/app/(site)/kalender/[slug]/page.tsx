@@ -1,4 +1,7 @@
 import { type Metadata } from "next";
+import { pageMetadata } from "~/lib/metadata";
+import { breadcrumbData, eventData } from "~/lib/structured-data";
+import { JsonLd } from "~/components/site/json-ld";
 import { Photo } from "~/components/site/photo";
 import Link from "next/link";
 import { cn } from "~/lib/cn";
@@ -29,7 +32,11 @@ import {
   formatSeriesStatus,
 } from "~/features/calendar/format";
 import { eventSlug, isSundayOff } from "~/features/calendar/occurrences";
-import { getAgeGroups, getOccurrence } from "~/features/calendar/queries";
+import {
+  findMovedEventSlug,
+  getAgeGroups,
+  getOccurrence,
+} from "~/features/calendar/queries";
 import { isDay, weekday } from "~/features/calendar/time";
 import { coverFor } from "~/features/gallery/cover";
 import { getGallery } from "~/features/gallery/queries";
@@ -52,7 +59,12 @@ async function load({ params, searchParams }: Props) {
   const raw = datum ?? legacyDate;
   if (raw !== undefined && !isDay(raw)) notFound();
   const result = await getOccurrence(slug, raw);
-  if (!result) notFound();
+  if (!result) {
+    // Renamed or moved since the link was made: to its new address.
+    const moved = raw === undefined ? await findMovedEventSlug(slug) : null;
+    if (moved && moved !== slug) permanentRedirect(`/kalender/${moved}`);
+    notFound();
+  }
   // Old links (/kalender/12?datum=…) move to the readable URL.
   if (/^\d+$/.test(slug) || legacyDate) {
     permanentRedirect(result.occurrence.href);
@@ -62,10 +74,12 @@ async function load({ params, searchParams }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { occurrence } = await load(props);
-  return {
+  return pageMetadata({
     title: occurrence.title,
     description: `${occurrence.title} van Chiro Sint-Jan Houthulst: ${formatEventDate(occurrence, { withYear: true }).toLowerCase()}, ${formatPlaceName(occurrence)}.`,
-  };
+    // One date of a series points to the series itself.
+    path: `/kalender/${eventSlug(occurrence.event)}`,
+  });
 }
 
 export default async function EventPage(props: Props) {
@@ -82,6 +96,18 @@ export default async function EventPage(props: Props) {
 
   return (
     <Container className="pt-8 pb-24 sm:pt-12">
+      {!occurrence.isRecurring && eventData(occurrence, cover) && (
+        <JsonLd data={eventData(occurrence, cover)!} />
+      )}
+      <JsonLd
+        data={breadcrumbData([
+          { name: "Kalender", path: "/kalender" },
+          {
+            name: occurrence.title,
+            path: `/kalender/${eventSlug(occurrence.event)}`,
+          },
+        ])}
+      />
       <Link
         href="/kalender"
         className="text-ink-soft hover:text-ink -my-2 inline-block py-2 text-sm font-medium"

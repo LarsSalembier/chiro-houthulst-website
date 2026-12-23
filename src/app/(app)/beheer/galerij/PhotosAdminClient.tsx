@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { uploadErrorToast } from "~/lib/upload-error";
 import Image from "next/image";
 import { Button, Input, Label, Switch, TextField, toast } from "@heroui/react";
 import { ArrowLeft, ArrowRight, ImagePlus, Link2, Trash2 } from "lucide-react";
@@ -44,15 +45,12 @@ export function PhotosAdminClient({
             : `${files.length} foto's toegevoegd`,
           { description: "Beschrijf kort wat erop staat." },
         );
-      } catch {
-        errorToast("Opslaan mislukt", () => undefined);
+      } catch (error) {
+        errorToast("Opslaan mislukt", () => undefined, error);
       }
     },
-    onUploadError: () => {
-      toast.danger("Upload mislukt", {
-        description: "Foto's tot 8 MB, maximum 20 tegelijk.",
-      });
-    },
+    onUploadError: (error) =>
+      uploadErrorToast(error, "Foto's tot 8 MB, maximum 20 tegelijk."),
   });
 
   const addLink = async () => {
@@ -60,8 +58,8 @@ export function PhotosAdminClient({
       setItems(await addPhotos([{ url: link.trim(), alt: "" }]));
       setLink("");
       setLinkOpen(false);
-    } catch {
-      errorToast("Deze link werkt niet", () => void addLink());
+    } catch (error) {
+      errorToast("Deze link werkt niet", () => void addLink(), error);
     }
   };
 
@@ -73,9 +71,13 @@ export function PhotosAdminClient({
     setItems(next);
     try {
       await reorderPhotos(next.map((p) => p.id));
-    } catch {
+    } catch (error) {
       setItems(previous);
-      errorToast("Volgorde aanpassen mislukt", () => void move(index, by));
+      errorToast(
+        "Volgorde aanpassen mislukt",
+        () => void move(index, by),
+        error,
+      );
     }
   };
 
@@ -83,8 +85,8 @@ export function PhotosAdminClient({
     if (!confirm("Deze foto uit de galerij halen?")) return;
     try {
       setItems(await deletePhoto(photo.id));
-    } catch {
-      errorToast("Verwijderen mislukt", () => void remove(photo));
+    } catch (error) {
+      errorToast("Verwijderen mislukt", () => void remove(photo), error);
     }
   };
 
@@ -97,9 +99,13 @@ export function PhotosAdminClient({
     );
     try {
       await setPhotoUse(photo.id, patch);
-    } catch {
+    } catch (error) {
       setItems((prev) => prev.map((p) => (p.id === photo.id ? photo : p)));
-      errorToast("Aanpassen mislukt", () => void changeUse(photo, patch));
+      errorToast(
+        "Aanpassen mislukt",
+        () => void changeUse(photo, patch),
+        error,
+      );
     }
   };
 
@@ -110,8 +116,8 @@ export function PhotosAdminClient({
       setItems((prev) =>
         prev.map((p) => (p.id === photo.id ? { ...p, alt } : p)),
       );
-    } catch {
-      errorToast("Opslaan mislukt", () => void saveAlt(photo, alt));
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void saveAlt(photo, alt), error);
     }
   };
 
@@ -125,7 +131,7 @@ export function PhotosAdminClient({
             onPress={() => input.current?.click()}
           >
             <ImagePlus className="size-4" aria-hidden="true" />
-            {isUploading ? "Bezig met uploaden…" : "Foto's uploaden"}
+            Foto&apos;s uploaden
           </Button>
           <Button variant="ghost" onPress={() => setLinkOpen(!linkOpen)}>
             <Link2 className="size-4" aria-hidden="true" />
@@ -181,8 +187,8 @@ export function PhotosAdminClient({
               onPress={async () => {
                 try {
                   setItems(await adoptDefaultPhotos());
-                } catch {
-                  errorToast("Overnemen mislukt", () => undefined);
+                } catch (error) {
+                  errorToast("Overnemen mislukt", () => undefined, error);
                 }
               }}
             >

@@ -68,6 +68,7 @@ export function SeedForm() {
       errorToast(
         error instanceof Error ? error.message : "De seed mislukte",
         () => void run(),
+        error,
       );
     } finally {
       setRunning(false);

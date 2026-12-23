@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { uploadErrorToast } from "~/lib/upload-error";
+import type { Version } from "~/lib/version";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -79,6 +81,8 @@ const DRAFT_ID = -1;
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 type Props = {
+  /** The version opened, so a save can't overwrite someone else's. */
+  version?: Version;
   id: number | null;
   initial: EventInput;
   allEvents: EventRecord[];
@@ -92,6 +96,7 @@ type Props = {
 export function EventEditor({
   id,
   initial,
+  version,
   allEvents,
   ageGroups,
   locations: initialLocations,
@@ -178,12 +183,16 @@ export function EventEditor({
   const save = async () => {
     setSaving(true);
     try {
-      const result = await saveEvent(id, {
-        ...draft,
-        endDay: draft.recurrence ? null : endDay,
-        links: draft.links.filter((l) => l.url.trim()),
-        prices: draft.prices,
-      });
+      const result = await saveEvent(
+        id,
+        {
+          ...draft,
+          endDay: draft.recurrence ? null : endDay,
+          links: draft.links.filter((l) => l.url.trim()),
+          prices: draft.prices,
+        },
+        id === null ? undefined : version,
+      );
       if (!result.ok) {
         setErrors(result.errors);
         toast.danger("Nog niet opgeslagen", {
@@ -195,8 +204,8 @@ export function EventEditor({
       toast.success(id ? "Activiteit opgeslagen" : "Activiteit toegevoegd");
       router.push(`/beheer/kalender?maand=${draft.startDay.slice(0, 7)}`);
       router.refresh();
-    } catch {
-      errorToast("Opslaan van de activiteit mislukt", () => void save());
+    } catch (error) {
+      errorToast("Opslaan van de activiteit mislukt", () => void save(), error);
     } finally {
       setSaving(false);
     }
@@ -213,8 +222,8 @@ export function EventEditor({
       toast.success("Activiteit verwijderd");
       router.push("/beheer/kalender");
       router.refresh();
-    } catch {
-      errorToast("Verwijderen mislukt", () => void remove());
+    } catch (error) {
+      errorToast("Verwijderen mislukt", () => void remove(), error);
     }
   };
 
@@ -1281,11 +1290,8 @@ function LinkEditor({
       ]);
       toast.success("Bijlage toegevoegd");
     },
-    onUploadError: () => {
-      toast.danger("Upload mislukt", {
-        description: "Kies een PDF tot 8 MB of een foto tot 4 MB.",
-      });
-    },
+    onUploadError: (error) =>
+      uploadErrorToast(error, "Kies een PDF tot 8 MB of een foto tot 4 MB."),
   });
 
   return (
@@ -1347,7 +1353,7 @@ function LinkEditor({
         className="ml-2"
       >
         <Paperclip className="size-4" aria-hidden="true" />
-        {isUploading ? "Bezig met uploaden…" : "Bestand uploaden"}
+        Bestand uploaden
       </Button>
       <input
         ref={fileInput}

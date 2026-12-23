@@ -95,7 +95,11 @@ export function SettingsForm({
       const patch = Object.fromEntries(
         keys.map((k) => [k, draft[k]]),
       ) as Partial<SiteSettings>;
-      const result = await saveSettings(patch);
+      // What these fields were when opened, to catch someone else's save.
+      const base = Object.fromEntries(
+        keys.map((k) => [k, saved[k]]),
+      ) as Partial<SiteSettings>;
+      const result = await saveSettings(patch, base);
       if (!result.ok) {
         setErrors(result.errors);
         toast.danger("Nog niet opgeslagen", {
@@ -108,8 +112,8 @@ export function SettingsForm({
         description: "De website toont het meteen.",
       });
       router.refresh();
-    } catch {
-      errorToast("Opslaan mislukt", () => void save());
+    } catch (error) {
+      errorToast("Opslaan mislukt", () => void save(), error);
     } finally {
       setSaving(false);
     }

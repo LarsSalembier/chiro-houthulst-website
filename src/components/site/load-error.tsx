@@ -35,13 +35,15 @@ export function LoadError({
         type="button"
         onClick={() => startRetry(() => router.refresh())}
         disabled={isRetrying}
+        aria-busy={isRetrying}
         className="press bg-bordeaux text-paper hover:bg-bordeaux-deep inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-5 font-semibold disabled:opacity-70"
       >
         <RotateCw
           className={cn("size-4", isRetrying && "animate-spin")}
           aria-hidden="true"
         />
-        {isRetrying ? "Bezig…" : "Opnieuw proberen"}
+        {/* The spinning icon says it's busy; the label stays, so nothing shifts. */}
+        Opnieuw proberen
       </button>
     </div>
   );
