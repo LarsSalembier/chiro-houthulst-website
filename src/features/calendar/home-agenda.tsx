@@ -121,7 +121,7 @@ function Row({
             width={160}
             height={100}
             sizes="6rem"
-            className="hidden aspect-[16/10] w-24 rounded-lg object-cover sm:block"
+            className="hidden aspect-16/10 w-24 rounded-lg object-cover sm:block"
           />
         )}
       </Link>

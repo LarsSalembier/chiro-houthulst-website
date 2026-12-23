@@ -28,7 +28,7 @@ export function LeidingFace({
           aria-hidden="true"
           className={cn(
             box,
-            "bg-ink/[0.06] font-display grid place-items-center rounded-full text-3xl font-bold",
+            "bg-ink/6 font-display grid place-items-center rounded-full text-3xl font-bold",
           )}
         >
           {name.charAt(0).toUpperCase()}

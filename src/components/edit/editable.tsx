@@ -45,7 +45,7 @@ export function EditText({
   const style = cn(
     "rounded-lg bg-transparent outline-2 outline-transparent outline-dashed outline-offset-4 transition-[outline-color]",
     "hover:outline-current/25 focus:outline-current/50 focus:outline-solid",
-    "font-[inherit] [color:inherit] [letter-spacing:inherit] [line-height:inherit] [field-sizing:content]",
+    "font-[inherit] text-inherit tracking-[inherit] leading-[inherit] field-sizing-content",
   );
   return (
     <span className="group/edit relative inline-block max-w-full align-top">
@@ -119,7 +119,7 @@ export function EditPhoto({
 
 const inputStyle = cn(
   "w-full rounded-lg border border-current/20 bg-transparent px-3 py-2 outline-none",
-  "font-[inherit] [color:inherit] focus:border-current/50",
+  "font-[inherit] text-inherit focus:border-current/50",
 );
 
 /**
@@ -293,5 +293,5 @@ function AddButton({
 export function PhotoPlaceholder({ className }: { className?: string }) {
   const edit = usePageEdit();
   if (!edit) return null;
-  return <div className={cn("bg-ink/[0.06]", className)} aria-hidden="true" />;
+  return <div className={cn("bg-ink/6", className)} aria-hidden="true" />;
 }

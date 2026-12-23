@@ -117,7 +117,7 @@ export default async function RootLayout({
         <Providers>
           <a
             href="#inhoud"
-            className="bg-bordeaux text-paper sr-only z-[60] rounded-full px-5 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+            className="bg-bordeaux text-paper sr-only z-60 rounded-full px-5 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
           >
             Naar de inhoud
           </a>

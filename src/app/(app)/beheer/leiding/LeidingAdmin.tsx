@@ -779,7 +779,7 @@ function Avatar({ name, url }: { name: string; url: string | null }) {
       className="size-10 shrink-0 rounded-full object-cover"
     />
   ) : (
-    <span className="bg-ink/[0.06] grid size-10 shrink-0 place-items-center rounded-full font-semibold">
+    <span className="bg-ink/6 grid size-10 shrink-0 place-items-center rounded-full font-semibold">
       {name.charAt(0).toUpperCase()}
     </span>
   );

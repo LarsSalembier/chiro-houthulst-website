@@ -24,12 +24,12 @@ export function LeidingProfile({
           width={256}
           height={320}
           sizes="8rem"
-          className="aspect-[4/5] w-full rounded-2xl object-cover"
+          className="aspect-4/5 w-full rounded-2xl object-cover"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="bg-ink/[0.06] font-display grid aspect-[4/5] w-full place-items-center rounded-2xl text-4xl font-bold"
+          className="bg-ink/6 font-display grid aspect-4/5 w-full place-items-center rounded-2xl text-4xl font-bold"
         >
           {person.name.charAt(0).toUpperCase()}
         </span>

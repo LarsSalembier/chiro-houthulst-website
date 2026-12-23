@@ -63,12 +63,12 @@ export default async function Tentverhuur() {
               alt={photo.alt}
               width={photo.width}
               height={photo.height}
-              priority
+              preload
               sizes="(min-width: 1024px) 50vw, 100vw"
-              className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
+              className="shadow-photo aspect-4/3 w-full rounded-[2rem] object-cover"
             />
           ) : (
-            <TentPlaceholder className="aspect-[4/3] w-full rounded-[2rem]" />
+            <TentPlaceholder className="aspect-4/3 w-full rounded-[2rem]" />
           )}
         </Container>
       </section>
@@ -91,7 +91,7 @@ export default async function Tentverhuur() {
                     href={`/tentverhuur/${tentSlug(tent)}`}
                     className="group flex h-full flex-col rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+                    <div className="relative aspect-4/3 overflow-hidden rounded-2xl">
                       {tent.imageUrl ? (
                         <Photo
                           src={tent.imageUrl}

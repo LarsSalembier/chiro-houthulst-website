@@ -324,10 +324,10 @@ export default function TentverhuurAdminClient({
                           alt=""
                           width={96}
                           height={72}
-                          className="aspect-[4/3] w-20 shrink-0 rounded-lg object-cover"
+                          className="aspect-4/3 w-20 shrink-0 rounded-lg object-cover"
                         />
                       ) : (
-                        <TentPlaceholder className="aspect-[4/3] w-20 shrink-0 rounded-lg" />
+                        <TentPlaceholder className="aspect-4/3 w-20 shrink-0 rounded-lg" />
                       )}
                       <div className="min-w-0">
                         <span className="font-medium">{tent.name}</span>

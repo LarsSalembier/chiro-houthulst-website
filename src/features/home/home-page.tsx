@@ -123,7 +123,7 @@ export async function HomePage() {
                   >
                     {hero.title.highlight}
                   </EditText>
-                  <BrushUnderline className="absolute -bottom-[0.16em] -left-[3%] h-[0.3em] w-[106%]" />
+                  <BrushUnderline className="absolute bottom-[-0.16em] left-[-3%] h-[0.3em] w-[106%]" />
                 </span>
               </span>
               <br />
@@ -132,7 +132,7 @@ export async function HomePage() {
               </EditText>
             </h1>
             <p
-              className="rise text-ink-soft mt-8 max-w-[26rem] text-lg leading-relaxed text-pretty sm:text-xl"
+              className="rise text-ink-soft mt-8 max-w-104 text-lg leading-relaxed text-pretty sm:text-xl"
               style={{ "--rise-delay": "60ms" } as React.CSSProperties}
             >
               <EditText
@@ -172,12 +172,12 @@ export async function HomePage() {
                   alt={hero.photo.alt}
                   width={hero.photo.width}
                   height={hero.photo.height}
-                  priority
+                  preload
                   sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="shadow-photo relative aspect-[4/3] w-full rounded-[2rem] object-cover"
+                  className="shadow-photo relative aspect-4/3 w-full rounded-[2rem] object-cover"
                 />
               ) : (
-                <PhotoPlaceholder className="shadow-photo relative aspect-[4/3] w-full rounded-[2rem]" />
+                <PhotoPlaceholder className="shadow-photo relative aspect-4/3 w-full rounded-[2rem]" />
               )}
             </EditPhoto>
           </div>
@@ -199,10 +199,10 @@ export async function HomePage() {
                 width={sunday.photo.width}
                 height={sunday.photo.height}
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                className="shadow-photo hidden aspect-[4/3] w-full rounded-[2rem] object-cover lg:block"
+                className="shadow-photo hidden aspect-4/3 w-full rounded-[2rem] object-cover lg:block"
               />
             ) : (
-              <PhotoPlaceholder className="shadow-photo hidden aspect-[4/3] w-full rounded-[2rem] lg:block" />
+              <PhotoPlaceholder className="shadow-photo hidden aspect-4/3 w-full rounded-[2rem] lg:block" />
             )}
           </EditPhoto>
           <div>
@@ -297,10 +297,10 @@ export async function HomePage() {
                   width={camp.photo.width}
                   height={camp.photo.height}
                   sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="aspect-[4/3] w-full rounded-[2rem] object-cover"
+                  className="aspect-4/3 w-full rounded-[2rem] object-cover"
                 />
               ) : (
-                <PhotoPlaceholder className="aspect-[4/3] w-full rounded-[2rem]" />
+                <PhotoPlaceholder className="aspect-4/3 w-full rounded-[2rem]" />
               )}
             </EditPhoto>
           </div>
@@ -397,10 +397,10 @@ export async function HomePage() {
                 width={tents.photo.width}
                 height={tents.photo.height}
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                className="shadow-photo aspect-[4/3] w-full rounded-[2rem] object-cover"
+                className="shadow-photo aspect-4/3 w-full rounded-[2rem] object-cover"
               />
             ) : (
-              <TentPlaceholder className="aspect-[4/3] w-full rounded-[2rem]" />
+              <TentPlaceholder className="aspect-4/3 w-full rounded-[2rem]" />
             )}
           </EditPhoto>
           <div>

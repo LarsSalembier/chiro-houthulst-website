@@ -197,7 +197,7 @@ export function SettingsForm({
     >
       {children(fields)}
       {canEdit && dirty && (
-        <div className="border-ink/10 bg-paper/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur lg:left-[14.5rem]">
+        <div className="border-ink/10 bg-paper/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur lg:left-58">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-12">
             <span className="text-ink-soft hidden text-sm sm:inline">
               Niet opgeslagen wijzigingen

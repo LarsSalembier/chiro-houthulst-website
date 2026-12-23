@@ -102,7 +102,7 @@ export function NavigateMenu({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  className="group/app hover:bg-ink/[0.05] focus-visible:bg-ink/[0.05] flex min-h-14 items-center justify-between gap-3 rounded-xl px-3 py-2 outline-none"
+                  className="group/app hover:bg-ink/5 focus-visible:bg-ink/5 flex min-h-14 items-center justify-between gap-3 rounded-xl px-3 py-2 outline-none"
                 >
                   <span className="leading-tight">
                     <span className="block font-semibold">{app.label}</span>

@@ -65,7 +65,7 @@ export function PublicCalendar({
     <>
       <section
         aria-labelledby="abonneren"
-        className="bg-ink/[0.03] mt-8 rounded-3xl px-5 py-5 sm:px-6"
+        className="bg-ink/3 mt-8 rounded-3xl px-5 py-5 sm:px-6"
       >
         <h2
           id="abonneren"

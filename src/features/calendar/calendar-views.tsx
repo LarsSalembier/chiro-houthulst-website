@@ -179,7 +179,7 @@ export function ViewSwitch({
     <div
       role="radiogroup"
       aria-label="Weergave"
-      className="bg-ink/[0.05] inline-flex rounded-full p-1"
+      className="bg-ink/5 inline-flex rounded-full p-1"
     >
       {views.map((view) => (
         <button
@@ -239,7 +239,7 @@ export function PeriodNav({
         <button
           type="button"
           onClick={() => onChange(now)}
-          className="text-ink-soft hover:text-ink hover:bg-ink/[0.05] ml-1 min-h-9 rounded-full px-3 text-sm font-medium"
+          className="text-ink-soft hover:text-ink hover:bg-ink/5 ml-1 min-h-9 rounded-full px-3 text-sm font-medium"
         >
           Vandaag
         </button>
@@ -262,7 +262,7 @@ function IconButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="text-ink-soft hover:text-ink hover:bg-ink/[0.05] grid size-10 place-items-center rounded-full"
+      className="text-ink-soft hover:text-ink hover:bg-ink/5 grid size-10 place-items-center rounded-full"
     >
       {children}
     </button>
@@ -412,7 +412,7 @@ export function MonthGrid({
                   "group border-ink/10 relative flex min-h-28 flex-col p-1.5",
                   i % 7 !== 6 && "border-r",
                   i < days.length - 7 && "border-b",
-                  outside && "bg-ink/[0.02]",
+                  outside && "bg-ink/2",
                 )}
               >
                 <div className="flex items-center justify-between">
@@ -429,7 +429,7 @@ export function MonthGrid({
                     <Link
                       href={newHref(day)}
                       aria-label={`Activiteit toevoegen op ${formatLongDate(day)}`}
-                      className="text-ink-soft hover:text-ink hover:bg-ink/[0.06] grid size-7 place-items-center rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      className="text-ink-soft hover:text-ink hover:bg-ink/6 grid size-7 place-items-center rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <Plus className="size-4" aria-hidden="true" />
                     </Link>
@@ -538,7 +538,7 @@ export function WeekView({
                   <Link
                     href={newHref(day)}
                     aria-label={`Activiteit toevoegen op ${formatLongDate(day)}`}
-                    className="text-ink-soft hover:text-ink hover:bg-ink/[0.06] grid size-7 place-items-center rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    className="text-ink-soft hover:text-ink hover:bg-ink/6 grid size-7 place-items-center rounded-full opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                   >
                     <Plus className="size-4" aria-hidden="true" />
                   </Link>
@@ -740,13 +740,13 @@ function EventPill({
         segment && !segment.start && "-ml-1.5 rounded-l-none",
         // The start sits above the rest, so its title can run along the bar.
         segment?.start && "relative z-10",
-        segment && !segment.end && "-mr-[7px] rounded-r-none",
+        segment && !segment.end && "mr-[-7px] rounded-r-none",
         segment?.shorterNext && "rounded-br-md",
         segment?.shorterPrev && "rounded-bl-md",
         // Activities stand out in the theme colour; a Chirozondag is a
         // clear tint of it; one that doesn't happen is grey.
         off
-          ? "bg-ink/[0.05] text-ink-soft"
+          ? "bg-ink/5 text-ink-soft"
           : o.isRecurring
             ? "bg-bordeaux/15 text-bordeaux hover:bg-bordeaux/25"
             : "bg-bordeaux text-paper hover:bg-bordeaux-deep",
@@ -808,8 +808,8 @@ function WeekCard({
       className={cn(
         "block rounded-lg px-2 py-1.5 text-sm leading-snug transition-colors",
         o.isRecurring
-          ? "bg-ink/[0.05] hover:bg-ink/[0.09]"
-          : "bg-bordeaux/10 hover:bg-bordeaux/[0.16]",
+          ? "bg-ink/5 hover:bg-ink/9"
+          : "bg-bordeaux/10 hover:bg-bordeaux/16",
         !o.event.isPublished &&
           "border-ink/30 border border-dashed bg-transparent",
         off && "opacity-60",
@@ -852,7 +852,7 @@ function AgendaRow({
         href={href}
         // The text centred on the date tile, so the title and its details
         // sit level with "zo / 27".
-        className="group hover:bg-ink/[0.03] -mx-3 grid grid-cols-[3.5rem_1fr] items-center gap-x-4 rounded-xl px-3 py-4 sm:grid-cols-[4.5rem_1fr_auto]"
+        className="group hover:bg-ink/3 -mx-3 grid grid-cols-[3.5rem_1fr] items-center gap-x-4 rounded-xl px-3 py-4 sm:grid-cols-[4.5rem_1fr_auto]"
       >
         <DateTile occurrence={o} />
         <span>

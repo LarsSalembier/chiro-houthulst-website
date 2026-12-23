@@ -78,7 +78,7 @@ export function PhotoStrip({
                 draggable={false}
                 loading={index < 3 ? "eager" : "lazy"}
                 sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 82vw"
-                className="aspect-[4/3] w-full rounded-2xl object-cover select-none"
+                className="aspect-4/3 w-full rounded-2xl object-cover select-none"
               />
             </li>
           ))}

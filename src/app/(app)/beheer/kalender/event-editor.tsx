@@ -854,7 +854,7 @@ export function EventEditor({
         </div>
       </div>
 
-      <div className="border-ink/10 bg-paper/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur lg:left-[14.5rem]">
+      <div className="border-ink/10 bg-paper/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur lg:left-58">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-3 sm:px-8">
           {id !== null && (
             <>
@@ -1668,7 +1668,7 @@ function PlacePicker({
       <div
         role="radiogroup"
         aria-label="Soort plaats"
-        className="bg-ink/[0.05] inline-flex rounded-full p-1"
+        className="bg-ink/5 inline-flex rounded-full p-1"
       >
         {tab("saved", "Vaste locatie")}
         {tab("other", "Ander adres")}

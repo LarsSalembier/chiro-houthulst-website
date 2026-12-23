@@ -826,7 +826,7 @@ function SplitSwitch({
       role="radiogroup"
       aria-label="Indeling dit jaar"
       className={cn(
-        "bg-ink/[0.05] inline-flex rounded-full p-0.5",
+        "bg-ink/5 inline-flex rounded-full p-0.5",
         busy && "opacity-60",
       )}
     >

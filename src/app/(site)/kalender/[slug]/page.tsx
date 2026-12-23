@@ -147,9 +147,9 @@ export default async function EventPage(props: Props) {
               alt=""
               width={1440}
               height={900}
-              priority
+              preload
               sizes="(min-width: 1024px) 60vw, 100vw"
-              className="shadow-photo mt-8 aspect-[16/10] w-full rounded-[2rem] object-cover"
+              className="shadow-photo mt-8 aspect-16/10 w-full rounded-[2rem] object-cover"
             />
           )}
           <div className="text-ink-soft mt-8 max-w-2xl space-y-4 text-lg leading-relaxed">

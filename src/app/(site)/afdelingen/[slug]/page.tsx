@@ -145,7 +145,7 @@ export default async function AfdelingPage({ params }: Props) {
                   alt={`De leiding van de ${group.name}`}
                   width={1200}
                   height={1200}
-                  priority
+                  preload
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   className="shadow-photo aspect-square w-full rounded-[2rem] object-cover lg:sticky lg:top-24 lg:aspect-auto lg:h-[calc(100svh-8rem)] lg:max-h-full"
                 />

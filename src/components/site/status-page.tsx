@@ -32,7 +32,7 @@ export function StatusPage({
         {lead}{" "}
         <span className="relative inline-block whitespace-nowrap">
           {highlight}
-          <BrushUnderline className="absolute -bottom-[0.12em] left-0 h-[0.22em] w-full" />
+          <BrushUnderline className="absolute bottom-[-0.12em] left-0 h-[0.22em] w-full" />
         </span>
         {tail}
       </h1>

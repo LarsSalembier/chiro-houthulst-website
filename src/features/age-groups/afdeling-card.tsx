@@ -49,7 +49,7 @@ export function AfdelingCard({ group }: { group: AgeGroupRecord }) {
         className={cn(
           "relative size-24 shrink-0 sm:size-28",
           (!picture || !picture.badge) && "overflow-hidden rounded-2xl",
-          !picture && "bg-ink/[0.05]",
+          !picture && "bg-ink/5",
         )}
         style={
           !picture && group.color ? { backgroundColor: group.color } : undefined

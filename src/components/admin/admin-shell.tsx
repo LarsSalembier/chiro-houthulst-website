@@ -117,7 +117,7 @@ export function AdminShell({
     <div className="min-h-svh lg:grid lg:grid-cols-[14.5rem_1fr]">
       <a
         href="#inhoud"
-        className="bg-bordeaux text-paper sr-only z-[60] rounded-full px-5 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="bg-bordeaux text-paper sr-only z-60 rounded-full px-5 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Naar de inhoud
       </a>
@@ -225,8 +225,8 @@ function SidebarContent({
                           className={cn(
                             ITEM,
                             active
-                              ? "bg-ink/[0.06] text-ink font-semibold"
-                              : "text-ink-soft hover:bg-ink/[0.04] hover:text-ink",
+                              ? "bg-ink/6 text-ink font-semibold"
+                              : "text-ink-soft hover:bg-ink/4 hover:text-ink",
                           )}
                         >
                           <Icon
@@ -250,10 +250,7 @@ function SidebarContent({
         <div className="border-ink/10 mt-4 border-t pt-4">
           <Link
             href="/"
-            className={cn(
-              ITEM,
-              "text-ink-soft hover:bg-ink/[0.04] hover:text-ink",
-            )}
+            className={cn(ITEM, "text-ink-soft hover:bg-ink/4 hover:text-ink")}
           >
             <Globe className="size-[18px] shrink-0" aria-hidden="true" />
             Naar de website
@@ -288,7 +285,7 @@ function SidebarContent({
               href="/beheer/profiel"
               className={cn(
                 ITEM,
-                "text-ink-soft hover:bg-ink/[0.04] hover:text-ink",
+                "text-ink-soft hover:bg-ink/4 hover:text-ink",
               )}
             >
               <IdCard className="size-[18px] shrink-0" aria-hidden="true" />
@@ -300,7 +297,7 @@ function SidebarContent({
             onClick={() => openUserProfile()}
             className={cn(
               ITEM,
-              "text-ink-soft hover:bg-ink/[0.04] hover:text-ink w-full text-left",
+              "text-ink-soft hover:bg-ink/4 hover:text-ink w-full text-left",
             )}
           >
             <CircleUser className="size-[18px] shrink-0" aria-hidden="true" />

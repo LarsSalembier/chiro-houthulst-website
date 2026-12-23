@@ -83,6 +83,18 @@ const config = {
     ];
   },
   images: {
+    // Uploads never change (a new photo gets a new address), so an optimised
+    // version can stay cached for a month instead of the default 4 hours.
+    // With a site this quiet, 4 hours meant most visitors waited for
+    // UploadThing (1-2s) because their version had expired.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Fewer widths: every one is a separate version to make and cache, so
+    // fewer means each is far more likely to be ready. No 4K (3840).
+    deviceSizes: [640, 828, 1080, 1440, 1920],
+    imageSizes: [96, 256, 384],
+    // WebP only: AVIF is a bit smaller but much slower to make, which is
+    // exactly the first-visit wait.
+    formats: ["image/webp"],
     remotePatterns: [
       {
         protocol: "https",

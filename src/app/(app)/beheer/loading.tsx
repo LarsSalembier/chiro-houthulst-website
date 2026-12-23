@@ -7,8 +7,8 @@ export default function BeheerLoading() {
       className="animate-pulse pt-10"
     >
       <div className="bg-ink/[0.07] h-10 w-56 rounded-lg" />
-      <div className="bg-ink/[0.05] mt-4 h-5 w-full max-w-md rounded" />
-      <div className="bg-ink/[0.04] mt-10 h-64 w-full rounded-2xl" />
+      <div className="bg-ink/5 mt-4 h-5 w-full max-w-md rounded" />
+      <div className="bg-ink/4 mt-10 h-64 w-full rounded-2xl" />
     </div>
   );
 }

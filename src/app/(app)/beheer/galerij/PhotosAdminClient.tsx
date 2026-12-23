@@ -206,7 +206,7 @@ export function PhotosAdminClient({
                 width={600}
                 height={450}
                 sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-                className="aspect-[4/3] w-full rounded-2xl object-cover"
+                className="aspect-4/3 w-full rounded-2xl object-cover"
               />
               <div className="mt-3 flex items-end gap-1">
                 <TextField
